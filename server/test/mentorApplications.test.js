@@ -10,6 +10,7 @@ import {
   validateMentorApplication,
 } from '../src/services/mentorApplications.js';
 import { createMentorApplicationsRouter } from '../src/routes/mentorApplications.js';
+import { buildMentorApplicationEmail } from '../src/mail.js';
 import { detectResumeType, sanitizeResumeFilename } from '../src/utils/resumeFile.js';
 
 const validPayload = {
@@ -161,6 +162,16 @@ describe('validateMentorApplication', () => {
     assert.ok(validateMentorApplication({ ...validPayload, years_experience: '123' }).errors.years_experience);
     assert.ok(validateMentorApplication({ ...validPayload, years_experience: 'ten' }).errors.years_experience);
     assert.equal(validateMentorApplication({ ...validPayload, years_experience: '0' }).values.years_experience, 0);
+  });
+
+  test('team email shows the cohort label and escapes applicant input', () => {
+    const { values } = validateMentorApplication({ ...validPayload, name: '<b>Asha</b>' });
+    const message = buildMentorApplicationEmail({ id: 'abc', cv_filename: 'asha-cv.pdf', ...values });
+    assert.equal(message.subject, 'Mentorship Program Application - <b>Asha</b>');
+    assert.match(message.html, /Software Engineering/);
+    assert.match(message.html, /&lt;b&gt;Asha&lt;\/b&gt;/);
+    assert.doesNotMatch(message.html, /<b>Asha<\/b>/);
+    assert.match(message.text, /Domain Expertise: Backend systems, interviewing/);
   });
 });
 
