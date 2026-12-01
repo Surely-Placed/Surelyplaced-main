@@ -39,8 +39,7 @@ function getTransporter() {
 }
 
 /** Gmail shows the mailbox local-part ("grow") unless a display name is set. */
-function mailFrom(displayName = FROM_DISPLAY_NAME) {
-  const address = config.smtp.from;
+function mailFrom(displayName = FROM_DISPLAY_NAME, address = config.smtp.from) {
   if (!address) return address;
   if (address.includes('<')) return address;
   return `"${displayName}" <${address}>`;
@@ -360,7 +359,7 @@ function bookCallWhenLabel(bookedCall) {
 /** Customer acknowledgement for a Book A Call request. Contains no meeting link or calendar invite. */
 export function buildBookCallAcknowledgementEmail(bookedCall) {
   const siteUrl = (config.siteUrl || 'https://www.surelyplaced.com').replace(/\/$/, '');
-  const supportEmail = config.smtp.from || config.smtp.to || 'support@surelyplaced.com';
+  const supportEmail = config.smtp.bookCallFrom || config.smtp.to || 'support@surelyplaced.com';
   const firstName = String(bookedCall.name || '').trim().split(/\s+/)[0] || 'there';
   const whenLabel = bookCallWhenLabel(bookedCall);
   const timezone = bookedCall.preferred_call_window
@@ -451,7 +450,9 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   const transport = getTransporter();
   const teamEmail = config.smtp.webinarNotify || config.smtp.to;
 
-  if (!transport || !config.smtp.from) {
+  const from = mailFrom(BOOK_CALL_FROM_NAME, config.smtp.bookCallFrom);
+
+  if (!transport || !from) {
     console.warn('SMTP not configured; skipping book-a-call emails');
     const skipped = { status: 'skipped', reason: 'smtp_not_configured', at: at() };
     return { acknowledgement: skipped, team: skipped };
@@ -463,7 +464,7 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   } else {
     try {
       const message = buildBookCallAcknowledgementEmail(bookedCall);
-      await transport.sendMail({ from: mailFrom(BOOK_CALL_FROM_NAME), to: bookedCall.email, ...message });
+      await transport.sendMail({ from, to: bookedCall.email, ...message });
       acknowledgement = { status: 'sent', at: at() };
     } catch (error) {
       console.error('Book-a-call acknowledgement email failed:', error.message);
@@ -477,7 +478,7 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   } else {
     try {
       const message = buildBookCallTeamEmail(bookedCall, { sheet, acknowledgement });
-      await transport.sendMail({ from: mailFrom(BOOK_CALL_FROM_NAME), to: teamEmail, ...message, attachments });
+      await transport.sendMail({ from, to: teamEmail, ...message, attachments });
       team = { status: 'sent', at: at() };
     } catch (error) {
       console.error('Book-a-call team email failed:', error.message);
