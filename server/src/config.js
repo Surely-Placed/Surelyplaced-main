@@ -51,6 +51,7 @@ export const config = {
     pass: optionalEnv('SMTP_APP_PASSWORD'),
     to: optionalEnv('CONTACT_TO_EMAIL'),
     from: optionalEnv('CONTACT_FROM_EMAIL'),
+    bookCallFrom: optionalEnv('BOOK_CALL_FROM_EMAIL') || optionalEnv('CONTACT_FROM_EMAIL'),
     webinarNotify: optionalEnv('WEBINAR_NOTIFY_EMAIL', optionalEnv('CONTACT_TO_EMAIL')),
   },
   zoom: {
