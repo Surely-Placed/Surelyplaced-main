@@ -27,10 +27,31 @@ export type CoachApplication = {
   cv: File;
 };
 
-const REQUEST_TIMEOUT_MS = 60_000;
+export class CoachSubmitError extends Error {
+  readonly status?: number;
+  readonly code?: string;
+  /** The server saw different data under the same idempotency key; the caller should use a new key. */
+  readonly keyRejected: boolean;
+
+  constructor(message: string, { status, code }: { status?: number; code?: string } = {}) {
+    super(message);
+    this.name = "CoachSubmitError";
+    this.status = status;
+    this.code = code;
+    this.keyRejected = code === "idempotency_mismatch" || code === "invalid_idempotency_key";
+  }
+}
+
+const REQUEST_TIMEOUT_MS = 90_000;
 
 function apiBase(): string {
   return (process.env.NEXT_PUBLIC_PAYMENTS_API_URL || "http://localhost:8080").replace(/\/$/, "");
+}
+
+/** Key that identifies one submission; reuse it for retries of the same data so the server never saves it twice. */
+export function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 }
 
 /** Builds the multipart body with the field names the server expects. */
@@ -51,21 +72,39 @@ export function buildCoachFormData(app: CoachApplication): FormData {
   return form;
 }
 
-export async function submitCoachApplication(app: CoachApplication, fetchImpl: typeof fetch = fetch): Promise<void> {
+export async function submitCoachApplication(
+  app: CoachApplication,
+  { idempotencyKey, fetchImpl = fetch }: { idempotencyKey: string; fetchImpl?: typeof fetch },
+): Promise<{ id: string }> {
   let res: Response;
   try {
     res = await fetchImpl(`${apiBase()}/api/mentor-applications`, {
       method: "POST",
+      headers: { "Idempotency-Key": idempotencyKey },
       body: buildCoachFormData(app),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-  } catch {
-    throw new Error("We couldn't reach our servers. Check your connection and try again.");
+  } catch (err) {
+    const timedOut = err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError");
+    throw new CoachSubmitError(
+      timedOut
+        ? "This is taking longer than expected. Please press Submit again; your application won't be sent twice."
+        : "We couldn't reach our servers. Check your connection and press Submit again.",
+    );
   }
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { detail?: string } | null;
-    if (res.status === 400 && body?.detail) throw new Error(body.detail);
-    if (res.status === 429) throw new Error("Too many attempts. Please wait a minute and try again.");
-    throw new Error("Something went wrong and your application was not sent. Please try again.");
+
+  const body = (await res.json().catch(() => null)) as { id?: string; detail?: string; code?: string } | null;
+  if (res.ok && body?.id) return { id: body.id };
+
+  const code = body?.code;
+  if (res.status === 429) {
+    throw new CoachSubmitError("Too many attempts. Please wait a minute and try again.", { status: 429, code });
   }
+  if (res.status >= 400 && res.status < 500 && body?.detail) {
+    throw new CoachSubmitError(body.detail, { status: res.status, code });
+  }
+  if (res.status === 503 && body?.detail) {
+    throw new CoachSubmitError(body.detail, { status: res.status, code });
+  }
+  throw new CoachSubmitError("Something went wrong and your application was not sent. Please try again.", { status: res.status, code });
 }

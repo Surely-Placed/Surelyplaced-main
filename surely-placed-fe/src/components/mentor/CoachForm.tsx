@@ -5,7 +5,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Button, Select } from "@/components/ds";
 import { Breadcrumb } from "@/components/site/legal";
 import { isValidEmail, normalizeWhatsApp } from "@/lib/bookCall";
-import { COACH_COHORTS, submitCoachApplication } from "@/lib/coachForm";
+import { COACH_COHORTS, CoachSubmitError, newIdempotencyKey, submitCoachApplication } from "@/lib/coachForm";
 import { routes } from "@/lib/site";
 import { MentorBookend } from "./Bookend";
 import { mentorCriteria } from "./data";
@@ -59,15 +59,19 @@ export function CoachForm() {
   const [sending, setSending] = useState(false);
   const [submitErr, setSubmitErr] = useState("");
   const inFlight = useRef(false);
+  const submissionKey = useRef<string | null>(null);
 
-  const setF = <K extends keyof Fields>(k: K, v: Fields[K]) => setFields((cur) => ({ ...cur, [k]: v }));
+  const setF = <K extends keyof Fields>(k: K, v: Fields[K]) => {
+    submissionKey.current = null;
+    setFields((cur) => ({ ...cur, [k]: v }));
+  };
 
   const invalid = (k: Key) => {
     const v = String(f[k] || "").trim();
     if (!v) return true;
     if (k === "email" || k === "wemail") return !isValidEmail(v);
     if (k === "phone") return !normalizeWhatsApp(v);
-    if (k === "years") return !/^\d{1,2}/.test(v);
+    if (k === "years") return !/^\d{1,2}(\D|$)/.test(v);
     if (k === "linkedin") return !isUrl(v);
     return false;
   };
@@ -88,8 +92,10 @@ export function CoachForm() {
     setSubmitErr("");
     inFlight.current = true;
     setSending(true);
+    submissionKey.current ??= newIdempotencyKey();
     try {
-      await submitCoachApplication({
+      await submitCoachApplication(
+        {
         name: f.name,
         personalEmail: f.email,
         mobile,
@@ -102,9 +108,12 @@ export function CoachForm() {
         domainExpertise: f.domain,
         preferredCohort: f.cohort,
         cv: cvFile.file,
-      });
+        },
+        { idempotencyKey: submissionKey.current },
+      );
       setStep(3);
     } catch (err) {
+      if (err instanceof CoachSubmitError && err.keyRejected) submissionKey.current = null;
       setSubmitErr(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       inFlight.current = false;
@@ -124,7 +133,9 @@ export function CoachForm() {
       setCvFile(null);
       return;
     }
+    submissionKey.current = null;
     setCvErr("");
+    setSubmitErr("");
     setCvFile({ file, name: file.name, size: fmtSize(file.size) });
   };
 

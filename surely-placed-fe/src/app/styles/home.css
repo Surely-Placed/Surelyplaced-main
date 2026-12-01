@@ -132,7 +132,7 @@
 .hm-dfade{position:absolute;inset:0;background:linear-gradient(90deg,#FFFFFF 0%,rgba(255,255,255,.55) 18%,rgba(255,255,255,0) 45%)}
 
 /* ---------- stories ---------- */
-.hm-stwrap{display:flex;flex-direction:column;gap:104px}
+.hm-stwrap{display:flex;flex-direction:column;gap:56px}
 .hm-tvgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:stretch}
 .hm-tvframe{position:relative;aspect-ratio:16/9;border-radius:30px;overflow:hidden;background:#0E1B3D;box-shadow:0 30px 70px rgba(14,27,61,.18)}
 .hm-tvplay{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:linear-gradient(180deg,rgba(14,27,61,0) 45%,rgba(14,27,61,.62) 100%);display:flex;align-items:flex-end;justify-content:space-between;text-align:left}
@@ -152,7 +152,7 @@
 .hm-tvch{width:100%;min-height:48px;display:flex;align-items:center;gap:14px;border:1px solid #DDE2EC;border-radius:16px;padding:10px 14px;cursor:pointer;text-align:left;font:500 16px var(--font-body);color:#0E1B3D}
 .hm-tvch>span:first-child{font:600 13px var(--font-body);color:#17766E;min-width:22px}
 .hm-tvch>span:last-child{font:500 12px var(--font-body);color:#4A5675}
-@media (max-width:1180px){.hm-tvgrid{grid-template-columns:1fr}.hm-tvwrap{display:flex;flex-direction:column;gap:20px}.hm-tfloat{position:relative !important;left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;width:auto !important;max-width:420px}.hm-tfloat:last-child{align-self:flex-end}.hm-stwrap{gap:48px}}
+@media (max-width:1180px){.hm-tvgrid{grid-template-columns:1fr}.hm-stwrap{gap:48px}}
 
 /* ---------- FAQ ---------- */
 .hm-fin{display:flex;flex-wrap:wrap;gap:56px}
