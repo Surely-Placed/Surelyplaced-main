@@ -54,7 +54,7 @@ const MyCohorts = () => {
             No Cohort Found
           </Typography>
           <Typography variant="body2" color="text.secondary" textAlign="center" mt={1}>
-            You haven't enrolled in any cohorts yet.
+            You haven&apos;t enrolled in any cohorts yet.
           </Typography>
         </Box>
       </Grid>

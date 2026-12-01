@@ -1,0 +1,262 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "BecomeMentor.dc.html": {
+      "expand": "fill",
+      "h": 6600,
+      "is_interactive": true,
+      "title": "/become-mentor",
+      "w": 1440,
+      "x": 9120,
+      "y": 10400
+    },
+    "BookACall.dc.html": {
+      "expand": "fill",
+      "h": 3600,
+      "is_interactive": true,
+      "title": "/book-a-call",
+      "w": 1440,
+      "x": 12160,
+      "y": 10400
+    },
+    "Careers.dc.html": {
+      "expand": "fill",
+      "h": 3800,
+      "is_interactive": true,
+      "title": "/careers",
+      "w": 1440,
+      "x": 6080,
+      "y": 10400
+    },
+    "CareersRole.dc.html": {
+      "expand": "fill",
+      "h": 4400,
+      "is_interactive": true,
+      "title": "/careers/<role> — all 9 roles",
+      "w": 1440,
+      "x": 7600,
+      "y": 10400
+    },
+    "CoachForm.dc.html": {
+      "expand": "fill",
+      "h": 3400,
+      "is_interactive": true,
+      "title": "/coach-form — mentor application",
+      "w": 1440,
+      "x": 10640,
+      "y": 10400
+    },
+    "Dubai.dc.html": {
+      "expand": "fill",
+      "h": 7600,
+      "is_interactive": true,
+      "title": "/dubai — desktop (interactive)",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "DubaiMobile.dc.html": {
+      "h": 4500,
+      "is_interactive": true,
+      "title": "/dubai — mobile 390",
+      "w": 390,
+      "x": 5030,
+      "y": 0
+    },
+    "DubaiThanks.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "title": "/dubai/thank-you",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "HomeMobile.dc.html": {
+      "h": 6400,
+      "is_interactive": true,
+      "title": "Home — mobile 390",
+      "w": 390,
+      "x": 4560,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "Home — desktop (interactive)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "MeetCohorts.dc.html": {
+      "expand": "fill",
+      "h": 7400,
+      "is_interactive": true,
+      "title": "/meet-cohorts",
+      "w": 1440,
+      "x": 0,
+      "y": 10400
+    },
+    "OurStory.dc.html": {
+      "expand": "fill",
+      "h": 7400,
+      "is_interactive": true,
+      "title": "/our-story",
+      "w": 1440,
+      "x": 4560,
+      "y": 10400
+    },
+    "Privacy.dc.html": {
+      "expand": "fill",
+      "h": 6600,
+      "is_interactive": true,
+      "title": "/privacy-policy",
+      "w": 1440,
+      "x": 0,
+      "y": 20600
+    },
+    "Refund.dc.html": {
+      "expand": "fill",
+      "h": 3800,
+      "is_interactive": true,
+      "title": "/refund-cancellation-policy",
+      "w": 1440,
+      "x": 4560,
+      "y": 20600
+    },
+    "ResumeAts.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "/resume-ats — free ATS checker",
+      "w": 1440,
+      "x": 3040,
+      "y": 10400
+    },
+    "SmsConsent.dc.html": {
+      "expand": "fill",
+      "h": 2600,
+      "is_interactive": true,
+      "title": "/sms-consent",
+      "w": 1440,
+      "x": 3040,
+      "y": 20600
+    },
+    "Terms.dc.html": {
+      "expand": "fill",
+      "h": 4600,
+      "is_interactive": true,
+      "title": "/terms-and-conditions (#sms)",
+      "w": 1440,
+      "x": 1520,
+      "y": 20600
+    },
+    "Webinar.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "/webinar — notify-me mode",
+      "w": 1440,
+      "x": 1520,
+      "y": 10400
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-28T03:05:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/code/artifact/7a765697-f8d9-497f-86cf-ab62892e9914",
+      "copiedAt": "2026-11-28T03:05:00Z",
+      "namespace": "surelyplaced",
+      "title": "Surely Placed Design System",
+      "version": "1794487423-7297"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "title",
+    "confirm",
+    "motion",
+    "row2",
+    "row3",
+    "seo"
+  ],
+  "notes": {
+    "confirm": {
+      "fill": "orange",
+      "size": 24,
+      "text": "CONFIRM BEFORE LAUNCH (updated 30 Nov)\n\nResolved: stats $157M+ / 25K+ · phones +1 (332) 234-0367 everywhere, India +91 97777 71281 · contact@ + support@ · LinkedIn, Instagram, WhatsApp links · webinar now 'notify me'.\n\n1. Meta wording (needs your OK to change): 'Do you guarantee job placement?' (Home + Our Story FAQ); 'earn' in the shared bookend line; 'Earn 2.5x-4x typical hourly rates' (Become a Mentor); 'Our learners have earned $157M+…' ribbon (Our Story). Kept word for word for now.\n2. UAE number: +971 58 569 5213 was replaced by +1 (332) 234-0367 on the Dubai pages too. Say if Dubai should keep its own number.\n3. Book A Call: the live page shows marketing@; it now shows contact@ + support@.\n4. ATS page: '60% higher acceptance' and '56% referrals' have no source or date; the 'Sources for these numbers' list still needs the live text.\n5. Webinar: hidden until confirmed: '890+ students placed', '1,400+ registrations', '97 of 100 seats', three success stories. FAQ says 'Module 3 introduces AI tools' but AI sits in modules 1–2.\n6. Careers: each role needs posted/closing date, location or remote country and employment type (Google Jobs). Apply Now opens your Google Form.\n7. Coach form: 'Preferred Cohorts to Coach' options are placeholders.\n8. Home stories: the two floating quote cards still hold Lorem ipsum.\n9. Testimonial video: confirm Rithvik's consent covers search/AI listings (VideoObject).",
+      "w": 680,
+      "x": 3040,
+      "y": 1320
+    },
+    "motion": {
+      "fill": "teal",
+      "size": 24,
+      "text": "WHAT'S INTERACTIVE (press Play on any artboard)\n\nHome: sticky header that condenses + scroll-progress bar · region switcher (swaps phone/office) · single 'now global' banner: the 20s map film loops full-width behind a fog cloud, the headline + market chips follow the film (click a chip to jump to that market), progress line + pause button · counters tick up · task chips scroll to + highlight the right card · offer cards tilt in 3D on hover, Read more · journey story follows your scroll (teal path fills) · clickable world map · live Dubai countdown · FAQ accordion · Book A Call dialog with validation.\n\n/dubai: hero form step 1 → validates → scrolls to step 2 · role/experience selects · consent gate · submit → thank-you · selection timeline fills on scroll · FAQ accordion.\n\nThank-you: check-mark draws in, steps stagger in, Book A Call opens a slot picker.\nMobile: menu drawer with region switch · looping hero film with pause button · swipe rows for offerings and stories · tap-through journey and timeline · market chips · one-card 2-step form → thank-you · sticky Book A Call / Check Eligibility + WhatsApp bar.\n\nAll motion uses the house easing and switches off under prefers-reduced-motion; nothing is hidden if JS fails.",
+      "w": 680,
+      "x": 3800,
+      "y": 1320
+    },
+    "row2": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "All site pages · rebuilt from live copy, SEO-ready (one H1, real links, FAQ markup, alt text)",
+      "w": 240,
+      "x": 0,
+      "y": 10080
+    },
+    "row3": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Legal & consent pages",
+      "w": 240,
+      "x": 0,
+      "y": 20280
+    },
+    "seo": {
+      "fill": "blue",
+      "size": 24,
+      "text": "SEO · AEO · GEO (4-agent audit, pack sent in chat)\n\nBiggest fix: the live site ships empty HTML to Google's first pass and to AI crawlers. Build with SSR/SSG so every page's text is in the HTML.\n\nDone on these artboards: one clean H1 per page · real links between all pages (no '#') · Book A Call is a real link · breadcrumbs · FAQ accordions with ids · alt text · lazy video posters, hero film loads after page load · stats show the final number in HTML.\n\nIn the pack: titles + meta descriptions for every URL (pages.json) · JSON-LD for all 23 URLs (Organization with sameAs, FAQPage, VideoObject, Program, WebApplication, JobPosting) · robots.txt allowing AI crawlers · sitemap.xml · llms.txt + llms-full.md · 41 answer-first FAQ drafts for approval · internal-link map · hreflang advice (one URL per page, en + x-default).",
+      "w": 680,
+      "x": 5500,
+      "y": 1155
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 5420,
+      "text": "Surely Placed — Website Visual Uplift 2026 · Home, /dubai, thank-you, mobile",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Dubai.dc.html",
+    "DubaiThanks.dc.html",
+    "HomeMobile.dc.html",
+    "DubaiMobile.dc.html",
+    "Privacy.dc.html",
+    "Terms.dc.html",
+    "Refund.dc.html",
+    "MeetCohorts.dc.html",
+    "Webinar.dc.html",
+    "ResumeAts.dc.html",
+    "OurStory.dc.html",
+    "Careers.dc.html",
+    "CareersRole.dc.html",
+    "BecomeMentor.dc.html",
+    "CoachForm.dc.html",
+    "BookACall.dc.html",
+    "SmsConsent.dc.html"
+  ],
+  "pages": [],
+  "title": "Surely Placed — Website Visual Uplift"
+}

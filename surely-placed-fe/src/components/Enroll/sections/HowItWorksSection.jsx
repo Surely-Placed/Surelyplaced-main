@@ -2,8 +2,8 @@
 
 import { Box, Grid, Typography } from '@mui/material';
 import { ENROLL_STEPS } from '../../../../mockData/Enroll';
-import { bodySx, headingSx, sectionSx } from '../../Webinar/styles';
-import { AnimatedItem, AnimatedSection } from '../../Webinar/ui/AnimatedSection';
+import { bodySx, headingSx, sectionSx } from '../../WebinarJoin/styles';
+import { AnimatedItem, AnimatedSection } from '../../WebinarJoin/ui/AnimatedSection';
 
 export function HowItWorksSection() {
   return (

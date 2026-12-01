@@ -1,8 +1,8 @@
 'use client';
 
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { bodySx, headingSx, primaryCtaSx, sectionSx } from '../../Webinar/styles';
-import { AnimatedSection } from '../../Webinar/ui/AnimatedSection';
+import { bodySx, headingSx, primaryCtaSx, sectionSx } from '../../WebinarJoin/styles';
+import { AnimatedSection } from '../../WebinarJoin/ui/AnimatedSection';
 
 export function PricingSection({ onScrollToForm }) {
   return (

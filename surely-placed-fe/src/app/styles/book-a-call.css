@@ -1,0 +1,5 @@
+/* /book-a-call page rules. */
+.bk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,5vw,72px);align-items:start}
+.bk-grid>*{min-width:0}
+@media (max-width:980px){.bk-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.bk-tgrid{grid-template-columns:1fr !important}}

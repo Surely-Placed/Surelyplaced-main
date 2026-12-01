@@ -45,7 +45,7 @@ const PrivacyPolicy = () => {
       <SubtitleContent
         content={
           <>
-            Welcome to <strong>Surely Placed</strong> ("Surely Placed," "we," "our," or "us").
+            Welcome to <strong>Surely Placed</strong> (&quot;Surely Placed,&quot; &quot;we,&quot; &quot;our,&quot; or &quot;us&quot;).
             <br /> We are committed to protecting your privacy and handling your personal
             information in a transparent, secure, and responsible manner.
           </>

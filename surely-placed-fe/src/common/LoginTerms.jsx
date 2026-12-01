@@ -6,7 +6,7 @@ const LoginTerms = () => {
   return (
     <Box>
       <Typography variant="body1" color="text.subText" >
-       Don't have an account ?{' '}
+       Don&apos;t have an account ?{' '}
         <Link
           href="/signup"
           style={{

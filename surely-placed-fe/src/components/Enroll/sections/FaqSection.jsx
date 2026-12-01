@@ -11,8 +11,8 @@ import {
 } from '@mui/material';
 import { ExpandIcon } from '../../../../public/images';
 import { ENROLL_FAQS } from '../../../../mockData/Enroll';
-import { bodySx, headingSx, sectionSx } from '../../Webinar/styles';
-import { AnimatedSection } from '../../Webinar/ui/AnimatedSection';
+import { bodySx, headingSx, sectionSx } from '../../WebinarJoin/styles';
+import { AnimatedSection } from '../../WebinarJoin/ui/AnimatedSection';
 
 export function FaqSection() {
   const theme = useTheme();

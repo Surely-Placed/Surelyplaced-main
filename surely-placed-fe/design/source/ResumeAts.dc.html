@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Free ATS Resume Checker | Score Your Resume | Surely Placed</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/surelyplaced/styles.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/colors.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/fonts.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/typography.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/spacing.css">
+<script src="ds/surelyplaced/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Jost:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F2F2F2;color:#0E1B3D;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+a{color:#2857C4}a:hover{color:#1E449C}
+:focus-visible{outline:3px solid #2857C4;outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.navl{color:#0E1B3D;text-decoration:none;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.navl:hover{color:#2857C4}
+.navl[aria-current="page"]{color:#2857C4;font-weight:600}
+.tlink{color:#2857C4;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tlink:hover{text-decoration:underline;text-underline-offset:4px}
+.btn{box-sizing:border-box;font-family:var(--font-body);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:filter var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-standard)}
+.btn:hover{filter:brightness(.92)}.btn:active{transform:scale(.97)}
+.btn-md{padding:11px 20px;font-size:var(--text-base);border-radius:var(--radius-md)}
+.btn-lg{padding:14px 26px;font-size:var(--text-lg);border-radius:var(--radius-md)}
+.btn-p{background:var(--brand-primary);color:var(--text-on-brand)}.btn-p:hover{color:var(--text-on-brand)}
+.btn-t{background:var(--brand-accent);color:var(--text-on-brand)}.btn-t:hover{color:var(--text-on-brand)}
+.btn-o{background:transparent;color:var(--text-primary);border-color:var(--border-default)}.btn-o:hover{color:var(--text-primary)}
+.btn-w{background:#FFFFFF;color:#0E1B3D}.btn-w:hover{color:#0E1B3D}
+.eyb{margin:0;font:600 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#2857C4}
+fieldset{min-width:0}
+.h1,.h2,.h3{text-wrap:balance}
+.h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(40px,4.6vw,64px);line-height:1.06;letter-spacing:-0.02em;color:#0E1B3D}
+.h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(32px,3.4vw,48px);line-height:1.1;letter-spacing:-0.01em;color:#0E1B3D}
+.h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.25;color:#0E1B3D}
+.lead{margin:0;font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:#4A5675}
+.p{margin:0;font-size:17px;line-height:1.6;color:#4A5675}
+.sec{padding:clamp(72px,8vw,128px) 0}
+.card{background:#FFFFFF;border-radius:30px;box-shadow:0 20px 60px rgba(14,27,61,.06)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #DDE2EC;background:#FFFFFF;font:500 15px var(--font-body);color:#0E1B3D;transition:border-color .2s,color .2s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:#2857C4;color:#2857C4;transform:translateY(-2px);box-shadow:0 12px 30px rgba(14,27,61,.08)}
+.chip.on{background:#0E1B3D;border-color:#0E1B3D;color:#FFFFFF}
+.lift{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.lift:hover{transform:translateY(-4px);box-shadow:0 30px 80px rgba(14,27,61,.12)}
+.rv{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.pre{opacity:0;transform:translateY(32px)}
+.acc .ab{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.7,0,.2,1)}
+.acc.open .ab{grid-template-rows:1fr}
+.acc .ab>div{overflow:hidden}
+.acc .pl{transition:transform .3s cubic-bezier(.7,0,.2,1),background .3s}
+.acc.open .pl{transform:rotate(45deg);background:#2857C4;color:#FFFFFF}
+@keyframes spIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vin{animation:spIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float{animation:spFloat 6s cubic-bezier(.45,0,.55,1) infinite}.float.d2{animation-delay:-2s}.float.d3{animation-delay:-4s}
+@keyframes spDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+.glow{animation:spDrift 18s ease-in-out infinite}
+@keyframes spPulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+.pulse{animation:spPulse 2s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+.spin{animation:spSpin 1s linear infinite}
+.fld{display:flex;flex-direction:column;gap:6px;font-family:var(--font-body);width:100%}
+.fld>span{font-size:var(--text-sm);font-weight:500;color:var(--text-secondary)}
+.fin{box-sizing:border-box;width:100%;font-family:var(--font-body);font-size:var(--text-base);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);outline:none;transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard)}
+.fin:focus{border-color:var(--brand-primary);box-shadow:var(--shadow-focus)}
+.fin.err{border-color:var(--color-danger)}
+.ferr{font-size:var(--text-xs);color:var(--color-danger)}
+.mnav{display:none}
+.mnav.open{display:flex}
+.navlinks{display:flex}
+.menubtn{display:none}
+@media (max-width:1180px){.navlinks{display:none}.menubtn{display:inline-flex}}
+@media (max-width:767px){.hide-sm{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none !important;transition:none !important}.rv.pre{opacity:1;transform:none}}
+.atsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,4vw,64px);align-items:start}@media (max-width:1080px){.atsgrid{grid-template-columns:1fr}}</style>
+</helmet>
+<!-- SEO handoff: pages.json["/resume-ats"] · schema/resume-ats.jsonld (WebApplication + FAQPage) -->
+<div ref="{{ r.root }}" id="top" style="min-height: 100vh; background: #F2F2F2; color: #0E1B3D; font-family: var(--font-body); overflow-x: clip">
+<!-- ============ HEADER (shared) ============ -->
+<header style="position: sticky; top: 0; z-index: 50; background: rgba(242,242,242,0.96); border-bottom: 1px solid #DDE2EC; box-shadow: {{ hdrShadow }}; transition: box-shadow .3s">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 14px clamp(20px, 4vw, 48px); display: flex; align-items: center; gap: 28px">
+    <a href="Main.dc.html" aria-label="Surely Placed home" style="display: inline-flex; align-items: center; min-height: 44px; flex: none">
+      <img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" width="150" height="38" style="height: 38px; width: auto; display: block">
+    </a>
+    <nav aria-label="Main" class="navlinks" style="align-items: center; gap: 22px; flex: 1; justify-content: center">
+      <a class="navl" href="MeetCohorts.dc.html">Meet Cohorts</a>
+      <a class="navl" href="Webinar.dc.html">Webinar</a>
+      <a class="navl" href="ResumeAts.dc.html" aria-current="page">ATS Checker</a>
+      <a class="navl" href="OurStory.dc.html">Our Story</a>
+      <a class="navl" href="Careers.dc.html">Careers</a>
+      <a class="navl" href="BecomeMentor.dc.html">Become a Mentor</a>
+      <a class="navl" href="Dubai.dc.html" style="font-weight: 600">Dubai Programme <x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Badge" tone="teal">New</x-import></a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 12px; margin-left: auto">
+      <div style="position: relative">
+        <button type="button" aria-haspopup="listbox" aria-expanded="{{ regionOpen }}" aria-label="Region: {{ reg.name }}" onClick="{{ toggleRegion }}" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 10px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; color: #0E1B3D; font: 600 14px var(--font-body); cursor: pointer">
+          <img src="{{ reg.flag }}" alt="" style="width: 22px; height: 15px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">
+          <span>{{ reg.short }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <sc-if value="{{ regionOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" aria-label="Choose your region" class="vin" style="position: absolute; right: 0; top: 54px; width: 260px; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 20px; box-shadow: 0 20px 60px rgba(14,27,61,.14); padding: 8px; display: flex; flex-direction: column; gap: 2px; z-index: 70">
+            <sc-for list="{{ regions }}" as="g" hint-placeholder-count="6">
+              <button type="button" role="option" aria-selected="{{ g.sel }}" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: {{ g.bg }}; color: #0E1B3D; font: 400 15px var(--font-body); text-align: left; cursor: pointer">
+                <img src="{{ g.flag }}" alt="" style="width: 24px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">
+                <span style="flex: 1">{{ g.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <a class="btn btn-p btn-md hide-sm" href="BookACall.dc.html">Book A Call</a>
+      <button type="button" class="menubtn" aria-label="Open menu" aria-controls="mnav" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}" style="align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #DDE2EC; border-radius: 14px; background: #FFFFFF; color: #0E1B3D; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mnav" aria-label="Mobile" class="mnav {{ menuCls }}" style="border-top: 1px solid #DDE2EC; background: #FFFFFF; padding: 12px clamp(20px, 4vw, 48px) 20px; flex-direction: column">
+      <a class="navl" href="MeetCohorts.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Meet Cohorts</a>
+      <a class="navl" href="Webinar.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Webinar</a>
+      <a class="navl" href="ResumeAts.dc.html" aria-current="page" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">ATS Checker</a>
+      <a class="navl" href="OurStory.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Our Story</a>
+      <a class="navl" href="Careers.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Careers</a>
+      <a class="navl" href="BecomeMentor.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Become a Mentor</a>
+      <a class="navl" href="Dubai.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px; font-weight: 600">Dubai Programme</a>
+      <a class="navl" href="BookACall.dc.html" style="min-height: 52px; font-weight: 600; color: #2857C4">Book A Call</a>
+  </nav>
+  <div ref="{{ r.bar }}" aria-hidden="true" style="position: absolute; left: 0; bottom: -1px; height: 2px; width: 0%; background: #38BDB1"></div>
+</header>
+
+<main id="main">
+<!-- ============ SUB-NAV ============ -->
+<nav aria-label="On this page" style="position: sticky; top: 72px; z-index: 40; background: rgba(255,255,255,.92); border-bottom: 1px solid #DDE2EC">
+  <div class="wrap" style="display: flex; gap: 26px; align-items: center; overflow-x: auto; min-height: 52px; font-size: 15px">
+    <a class="navl" href="#why">Why ATS matters</a><a class="navl" href="#revamp">Resume revamp</a><a class="navl" href="#faq">FAQ</a><a class="tlink" href="#check" style="margin-left: auto; white-space: nowrap">Check my resume <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  </div>
+</nav>
+
+<!-- ============ HERO + CHECKER ============ -->
+<section style="position: relative; overflow: hidden; padding: clamp(48px, 6vw, 88px) 0">
+  <div aria-hidden="true" class="glow" style="position: absolute; width: 760px; height: 760px; right: -260px; top: -300px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,177,.18), rgba(56,189,177,0) 70%)"></div>
+  <div class="wrap atsgrid" style="position: relative">
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <p class="eyb">FREE ATS RESUME CHECKER</p>
+      <h1 class="h1">See what the bot sees before a recruiter does.</h1>
+      <p class="lead">Most rejections happen before a human opens your resume. Upload it, add the job you want, and get an instant ATS score weighted the way recruiter keyword search works.</p>
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span><span style="font-size: 17px; line-height: 1.55"><strong>Scored against your target job, not a generic template.</strong> <span style="color: #4A5675">Every company and role screens for different words.</span></span></li>
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span><span style="font-size: 17px; line-height: 1.55"><strong>Six weighted checks.</strong> <span style="color: #4A5675">Keyword match, sections, impact, contact parsability, action language and length, rolled into one score out of 100.</span></span></li>
+        <li style="display: flex; gap: 14px"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span><span style="font-size: 17px; line-height: 1.55"><strong>Free and instant.</strong> <span style="color: #4A5675">No sign-up to see your score. Know where you stand before your next application.</span></span></li>
+      </ul>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip" style="font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>No sign-up to see your score</span><span class="chip" style="font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>PDF, DOCX or TXT</span><span class="chip" style="font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Scored on our server · not stored</span></div>
+    </div>
+
+    <div id="check" class="card" style="scroll-margin-top: 140px; padding: clamp(22px, 2.8vw, 36px); display: flex; flex-direction: column; gap: 22px; box-shadow: 0 30px 80px rgba(14,27,61,.12)">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px"><h2 style="margin: 0; font: 600 24px var(--font-display)">Score my resume</h2><x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Badge" tone="teal">FREE · 60 SEC</x-import></div>
+      <sc-if value="{{ phIdle }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="display: flex; align-items: center; gap: 10px; font: 600 15px var(--font-body)"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2857C4; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 12px">1</span>Your resume</span>
+            <sc-if value="{{ showDrop }}" hint-placeholder-val="{{ true }}">
+              <label onDragOver="{{ dOver }}" onDragLeave="{{ dLeave }}" onDrop="{{ dDrop }}" style="position: relative; display: flex; align-items: center; gap: 16px; padding: 22px; border-radius: 20px; border: 2px dashed {{ dBorder }}; background: {{ dBg }}; cursor: pointer; transition: background .2s, border-color .2s">
+                <span style="flex: none; width: 52px; height: 52px; border-radius: 16px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(14,27,61,.06)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></span>
+                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font: 600 16px var(--font-body)">{{ dTitle }}</span><span style="font-size: 14px; color: #4A5675">{{ dSub }}</span></span>
+                <input type="file" accept=".pdf,.docx,.txt" onChange="{{ dPick }}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden">
+              </label>
+            </sc-if>
+            <sc-if value="{{ paste }}" hint-placeholder-val="{{ false }}"><textarea class="fin" rows="5" placeholder="Paste your resume text" value="{{ text }}" onInput="{{ tInput }}"></textarea></sc-if>
+            <button type="button" onClick="{{ togglePaste }}" style="align-self: flex-start; border: 0; background: none; padding: 0; min-height: 36px; color: #2857C4; font: 600 14px var(--font-body); cursor: pointer">{{ pasteLabel }}</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <span style="display: flex; align-items: center; gap: 10px; font: 600 15px var(--font-body)"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2857C4; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 12px">2</span>What are you applying for?</span>
+            <div role="tablist" aria-label="Check type" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 16px; background: #F2F4F8">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="border: 0; border-radius: 12px; padding: 10px 12px; background: {{ t.bg }}; box-shadow: {{ t.shadow }}; cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left; transition: background .2s"><span style="font: 600 15px var(--font-body); color: #0E1B3D">{{ t.label }}</span><span style="font-size: 12px; color: {{ t.subC }}">{{ t.sub }}</span></button></sc-for>
+            </div>
+            <sc-if value="{{ isMatch }}" hint-placeholder-val="{{ true }}">
+              <div class="vin" style="display: flex; flex-direction: column; gap: 12px">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><label class="fld"><span>Company</span><input class="fin" value="{{ co }}" onInput="{{ coIn }}" placeholder="e.g. Enterprise bank"></label><label class="fld"><span>Target role</span><input class="fin" value="{{ role }}" onInput="{{ roleIn }}" placeholder="e.g. Data Engineer"></label></div>
+                <label class="fld"><span>Job description</span><textarea class="fin" rows="4" value="{{ jd }}" onInput="{{ jdIn }}" placeholder="Paste the job description"></textarea></label>
+                <span style="font-size: 13px; color: #4A5675">Every company and role screens for different keywords. The JD is how we know which ones.</span>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{ fErr }}" hint-placeholder-val="{{ false }}"><span class="ferr" role="alert">{{ fErrText }}</span></sc-if>
+          <button type="button" class="btn btn-p btn-lg" onClick="{{ score }}" style="width: 100%">Get my ATS score <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          <span style="font-size: 13px; line-height: 1.5; color: #4A5675; display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Your file is processed on our server to calculate your score. It is not stored or shared.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ phScan }}" hint-placeholder-val="{{ false }}">
+        <div class="vin" role="status" aria-live="polite" style="display: flex; flex-direction: column; gap: 14px; padding: 8px 0">
+          <span style="display: flex; align-items: center; gap: 12px; font: 600 17px var(--font-body)"><span class="spin" aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; border: 3px solid #DDE2EC; border-top-color: #2857C4"></span>Reading your resume like an ATS…</span>
+          <sc-for list="{{ scanList }}" as="k" hint-placeholder-count="6"><div style="display: flex; align-items: center; gap: 12px; font-size: 15px; color: {{ k.c }}; transition: color .3s"><span style="width: 24px; height: 24px; border-radius: 8px; background: {{ k.bg }}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; transition: background .3s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>{{ k.label }}</div></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ phDone }}" hint-placeholder-val="{{ false }}">
+        <div class="vin" style="display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; gap: 20px; align-items: center">
+            <div style="position: relative; width: 132px; height: 132px; flex: none"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="66" cy="66" r="58" fill="none" stroke="#E7ECF5" stroke-width="12"></circle><circle cx="66" cy="66" r="58" fill="none" stroke="#2857C4" stroke-width="12" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="{{ ringOff }}" style="transition: stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"></circle></svg><span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font: 600 38px/1 var(--font-display)">{{ scoreVal }}</span><span style="font-size: 12px; color: #4A5675">out of 100</span></span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font: 600 22px var(--font-display)">{{ verdict }}</span><span style="font-size: 15px; line-height: 1.5; color: #4A5675">{{ verdictSub }}</span><span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #FFF6E5; color: #6B4E0F; font: 600 12px var(--font-body)">Prototype preview · illustrative score</span></div>
+          </div>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><li style="display: grid; grid-template-columns: 170px 1fr 36px; gap: 12px; align-items: center; font-size: 14px"><span>{{ b.label }}</span><span style="height: 8px; border-radius: 8px; background: #EEF1F6; overflow: hidden"><span style="display: block; height: 100%; width: {{ b.w }}; border-radius: 8px; background: {{ b.c }}; transition: width 1.2s cubic-bezier(.2,.8,.2,1)"></span></span><span style="font-weight: 600; text-align: right">{{ b.v }}</span></li></sc-for>
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px"><a class="btn btn-p btn-md" href="BookACall.dc.html">Book my resume revamp</a><button type="button" class="btn btn-o btn-md" onClick="{{ reset }}">Check another resume</button></div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIX CHECKS ============ -->
+<section class="sec rv" style="background: #FFFFFF">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 44px">
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+      <p class="eyb">WHAT YOUR SCORE REFLECTS</p>
+      <h2 class="h2">Six checks recruiters’ software runs on you.</h2>
+      <p class="lead">Your ATS score combines these signals: the same categories applicant tracking systems and recruiters lean on when they parse and search your resume.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px">
+      <article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></span><h3 class="h3" style="font-size: 20px">Keyword match</h3><p class="p" style="font-size: 16px">How well your resume reflects the skills and terms in the job description (or recognized skills in general mode).</p></article><article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span><h3 class="h3" style="font-size: 20px">Standard sections</h3><p class="p" style="font-size: 16px">Whether Experience, Education and Skills use headings applicant tracking systems recognize.</p></article><article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg></span><h3 class="h3" style="font-size: 20px">Measurable impact</h3><p class="p" style="font-size: 16px">How many bullets include numbers, scale or results recruiters can skim in seconds.</p></article><article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg></span><h3 class="h3" style="font-size: 20px">Contact &amp; parsability</h3><p class="p" style="font-size: 16px">Whether email, phone and links are readable, not trapped in headers, images or columns.</p></article><article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span><h3 class="h3" style="font-size: 20px">Action language</h3><p class="p" style="font-size: 16px">Strong opening verbs versus passive phrasing that reads like a task list.</p></article><article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg></span><h3 class="h3" style="font-size: 20px">Length &amp; readability</h3><p class="p" style="font-size: 16px">Word count and parse quality so key details stay visible on a one- to two-page skim.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY APPLICATIONS GO QUIET ============ -->
+<section id="why" class="sec rv" style="scroll-margin-top: 140px">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 44px">
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 780px">
+      <p class="eyb">WHY YOUR APPLICATIONS GO QUIET</p>
+      <h2 class="h2">Qualified isn’t the same as findable.</h2>
+      <p class="lead">An applicant tracking system rarely “rejects” you outright. It stores and ranks your resume, and recruiters search it by keyword. If the words they type aren’t on your page, you never come up.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px">
+      <div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 clamp(40px, 4vw, 56px)/1 var(--font-display); color: #2857C4">97.4%</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">of Fortune 500 companies run a detectable applicant tracking system.</span></div><div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 clamp(40px, 4vw, 56px)/1 var(--font-display); color: #2857C4">99.7%</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">of recruiters surveyed use keyword filters inside their ATS to find and sort candidates.</span></div><div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 clamp(40px, 4vw, 56px)/1 var(--font-display); color: #2857C4">88%</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">of employers agree qualified high-skill candidates get vetted out for not matching the exact job criteria.</span></div><div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 clamp(40px, 4vw, 56px)/1 var(--font-display); color: #2857C4">7.4s</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">average time a recruiter spends on a resume’s first screen once it reaches a human.</span></div>
+    </div>
+    <div class="card" style="padding: clamp(28px, 4vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <p class="eyb">THE MATH OF ONE JOB POST</p>
+        <h2 class="h2" style="font-size: clamp(28px, 2.8vw, 40px)">250 applicants. About 5 interviews. Be one of the five.</h2>
+        <p class="p">A typical corporate opening draws around 250 resumes. Four to six people get interviewed, and one gets the offer.</p>
+        <button type="button" class="tlink" onClick="{{ toggleSrc }}" aria-expanded="{{ srcOpen }}" style="border: 0; background: none; padding: 0; cursor: pointer; align-self: flex-start; font-size: 16px">Sources for these numbers <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+        <sc-if value="{{ srcOpen }}" hint-placeholder-val="{{ false }}"><p class="vin" style="margin: 0; padding: 14px 16px; border-radius: 14px; background: #FFF6E5; color: #6B4E0F; font-size: 14px">[Confirm: paste the source list from the live “Sources” section before launch.]</p></sc-if>
+      </div>
+      <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 16px"><span style="flex: 1; height: 54px; border-radius: 14px; background: linear-gradient(90deg, #DDE2EC, #C9D1E0)"></span><span style="width: 160px; font-size: 15px"><strong style="font: 600 22px var(--font-display)">250</strong> resumes submitted</span></div>
+        <div style="display: flex; align-items: center; gap: 16px"><span style="flex: 1; display: flex; justify-content: center"><span style="width: 24%; height: 54px; border-radius: 14px; background: #2857C4"></span></span><span style="width: 160px; font-size: 15px"><strong style="font: 600 22px var(--font-display)">4–6</strong> interviewed</span></div>
+        <div style="display: flex; align-items: center; gap: 16px"><span style="flex: 1; display: flex; justify-content: center"><span style="width: 8%; height: 54px; border-radius: 14px; background: #38BDB1"></span></span><span style="width: 160px; font-size: 15px"><strong style="font: 600 22px var(--font-display)">1</strong> offer</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MYTHS ============ -->
+<section class="sec rv" style="padding-top: 0">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+      <p class="eyb">ATS, EXPLAINED STRAIGHT</p>
+      <h2 class="h2">Three things most resume advice gets wrong.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px">
+      <article class="card lift" style="padding: 30px; display: flex; flex-direction: column; gap: 14px"><span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #FDECEA; color: #A33A2C; font: 600 12px var(--font-body); letter-spacing: .04em; text-decoration: line-through">MYTH · AUTO-DELETES 75%</span><h3 class="h3">It ranks and filters. It rarely deletes.</h3><p class="p" style="font-size: 16px">Most ATS platforms parse your resume into fields and store it. Recruiters then search and filter.</p></article><article class="card lift" style="padding: 30px; display: flex; flex-direction: column; gap: 14px"><span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #FDECEA; color: #A33A2C; font: 600 12px var(--font-body); letter-spacing: .04em; text-decoration: line-through">MYTH · ONE GREAT RESUME WORKS EVERYWHERE</span><h3 class="h3">Every job post is its own keyword list.</h3><p class="p" style="font-size: 16px">Matching the job description is what moves you up the ranking.</p></article><article class="card lift" style="padding: 30px; display: flex; flex-direction: column; gap: 14px"><span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #FDECEA; color: #A33A2C; font: 600 12px var(--font-body); letter-spacing: .04em; text-decoration: line-through">MYTH · FANCY TEMPLATES STAND OUT</span><h3 class="h3">Simple layouts parse; clever ones break.</h3><p class="p" style="font-size: 16px">A clean, single-column file with standard headings keeps every keyword readable.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THREE JOBS ============ -->
+<section class="sec rv" style="background: #FFFFFF">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 16px; max-width: 720px">
+        <p class="eyb">WHY WE ASK FOR THE COMPANY AND JD</p>
+        <h2 class="h2">Same resume. Three jobs. Three different scores.</h2>
+        <p class="lead">Recruiters build their searches from the job description, and each company writes theirs differently.</p>
+      </div>
+      <button type="button" class="btn btn-p btn-md" onClick="{{ toMatch }}">Match my resume to a job</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px">
+      <article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 13px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #4A5675">Enterprise bank</span><span style="font: 600 20px var(--font-display)">Data Engineer</span></div>
+          <div style="position: relative; width: 92px; height: 92px"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#E7ECF5" stroke-width="9"></circle><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#38BDB1" stroke-width="9" stroke-linecap="round" stroke-dasharray="260.8" stroke-dashoffset="46.9"></circle></svg><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 26px var(--font-display)">82</span></div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">SQL</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Python</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Airflow</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Data governance</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">ETL</span></div>
+      </article>
+      <article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 13px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #4A5675">Series B startup</span><span style="font: 600 20px var(--font-display)">Data Engineer</span></div>
+          <div style="position: relative; width: 92px; height: 92px"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#E7ECF5" stroke-width="9"></circle><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#2857C4" stroke-width="9" stroke-linecap="round" stroke-dasharray="260.8" stroke-dashoffset="101.7"></circle></svg><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 26px var(--font-display)">61</span></div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Python</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">dbt</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Snowflake</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">SQL</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Terraform</span></div>
+      </article>
+      <article class="lift" style="padding: 28px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font: 600 13px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #4A5675">Big Tech</span><span style="font: 600 20px var(--font-display)">Data Engineer II</span></div>
+          <div style="position: relative; width: 92px; height: 92px"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#E7ECF5" stroke-width="9"></circle><circle cx="46.0" cy="46.0" r="41.5" fill="none" stroke="#E0A33B" stroke-width="9" stroke-linecap="round" stroke-dasharray="260.8" stroke-dashoffset="138.2"></circle></svg><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 26px var(--font-display)">47</span></div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Spark</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Scala</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">SQL</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Distributed systems</span><span style="padding: 6px 12px; border-radius: 999px; background: #F6F8FB; font-size: 14px">Kafka</span></div>
+      </article>
+    </div>
+    <p style="margin: 0; font-size: 14px; color: #4A5675">Illustrative example. Scores depend on the full resume and JD.</p>
+  </div>
+</section>
+
+<!-- ============ BLACK HOLE ============ -->
+<section class="sec rv">
+  <div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(28px, 4vw, 64px); align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <p class="eyb">WHAT A REBUILD CHANGES</p>
+      <h2 class="h2">Stop applying into a black hole.</h2>
+      <p class="lead">We rebuild your resume around the roles you’re actually targeting.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+      <div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 56px/1 var(--font-display); color: #2857C4">60%</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">higher resume acceptance rate for candidates on a Surely Placed–rebuilt resume.</span></div>
+      <div class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font: 600 56px/1 var(--font-display); color: #17766E">56%</span><span style="font-size: 16px; line-height: 1.55; color: #4A5675">of our enrollments come through a referral from someone we’ve already worked with.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVAMP ============ -->
+<section id="revamp" class="sec rv" style="scroll-margin-top: 140px; background: #FFFFFF">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 44px">
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 800px">
+      <p class="eyb">EXPERT REVIEW &amp; FULL REVAMP</p>
+      <h2 class="h2">Your score is the diagnosis. The revamp is the fix.</h2>
+      <p class="lead">When you want a person on it, a Surely Placed resume expert reviews your resume line by line, or rebuilds it with you until it’s ATS-ready for the roles you want.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px">
+      <article style="padding: 30px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="font: 600 13px var(--font-body); letter-spacing: .08em; color: #17766E">STEP 1 · REVIEW</span><h3 class="h3">We read it like a recruiter and a parser</h3><p class="p" style="font-size: 16px">Your expert checks parsing, keyword gaps against your target JDs, and how your story reads in the first few seconds.</p></article>
+      <article style="padding: 30px; border-radius: 26px; background: #0E1B3D; color: #FFFFFF; display: flex; flex-direction: column; gap: 12px"><span style="font: 600 13px var(--font-body); letter-spacing: .08em; color: #9FE3DC">STEP 2 · REBUILD</span><h3 class="h3" style="color: #FFFFFF">Rewritten for your stack and role</h3><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; color: #D6DDEB; font-size: 16px"><li style="display: flex; gap: 10px"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>ATS-safe, single-column structure</li><li style="display: flex; gap: 10px"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Keywords mapped to your target roles</li><li style="display: flex; gap: 10px"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Bullets rewritten around measurable impact</li><li style="display: flex; gap: 10px"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Positioned clearly for your visa status</li></ul></article>
+      <article style="padding: 30px; border-radius: 26px; background: #F6F8FB; display: flex; flex-direction: column; gap: 12px"><span style="font: 600 13px var(--font-body); letter-spacing: .08em; color: #17766E">STEP 3 · READY</span><h3 class="h3">Back-and-forth until it’s right</h3><p class="p" style="font-size: 16px">Revisions with your expert until it’s ready to send, plus versions tuned for the role families you apply to most.</p></article>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center"><p class="p" style="flex: 1 1 360px">Want us to run the applications too? The revamp is step one of every Surely Placed plan.</p><a class="btn btn-p btn-lg" href="BookACall.dc.html">Book my resume revamp</a></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="sec rv" style="scroll-margin-top: 88px">
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 56px">
+    <div style="flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; align-self: flex-start; position: sticky; top: 110px">
+      <p class="eyb">QUESTIONS</p>
+      <h2 class="h2">ATS resume checker FAQ</h2>
+      
+    </div>
+    <div style="flex: 2 1 520px; display: flex; flex-direction: column; border-top: 1px solid #DDE2EC">
+        <div class="acc {{ faq.c0 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q0" aria-expanded="{{ faq.e0 }}" aria-controls="faq-a0" onClick="{{ faq.t0 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">What is an ATS score?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a0" role="region" aria-labelledby="faq-q0"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">An ATS score estimates how well your resume will be read and found by an applicant tracking system for a specific job. It combines keyword match with the job description, standard section headings, readable contact details, quantified achievements and length.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c1 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q1" aria-expanded="{{ faq.e1 }}" aria-controls="faq-a1" onClick="{{ faq.t1 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is the ATS resume checker free?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. Your score and core report are free with no sign-up. The full report, with every missing keyword, the bullet audit and the complete action plan, is free with your email. An expert human review and the full resume revamp are paid services.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c2 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q2" aria-expanded="{{ faq.e2 }}" aria-controls="faq-a2" onClick="{{ faq.t2 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">What is a good ATS score?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Against a specific job description, 75 or higher is competitive and 85+ is a strong match. Below 60 usually means important keywords or sections are missing. Scores are estimates, so use them to prioritize fixes rather than as a pass or fail.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c3 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q3" aria-expanded="{{ faq.e3 }}" aria-controls="faq-a3" onClick="{{ faq.t3 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Do applicant tracking systems automatically reject resumes?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a3" role="region" aria-labelledby="faq-q3"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Usually not on formatting alone. Most ATS platforms store and rank applications, and recruiters filter by keyword. Automatic rejection mostly comes from knockout questions such as work authorization, location or required licenses.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c4 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q4" aria-expanded="{{ faq.e4 }}" aria-controls="faq-a4" onClick="{{ faq.t4 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Why do you ask for the company and job description?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a4" role="region" aria-labelledby="faq-q4"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Different companies and roles screen for different words. The job description tells us which skills, tools and titles a recruiter is likely to search, so your score reflects that job. Use the general ATS check when you don’t have a posting yet.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c5 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q5" aria-expanded="{{ faq.e5 }}" aria-controls="faq-a5" onClick="{{ faq.t5 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is a PDF or Word resume better for ATS?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Both work if the text is selectable. Avoid image-only PDFs, text boxes, tables, multi-column layouts and contact details placed in the page header or footer. If our checker can only read a few words from your file, an ATS likely can’t either.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c6 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q6" aria-expanded="{{ faq.e6 }}" aria-controls="faq-a6" onClick="{{ faq.t6 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is my resume stored or shared?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a6" role="region" aria-labelledby="faq-q6"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Your file is sent securely to our server only to extract text and calculate your score. We do not store, log or share your resume contents. We only see your resume if you separately book an expert review or revamp and send it to us.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c7 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q7" aria-expanded="{{ faq.e7 }}" aria-controls="faq-a7" onClick="{{ faq.t7 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Does this work for OPT, STEM OPT, H-1B and H-4 EAD candidates?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a7" role="region" aria-labelledby="faq-q7"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. The ATS checks are the same for everyone. Our expert review and revamp add positioning for international candidates, including how to present work authorization so you clear knockout questions honestly.</p></div></div>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKEND ============ -->
+<section class="sec rv" style="padding-top: 0">
+  <div class="wrap">
+    <div style="position: relative; overflow: hidden; border-radius: 34px; background: #FFFFFF; padding: clamp(48px, 6vw, 88px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; box-shadow: 0 30px 80px rgba(14,27,61,.08)">
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 520px; height: 520px; left: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,177,.22), rgba(56,189,177,0) 70%)"></div>
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 560px; height: 560px; right: -200px; bottom: -300px; border-radius: 50%; background: radial-gradient(circle, rgba(40,87,196,.18), rgba(40,87,196,0) 70%); animation-delay: -9s"></div>
+      <h2 class="h2" style="position: relative; max-width: 860px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.06">Your next application <span style="color: #2857C4">deserves to be seen.</span></h2>
+      <p class="lead" style="position: relative; max-width: 640px">Sixty seconds to find out what the bot sees. Free, no sign-up.</p>
+      <div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center"><a class="btn btn-p btn-lg" href="#check">Check my ATS score</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<!-- ============ FOOTER (shared) ============ -->
+<footer style="background: #FFFFFF; border-top: 1px solid #DDE2EC; padding: 72px 0 96px">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between">
+      <div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 18px">
+        <a href="Main.dc.html" aria-label="Surely Placed home" style="align-self: flex-start"><img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" width="158" height="40" style="height: 40px; width: auto; display: block"></a>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5675">A career transformation platform combining mentorship, applications, and analytics for measurable outcomes.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #0E1B3D">
+          <span><a href="tel:+13322340367" style="color: inherit; text-decoration: none">+1 (332) 234-0367</a> <span style="color: #DDE2EC">|</span> <a href="tel:+919777771281" style="color: inherit; text-decoration: none">+91 97777 71281</a></span>
+          <span><a href="mailto:contact@surelyplaced.com" style="text-decoration: none">contact@surelyplaced.com</a> <span style="color: #DDE2EC">|</span> <a href="mailto:support@surelyplaced.com" style="text-decoration: none">support@surelyplaced.com</a></span>
+        </div>
+        <div style="display: flex; gap: 18px"><a class="navl" href="https://www.linkedin.com/company/surely-placed/" target="_blank" rel="me noopener">LinkedIn</a><a class="navl" href="https://www.instagram.com/surely.placed/" target="_blank" rel="me noopener">Instagram</a><a class="navl" href="https://wa.me/13322340367" target="_blank" rel="noopener">WhatsApp</a></div>
+      </div>
+      <nav aria-label="Footer" style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Explore</span>
+        <a class="navl" href="MeetCohorts.dc.html">Meet Cohorts</a>
+        <a class="navl" href="Webinar.dc.html">Webinar</a>
+        <a class="navl" href="ResumeAts.dc.html">ATS Checker</a>
+        <a class="navl" href="OurStory.dc.html">Our Story</a>
+        <a class="navl" href="Careers.dc.html">Careers</a>
+        <a class="navl" href="BecomeMentor.dc.html">Become a Mentor</a>
+        <a class="navl" href="Dubai.dc.html">Dubai Programme</a>
+        <a class="navl" href="BookACall.dc.html">Book A Call</a>
+      </nav>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Offices</span>
+        <span style="font-size: 15px; color: #0E1B3D">Gandhinagar, Gujarat, India</span>
+        <span style="font-size: 15px; color: #0E1B3D">Salt Lake City, Utah, USA</span>
+        <span style="font-size: 15px; color: #0E1B3D">IFZA Business Park, Dubai, UAE</span>
+      </div>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Your region</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ regions }}" as="g" hint-placeholder-count="6">
+            <button type="button" aria-pressed="{{ g.sel }}" aria-label="{{ g.name }}" onClick="{{ g.pick }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ g.border }}; background: {{ g.bg }}; cursor: pointer; font: 600 13px var(--font-body); color: #0E1B3D"><img src="{{ g.flag }}" alt="" style="width: 22px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">{{ g.short }}</button>
+          </sc-for>
+        </div>
+        <span style="font-size: 14px; line-height: 1.5; color: #4A5675">{{ reg.phone }} <br>{{ reg.office }}</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; align-items: center; padding-top: 28px; border-top: 1px solid #DDE2EC; font-size: 14px; color: #4A5675">
+      <span>© 2026 Surely Placed. All rights reserved.</span>
+      <nav aria-label="Legal" style="display: flex; flex-wrap: wrap; gap: 4px 22px">
+        <a class="navl" href="Privacy.dc.html" style="font-size: 14px">Privacy Policy</a>
+        <a class="navl" href="Terms.dc.html" style="font-size: 14px">Terms of Service</a>
+        <a class="navl" href="Terms.dc.html#sms" style="font-size: 14px">SMS Terms</a>
+        <a class="navl" href="SmsConsent.dc.html" style="font-size: 14px">SMS Consent</a>
+        <a class="navl" href="Refund.dc.html" style="font-size: 14px">Refund &amp; Cancellation Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 9400}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { region: 'us', regionOpen: false, menuOpen: false, scrolled: false, reduced: false, faq: 0, tab: 'match', paste: false, text: '', file: null, over: false, co: '', role: '', jd: '', phase: 'idle', scanStep: 0, sc: 72, fErr: '', srcOpen: false };
+  }
+
+  refs() {
+    if (this._refs) return this._refs;
+    this._refs = Object.assign({
+      root: (el) => { this._root = el; },
+      bar: (el) => { this._bar = el; }
+    }, this.pageRefs ? this.pageRefs() : {});
+    return this._refs;
+  }
+
+  componentDidMount() {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const reduced = !!(mq && mq.matches);
+    this._onScroll = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.onScrollFrame(); }); };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    window.addEventListener('resize', this._onScroll);
+    const se = document.scrollingElement || document.documentElement;
+    if (!reduced && this._root && se.scrollHeight > window.innerHeight + 240 && 'IntersectionObserver' in window) {
+      this._io = new IntersectionObserver((en) => {
+        en.forEach((x) => { if (x.isIntersecting) { x.target.classList.remove('pre'); this._io.unobserve(x.target); } });
+      }, { threshold: 0.1 });
+      this._root.querySelectorAll('.rv').forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.92) { el.classList.add('pre'); this._io.observe(el); }
+      });
+    }
+    this.setState({ reduced });
+    this.onScrollFrame();
+    if (this.mountPage) this.mountPage(reduced);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('resize', this._onScroll);
+    if (this._io) this._io.disconnect();
+    cancelAnimationFrame(this._raf);
+    if (this.unmountPage) this.unmountPage();
+  }
+
+  onScrollFrame() {
+    const se = document.scrollingElement || document.documentElement;
+    const max = se.scrollHeight - window.innerHeight;
+    const y = window.scrollY || se.scrollTop || 0;
+    if (this._bar) this._bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    const scrolled = y > 24;
+    if (scrolled !== this.state.scrolled) this.setState({ scrolled });
+    if (this.scrollPage) this.scrollPage(y, window.innerHeight);
+  }
+
+  goTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: this.state.reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  baseVals() {
+    const s = this.state;
+    const F = {"us": "/_blob/0e948bd7a4b166b79dad2b953498d744", "uk": "/_blob/1ff2e57580473b0888894a9d893b734d", "ca": "/_blob/cb93e78c9239f159216aaa391d0e5a03", "au": "/_blob/20479af01b2f8fd5568122a9f378c7fd", "ae": "/_blob/e68699fda360211fabb99432521a7c26", "in": "/_blob/706944f427c7d0e68d9b95c30974bed8"};
+    const R = [
+      { id: 'us', name: 'United States', short: 'US', phone: '+1 (332) 234-0367', office: 'Salt Lake City, Utah, USA' },
+      { id: 'uk', name: 'United Kingdom', short: 'UK', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'ca', name: 'Canada', short: 'CA', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'au', name: 'Australia', short: 'AU', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'ae', name: 'UAE', short: 'UAE', phone: '+1 (332) 234-0367', office: 'IFZA Business Park, Dubai, UAE' },
+      { id: 'in', name: 'India', short: 'IN', phone: '+91 97777 71281', office: 'Gandhinagar, Gujarat, India' }
+    ];
+    const rc = R.find((g) => g.id === s.region) || R[0];
+    const faq = {};
+    for (let i = 0; i < 12; i++) {
+      faq['c' + i] = s.faq === i ? 'open' : '';
+      faq['e' + i] = s.faq === i;
+      faq['t' + i] = () => this.setState({ faq: this.state.faq === i ? -1 : i });
+    }
+    return {
+      r: this.refs(), faq,
+      hdrShadow: s.scrolled ? '0 10px 30px rgba(14,27,61,.06)' : 'none',
+      reg: Object.assign({ flag: F[rc.id] }, rc),
+      regions: R.map((g) => ({
+        name: g.name, short: g.short, flag: F[g.id], sel: g.id === s.region,
+        bg: g.id === s.region ? '#EEF3FC' : '#FFFFFF', border: g.id === s.region ? '#2857C4' : '#DDE2EC',
+        pick: () => this.setState({ region: g.id, regionOpen: false })
+      })),
+      regionOpen: s.regionOpen, menuOpen: s.menuOpen, menuCls: s.menuOpen ? 'open' : '',
+      toggleRegion: () => this.setState({ regionOpen: !s.regionOpen }),
+      toggleMenu: () => this.setState({ menuOpen: !s.menuOpen })
+    };
+  }
+
+  unmountPage() { clearTimeout(this._st); clearInterval(this._si); }
+  takeFile(file) {
+    if (!file) return;
+    if (!/\.(pdf|docx|txt)$/i.test(file.name)) { this.setState({ fErr: 'Upload a PDF, DOCX or TXT file.' }); return; }
+    if (file.size > 5 * 1048576) { this.setState({ fErr: 'That file is over 5 MB.' }); return; }
+    this.setState({ file: { name: file.name, size: file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB' }, fErr: '' });
+  }
+  runScan() {
+    const s = this.state;
+    if (!s.file && s.text.trim().length < 40) { this.setState({ fErr: 'Add your resume: upload a file or paste the text.' }); return; }
+    if (s.tab === 'match' && s.jd.trim().length < 40) { this.setState({ fErr: 'Paste the job description, or switch to the general ATS check.' }); return; }
+    this.setState({ phase: 'scan', scanStep: 0, fErr: '' });
+    const fast = this.state.reduced;
+    this._si = setInterval(() => { const n = this.state.scanStep + 1; if (n > 6) { clearInterval(this._si); return; } this.setState({ scanStep: n }); }, fast ? 40 : 380);
+    this._st = setTimeout(() => {
+      const seed = (s.jd.length + s.text.length + (s.file ? s.file.name.length * 7 : 0)) % 23;
+      this.setState({ phase: 'done', sc: s.tab === 'match' ? 58 + seed : 66 + (seed % 15) });
+    }, fast ? 300 : 2700);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const base = this.baseVals();
+    const L = ['Keyword match', 'Standard sections', 'Measurable impact', 'Contact & parsability', 'Action language', 'Length & readability'];
+    const sc = s.sc;
+    const parts = [sc - 9, sc + 8, sc - 14, sc + 12, sc + 2, sc + 5].map((v) => Math.max(18, Math.min(98, v)));
+    const col = (v) => v >= 75 ? '#38BDB1' : (v >= 60 ? '#2857C4' : '#E0A33B');
+    const isMatch = s.tab === 'match';
+    return Object.assign(base, {
+      phIdle: s.phase === 'idle', phScan: s.phase === 'scan', phDone: s.phase === 'done',
+      showDrop: !s.paste, paste: s.paste, text: s.text, pasteLabel: s.paste ? 'Upload a file instead' : 'Paste text instead',
+      togglePaste: () => this.setState({ paste: !s.paste }), tInput: (e) => this.setState({ text: e.target.value }),
+      dTitle: s.file ? s.file.name : 'Drop your resume or tap to upload', dSub: s.file ? s.file.size + ' · ready to score' : 'PDF, DOCX or TXT · up to 5 MB',
+      dBorder: s.over ? '#2857C4' : (s.file ? '#38BDB1' : '#C9D1E0'), dBg: s.over ? '#EEF3FC' : (s.file ? '#EEFAF8' : '#F6F8FB'),
+      dOver: (e) => { e.preventDefault(); if (!this.state.over) this.setState({ over: true }); }, dLeave: () => this.setState({ over: false }),
+      dDrop: (e) => { e.preventDefault(); this.setState({ over: false }); this.takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); },
+      dPick: (e) => this.takeFile(e.target.files && e.target.files[0]),
+      tabs: [['match', 'Match a job', 'Recommended'], ['general', 'General ATS check', 'No job yet']].map((t) => ({ label: t[1], sub: t[2], sel: s.tab === t[0], bg: s.tab === t[0] ? '#FFFFFF' : 'transparent', shadow: s.tab === t[0] ? '0 6px 16px rgba(14,27,61,.08)' : 'none', subC: t[0] === 'match' ? '#17766E' : '#4A5675', pick: () => this.setState({ tab: t[0], fErr: '' }) })),
+      isMatch, co: s.co, role: s.role, jd: s.jd,
+      coIn: (e) => this.setState({ co: e.target.value }), roleIn: (e) => this.setState({ role: e.target.value }), jdIn: (e) => this.setState({ jd: e.target.value }),
+      fErr: !!s.fErr, fErrText: s.fErr,
+      score: () => this.runScan(),
+      scanList: L.map((l, i) => ({ label: l, c: i < s.scanStep ? '#0E1B3D' : '#9AA6BF', bg: i < s.scanStep ? '#38BDB1' : '#DDE2EC' })),
+      scoreVal: sc, ringOff: (364.4 * (1 - sc / 100)).toFixed(1),
+      verdict: sc >= 85 ? 'Strong match' : (sc >= 75 ? 'Competitive' : (sc >= 60 ? 'Close, with gaps to fix' : 'Missing key signals')),
+      verdictSub: isMatch ? ('Scored against ' + (s.role || 'your target role') + (s.co ? ' at ' + s.co : '') + '.') : 'General ATS check against recognized skills.',
+      bars: L.map((l, i) => ({ label: l, v: parts[i], w: parts[i] + '%', c: col(parts[i]) })),
+      reset: () => this.setState({ phase: 'idle', scanStep: 0 }),
+      toMatch: () => { this.setState({ tab: 'match', phase: 'idle' }); this.goTo('check'); },
+      srcOpen: s.srcOpen, toggleSrc: () => this.setState({ srcOpen: !s.srcOpen })
+    });
+  }
+}
+</script>
+</body>
+</html>

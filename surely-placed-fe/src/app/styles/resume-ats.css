@@ -1,0 +1,3 @@
+/* /resume-ats page-only rules (from ResumeAts.dc.html). */
+.ats-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,4vw,64px);align-items:start}
+@media (max-width:1080px){.ats-grid{grid-template-columns:1fr}}

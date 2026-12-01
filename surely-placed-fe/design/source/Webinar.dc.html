@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live Webinar | Stop Mass-Applying, Start Getting Interviews | Surely Placed</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/surelyplaced/styles.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/colors.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/fonts.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/typography.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/spacing.css">
+<script src="ds/surelyplaced/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Jost:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F2F2F2;color:#0E1B3D;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+a{color:#2857C4}a:hover{color:#1E449C}
+:focus-visible{outline:3px solid #2857C4;outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.navl{color:#0E1B3D;text-decoration:none;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.navl:hover{color:#2857C4}
+.navl[aria-current="page"]{color:#2857C4;font-weight:600}
+.tlink{color:#2857C4;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tlink:hover{text-decoration:underline;text-underline-offset:4px}
+.btn{box-sizing:border-box;font-family:var(--font-body);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:filter var(--duration-fast) var(--ease-standard),transform var(--duration-fast) var(--ease-standard)}
+.btn:hover{filter:brightness(.92)}.btn:active{transform:scale(.97)}
+.btn-md{padding:11px 20px;font-size:var(--text-base);border-radius:var(--radius-md)}
+.btn-lg{padding:14px 26px;font-size:var(--text-lg);border-radius:var(--radius-md)}
+.btn-p{background:var(--brand-primary);color:var(--text-on-brand)}.btn-p:hover{color:var(--text-on-brand)}
+.btn-t{background:var(--brand-accent);color:var(--text-on-brand)}.btn-t:hover{color:var(--text-on-brand)}
+.btn-o{background:transparent;color:var(--text-primary);border-color:var(--border-default)}.btn-o:hover{color:var(--text-primary)}
+.btn-w{background:#FFFFFF;color:#0E1B3D}.btn-w:hover{color:#0E1B3D}
+.eyb{margin:0;font:600 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#2857C4}
+fieldset{min-width:0}
+.h1,.h2,.h3{text-wrap:balance}
+.h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(40px,4.6vw,64px);line-height:1.06;letter-spacing:-0.02em;color:#0E1B3D}
+.h2{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(32px,3.4vw,48px);line-height:1.1;letter-spacing:-0.01em;color:#0E1B3D}
+.h3{margin:0;font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.25;color:#0E1B3D}
+.lead{margin:0;font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:#4A5675}
+.p{margin:0;font-size:17px;line-height:1.6;color:#4A5675}
+.sec{padding:clamp(72px,8vw,128px) 0}
+.card{background:#FFFFFF;border-radius:30px;box-shadow:0 20px 60px rgba(14,27,61,.06)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #DDE2EC;background:#FFFFFF;font:500 15px var(--font-body);color:#0E1B3D;transition:border-color .2s,color .2s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+button.chip{cursor:pointer}
+button.chip:hover{border-color:#2857C4;color:#2857C4;transform:translateY(-2px);box-shadow:0 12px 30px rgba(14,27,61,.08)}
+.chip.on{background:#0E1B3D;border-color:#0E1B3D;color:#FFFFFF}
+.lift{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.lift:hover{transform:translateY(-4px);box-shadow:0 30px 80px rgba(14,27,61,.12)}
+.rv{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.pre{opacity:0;transform:translateY(32px)}
+.acc .ab{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.7,0,.2,1)}
+.acc.open .ab{grid-template-rows:1fr}
+.acc .ab>div{overflow:hidden}
+.acc .pl{transition:transform .3s cubic-bezier(.7,0,.2,1),background .3s}
+.acc.open .pl{transform:rotate(45deg);background:#2857C4;color:#FFFFFF}
+@keyframes spIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vin{animation:spIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float{animation:spFloat 6s cubic-bezier(.45,0,.55,1) infinite}.float.d2{animation-delay:-2s}.float.d3{animation-delay:-4s}
+@keyframes spDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+.glow{animation:spDrift 18s ease-in-out infinite}
+@keyframes spPulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+.pulse{animation:spPulse 2s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+.spin{animation:spSpin 1s linear infinite}
+.fld{display:flex;flex-direction:column;gap:6px;font-family:var(--font-body);width:100%}
+.fld>span{font-size:var(--text-sm);font-weight:500;color:var(--text-secondary)}
+.fin{box-sizing:border-box;width:100%;font-family:var(--font-body);font-size:var(--text-base);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);outline:none;transition:border-color var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard)}
+.fin:focus{border-color:var(--brand-primary);box-shadow:var(--shadow-focus)}
+.fin.err{border-color:var(--color-danger)}
+.ferr{font-size:var(--text-xs);color:var(--color-danger)}
+.mnav{display:none}
+.mnav.open{display:flex}
+.navlinks{display:flex}
+.menubtn{display:none}
+@media (max-width:1180px){.navlinks{display:none}.menubtn{display:inline-flex}}
+@media (max-width:767px){.hide-sm{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none !important;transition:none !important}.rv.pre{opacity:1;transform:none}}
+.modgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}.insgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}@media (max-width:980px){.modgrid,.insgrid{grid-template-columns:1fr}}@media (max-width:640px){.pvtitle{display:none !important}.pvplay{width:60px !important;height:60px !important;margin:-30px 0 0 -30px !important;top:45% !important}.pvplay svg{width:22px;height:22px}}</style>
+</helmet>
+<!-- SEO handoff: pages.json["/webinar"] · schema/webinar.jsonld (Event dates removed: notify-me mode; keep VideoObject for preview) -->
+<div ref="{{ r.root }}" id="top" style="min-height: 100vh; background: #F2F2F2; color: #0E1B3D; font-family: var(--font-body); overflow-x: clip">
+<!-- ============ HEADER (shared) ============ -->
+<header style="position: sticky; top: 0; z-index: 50; background: rgba(242,242,242,0.96); border-bottom: 1px solid #DDE2EC; box-shadow: {{ hdrShadow }}; transition: box-shadow .3s">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 14px clamp(20px, 4vw, 48px); display: flex; align-items: center; gap: 28px">
+    <a href="Main.dc.html" aria-label="Surely Placed home" style="display: inline-flex; align-items: center; min-height: 44px; flex: none">
+      <img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" width="150" height="38" style="height: 38px; width: auto; display: block">
+    </a>
+    <nav aria-label="Main" class="navlinks" style="align-items: center; gap: 22px; flex: 1; justify-content: center">
+      <a class="navl" href="MeetCohorts.dc.html">Meet Cohorts</a>
+      <a class="navl" href="Webinar.dc.html" aria-current="page">Webinar</a>
+      <a class="navl" href="ResumeAts.dc.html">ATS Checker</a>
+      <a class="navl" href="OurStory.dc.html">Our Story</a>
+      <a class="navl" href="Careers.dc.html">Careers</a>
+      <a class="navl" href="BecomeMentor.dc.html">Become a Mentor</a>
+      <a class="navl" href="Dubai.dc.html" style="font-weight: 600">Dubai Programme <x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Badge" tone="teal">New</x-import></a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 12px; margin-left: auto">
+      <div style="position: relative">
+        <button type="button" aria-haspopup="listbox" aria-expanded="{{ regionOpen }}" aria-label="Region: {{ reg.name }}" onClick="{{ toggleRegion }}" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 10px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; color: #0E1B3D; font: 600 14px var(--font-body); cursor: pointer">
+          <img src="{{ reg.flag }}" alt="" style="width: 22px; height: 15px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">
+          <span>{{ reg.short }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <sc-if value="{{ regionOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="listbox" aria-label="Choose your region" class="vin" style="position: absolute; right: 0; top: 54px; width: 260px; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 20px; box-shadow: 0 20px 60px rgba(14,27,61,.14); padding: 8px; display: flex; flex-direction: column; gap: 2px; z-index: 70">
+            <sc-for list="{{ regions }}" as="g" hint-placeholder-count="6">
+              <button type="button" role="option" aria-selected="{{ g.sel }}" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: {{ g.bg }}; color: #0E1B3D; font: 400 15px var(--font-body); text-align: left; cursor: pointer">
+                <img src="{{ g.flag }}" alt="" style="width: 24px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">
+                <span style="flex: 1">{{ g.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <a class="btn btn-p btn-md hide-sm" href="BookACall.dc.html">Book A Call</a>
+      <button type="button" class="menubtn" aria-label="Open menu" aria-controls="mnav" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}" style="align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #DDE2EC; border-radius: 14px; background: #FFFFFF; color: #0E1B3D; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mnav" aria-label="Mobile" class="mnav {{ menuCls }}" style="border-top: 1px solid #DDE2EC; background: #FFFFFF; padding: 12px clamp(20px, 4vw, 48px) 20px; flex-direction: column">
+      <a class="navl" href="MeetCohorts.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Meet Cohorts</a>
+      <a class="navl" href="Webinar.dc.html" aria-current="page" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Webinar</a>
+      <a class="navl" href="ResumeAts.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">ATS Checker</a>
+      <a class="navl" href="OurStory.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Our Story</a>
+      <a class="navl" href="Careers.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Careers</a>
+      <a class="navl" href="BecomeMentor.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px">Become a Mentor</a>
+      <a class="navl" href="Dubai.dc.html" style="border-bottom: 1px solid #EEF1F6; min-height: 52px; font-weight: 600">Dubai Programme</a>
+      <a class="navl" href="BookACall.dc.html" style="min-height: 52px; font-weight: 600; color: #2857C4">Book A Call</a>
+  </nav>
+  <div ref="{{ r.bar }}" aria-hidden="true" style="position: absolute; left: 0; bottom: -1px; height: 2px; width: 0%; background: #38BDB1"></div>
+</header>
+
+<main id="main">
+<!-- ============ HERO ============ -->
+<section style="position: relative; overflow: hidden; padding: clamp(56px, 7vw, 104px) 0">
+  <div aria-hidden="true" class="glow" style="position: absolute; width: 760px; height: 760px; left: -280px; top: -320px; border-radius: 50%; background: radial-gradient(circle, rgba(40,87,196,.14), rgba(40,87,196,0) 70%)"></div>
+  <div class="wrap" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: clamp(40px, 5vw, 72px); align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <p class="eyb" style="display: inline-flex; align-items: center; gap: 10px"><span aria-hidden="true" style="position: relative; width: 10px; height: 10px"><span class="pulse" style="position: absolute; inset: 0; border-radius: 50%; background: #38BDB1"></span><span style="position: absolute; inset: 0; border-radius: 50%; background: #38BDB1"></span></span>Live Webinar · Next date coming soon</p>
+      <h1 class="h1" style="font-size: clamp(38px, 3.9vw, 54px)">Stop <span style="white-space: nowrap">mass-applying.</span> <br><span style="color: #2857C4">Start getting interviews.</span></h1>
+      <p class="lead">200 applications and silence isn’t a work-ethic problem. It’s a system problem. In one live session, learn the exact system engineers now at Amazon, Google, and Microsoft used to get shortlisted, crack interviews, and stay ahead of AI-driven hiring.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2857C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Live, instructor-led</span><span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2857C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Career Playbook included</span><span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2857C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Recording included</span><span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2857C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Live Q&amp;A</span></div>
+    </div>
+    <div id="notify" style="position: relative; overflow: hidden; scroll-margin-top: 110px; border-radius: 34px; background: #0E1B3D; color: #FFFFFF; padding: clamp(28px, 3.4vw, 48px); display: flex; flex-direction: column; gap: 22px; box-shadow: 0 30px 80px rgba(14,27,61,.22)">
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 420px; height: 420px; right: -160px; top: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,177,.4), rgba(56,189,177,0) 70%)"></div>
+      <span style="position: relative; width: 60px; height: 60px; border-radius: 20px; background: rgba(255,255,255,.1); color: #9FE3DC; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></span>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font: 600 clamp(26px, 2.4vw, 34px)/1.15 var(--font-display); color: #FFFFFF">The next live webinar is being lined up.</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #D6DDEB">Drop your email and we’ll notify you as soon as the next webinar is scheduled.</p>
+      </div>
+      <div style="position: relative">
+        <sc-if value="{{ nOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <label class="fld"><span style="color: #D6DDEB">Email *</span><input class="fin {{ nErrCls }}" type="email" placeholder="you@email.com" value="{{ nEmail }}" onInput="{{ nInput }}" aria-invalid="{{ nErrA }}" style="background: #FFFFFF"></label>
+            <sc-if value="{{ nErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; color: #FFB4A8">Enter a valid email so we can reach you.</span></sc-if>
+            <button type="button" class="btn btn-t btn-lg" onClick="{{ nSubmit }}" style="width: 100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</button>
+            <span style="font-size: 13px; color: #9FB0CF">One email when the next date is set. Unsubscribe any time. <a href="Privacy.dc.html" style="color: #9FE3DC">Privacy Policy</a></span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ nDone }}" hint-placeholder-val="{{ false }}">
+          <div class="vin" role="status" style="display: flex; flex-direction: column; gap: 10px">
+            <span style="width: 56px; height: 56px; border-radius: 50%; background: #38BDB1; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>
+            <span style="font: 600 22px var(--font-display); color: #FFFFFF">You’re on the list.</span>
+            <span style="font-size: 16px; line-height: 1.55; color: #D6DDEB">We’ll email {{ nEmail }} as soon as the next webinar is lined up.</span>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY ============ -->
+<section class="sec rv" style="background: #FFFFFF">
+  <div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(32px, 5vw, 72px); align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <p class="eyb">Why You’re Not Hearing Back</p>
+      <h2 class="h2">Knowing Java or Python isn’t enough anymore.</h2>
+      <p class="lead">Companies now screen for ATS-ready resumes, GitHub portfolios, LinkedIn branding, system design, and AI-assisted development. Most candidates never learn this. So they apply hundreds of times and hear nothing back. This webinar teaches all of it, in one evening.</p>
+      <div><a class="btn btn-p btn-lg" href="#notify"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</a></div>
+    </div>
+    <ul style="margin: 0; padding: clamp(24px, 3vw, 36px); list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; border-radius: 30px; background: #F6F8FB">
+      <li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Final-year &amp; master’s students</li><li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Fresh graduates</li><li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Engineers, 0–5 years</li><li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Career switchers &amp; bootcamp grads</li><li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>F-1 · OPT · STEM OPT · H-1B</li><li style="display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 18px; background: #FFFFFF; font: 500 16px var(--font-body)"><span style="flex: none; width: 32px; height: 32px; border-radius: 10px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>US citizens &amp; green card holders</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PREVIEW ============ -->
+<section class="sec rv">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 32px; align-items: center; text-align: center">
+    <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px; align-items: center">
+      <p class="eyb">2-Minute Preview</p>
+      <h2 class="h2">Watch this before your next application</h2>
+      <p class="lead">Quick roadmap from the webinar. It plays right here on the page.</p>
+    </div>
+    <a href="https://www.youtube.com/watch?v=Hv2zcXPCpUQ" target="_blank" rel="noopener" aria-label="Play the 2-minute webinar preview on YouTube" class="lift" style="position: relative; display: block; width: 100%; max-width: 980px; aspect-ratio: 16 / 9; border-radius: 30px; overflow: hidden; background: radial-gradient(120% 120% at 20% 10%, #2857C4 0%, #0E1B3D 60%); box-shadow: 0 30px 80px rgba(14,27,61,.2); text-decoration: none">
+      <span aria-hidden="true" class="glow" style="position: absolute; width: 520px; height: 520px; right: -120px; bottom: -220px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,177,.45), rgba(56,189,177,0) 70%)"></span>
+      <span class="pvtitle" style="position: absolute; left: 36px; top: 32px; right: 36px; display: flex; flex-direction: column; gap: 8px; text-align: left; color: #FFFFFF"><span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #9FE3DC">Surely Placed · Webinar preview</span><span style="font: 600 clamp(24px, 3vw, 40px)/1.1 var(--font-display); max-width: 560px">Stop mass-applying. Start getting interviews.</span></span>
+      <span aria-hidden="true" class="pvplay" style="position: absolute; left: 50%; top: 56%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 44px rgba(0,0,0,.3)"><svg width="32" height="32" viewBox="0 0 24 24" fill="#2857C4"><path d="M8 5l12 7-12 7z"></path></svg></span>
+      <span style="position: absolute; right: 28px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; color: #D6DDEB; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> 2:00 · YouTube <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"></path><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"></path></svg></span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section class="sec rv" style="background: #FFFFFF">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 44px">
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
+      <p class="eyb">What You’ll Walk Away With</p>
+      <h2 class="h2">A complete system for today’s tech hiring market</h2>
+      <p class="lead">One live session covering how companies hire, how to stand out, how to interview with confidence, and the exact roadmap and resources to land your next tech role.</p>
+    </div>
+    <div class="modgrid">
+      <div role="tablist" aria-label="Webinar modules" style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ mods }}" as="m" hint-placeholder-count="4">
+          <button type="button" role="tab" id="{{ m.tid }}" aria-selected="{{ m.sel }}" aria-controls="modpanel" onClick="{{ m.pick }}" style="display: flex; gap: 16px; align-items: center; text-align: left; padding: 20px 22px; border-radius: 22px; border: 1px solid {{ m.border }}; background: {{ m.bg }}; cursor: pointer; transition: background .25s, border-color .25s, box-shadow .25s; box-shadow: {{ m.shadow }}">
+            <span style="flex: none; font: 600 22px var(--font-display); color: {{ m.noC }}">{{ m.no }}</span>
+            <span style="font: 600 18px/1.3 var(--font-display); color: #0E1B3D">{{ m.title }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div id="modpanel" role="tabpanel" aria-labelledby="{{ mod.tid }}" class="vin" style="border-radius: 30px; background: #F6F8FB; padding: clamp(28px, 3.4vw, 48px); display: flex; flex-direction: column; gap: 20px">
+        <span style="font: 600 64px/1 var(--font-display); color: #DDE2EC">{{ mod.no }}</span>
+        <h3 class="h3" style="font-size: 26px">{{ mod.title }}</h3>
+        <p class="p">{{ mod.intro }}</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ mod.items }}" as="x" hint-placeholder-count="5"><li style="display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.5"><span style="flex: none; width: 26px; height: 26px; border-radius: 8px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>{{ x.t }}</li></sc-for>
+        </ul>
+        <div><a class="btn btn-p btn-md" href="#notify"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VALUE STACK ============ -->
+<section class="sec rv">
+  <div class="wrap">
+    <div style="position: relative; overflow: hidden; border-radius: 34px; background: #0E1B3D; padding: clamp(32px, 5vw, 72px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(28px, 4vw, 64px); align-items: center">
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 560px; height: 560px; left: -200px; bottom: -280px; border-radius: 50%; background: radial-gradient(circle, rgba(40,87,196,.55), rgba(40,87,196,0) 70%)"></div>
+      <h2 class="h2" style="position: relative; color: #FFFFFF">Everything you need to land more interviews.</h2>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 18px">
+        <ul style="margin: 0; padding: 0; list-style: none; font-size: 16px"><li style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.12)"><span style="display: flex; gap: 12px; color: #FFFFFF"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Live webinar + recording + Q&amp;A</span><span style="color: #9FB0CF; text-decoration: line-through">$99</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.12)"><span style="display: flex; gap: 12px; color: #FFFFFF"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Software Career Playbook: resume, ATS template, LinkedIn &amp; GitHub</span><span style="color: #9FB0CF; text-decoration: line-through">$39</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.12)"><span style="display: flex; gap: 12px; color: #FFFFFF"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>30/60/90-day roadmap + application tracker</span><span style="color: #9FB0CF; text-decoration: line-through">$29</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.12)"><span style="display: flex; gap: 12px; color: #FFFFFF"><span style="color: #9FE3DC; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg></span>Curated resource library: DSA, system design, AI</span><span style="color: #9FB0CF; text-decoration: line-through">$49</span></li></ul>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; color: #FFFFFF"><span style="font-size: 16px; color: #D6DDEB">Total value <span style="text-decoration: line-through">$216</span></span><span style="font: 600 40px var(--font-display); color: #9FE3DC">Free</span></div>
+        <a class="btn btn-t btn-lg" href="#notify"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTRUCTOR ============ -->
+<section class="sec rv" style="padding-top: 0">
+  <div class="wrap insgrid">
+    <div class="card" style="padding: 36px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+      <span aria-hidden="true" style="width: 132px; height: 132px; border-radius: 50%; background: linear-gradient(135deg, #2857C4, #38BDB1); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font: 600 44px var(--font-display); box-shadow: 0 20px 50px rgba(40,87,196,.3)">DJ</span>
+      <span style="font: 600 22px var(--font-display)">Dhiraj Kumar Jain</span>
+      <span style="font-size: 15px; line-height: 1.5; color: #4A5675">Software Engineer, AWS · Distributed storage &amp; search systems · OpenSearch contributor</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 18px">
+      <p class="eyb">Meet Your Instructor</p>
+      <h2 class="h2" style="font-size: clamp(30px, 3vw, 42px)">Dhiraj Kumar Jain</h2>
+      <p class="lead">Dhiraj builds large-scale distributed systems at AWS and contributes to open source. He teaches the hiring process the way it works inside big tech: what gets a resume shortlisted, what interviewers actually score you on, and how AI is reshaping both.</p>
+      <blockquote style="margin: 0; padding-left: 18px; border-left: 3px solid #38BDB1; font: 600 20px/1.4 var(--font-display)">His approach: replace guesswork with a system. System beats luck. Every time.</blockquote>
+      <div><a class="btn btn-p btn-md" href="#notify"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="sec rv" style="scroll-margin-top: 88px">
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 56px">
+    <div style="flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; align-self: flex-start; position: sticky; top: 110px">
+      <p class="eyb">FAQ</p>
+      <h2 class="h2">Frequently asked <br>questions</h2>
+      
+    </div>
+    <div style="flex: 2 1 520px; display: flex; flex-direction: column; border-top: 1px solid #DDE2EC">
+        <div class="acc {{ faq.c0 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q0" aria-expanded="{{ faq.e0 }}" aria-controls="faq-a0" onClick="{{ faq.t0 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is this beginner friendly?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a0" role="region" aria-labelledby="faq-q0"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. No prior interview prep or AI experience is needed. The webinar starts from how hiring works today and builds up from there.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c1 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q1" aria-expanded="{{ faq.e1 }}" aria-controls="faq-a1" onClick="{{ faq.t1 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Will I receive the playbook?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. The Software Career Playbook is emailed to you immediately after registration, before the webinar even starts.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c2 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q2" aria-expanded="{{ faq.e2 }}" aria-controls="faq-a2" onClick="{{ faq.t2 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is the webinar live?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. Each session is live and instructor-led, with a live Q&amp;A at the end. Drop your email at the top of this page and we’ll notify you when the next webinar is lined up.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c3 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q3" aria-expanded="{{ faq.e3 }}" aria-controls="faq-a3" onClick="{{ faq.t3 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Will there be Q&amp;A?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a3" role="region" aria-labelledby="faq-q3"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Absolutely. Bring your specific questions on resume, visa timing, or interview prep and get them answered live.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c4 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q4" aria-expanded="{{ faq.e4 }}" aria-controls="faq-a4" onClick="{{ faq.t4 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Will the recording be shared?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a4" role="region" aria-labelledby="faq-q4"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes, registered attendees receive the recording, so you can rewatch or catch up if you miss a section.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c5 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q5" aria-expanded="{{ faq.e5 }}" aria-controls="faq-a5" onClick="{{ faq.t5 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Is this useful for international students?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">Yes. It is built with international candidates in mind: F-1, OPT, STEM OPT, H-1B, green card holders, and US citizens alike.</p></div></div>
+        </div>
+        <div class="acc {{ faq.c6 }}" style="border-bottom: 1px solid #DDE2EC">
+          <h3 style="margin: 0"><button type="button" id="faq-q6" aria-expanded="{{ faq.e6 }}" aria-controls="faq-a6" onClick="{{ faq.t6 }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 19px/1.35 var(--font-display); color: #0E1B3D">Do I need AI experience?<span class="pl" aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+          <div class="ab" id="faq-a6" role="region" aria-labelledby="faq-q6"><div><p style="margin: 0; padding: 0 64px 24px 0; font-size: 17px; line-height: 1.65; color: #4A5675">No. Module 3 introduces AI tools from zero and shows exactly which ones recruiters expect you to know.</p></div></div>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKEND ============ -->
+<section class="sec rv" style="padding-top: 0">
+  <div class="wrap">
+    <div style="position: relative; overflow: hidden; border-radius: 34px; background: #FFFFFF; padding: clamp(48px, 6vw, 88px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; box-shadow: 0 30px 80px rgba(14,27,61,.08)">
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 520px; height: 520px; left: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,177,.22), rgba(56,189,177,0) 70%)"></div>
+      <div aria-hidden="true" class="glow" style="position: absolute; width: 560px; height: 560px; right: -200px; bottom: -300px; border-radius: 50%; background: radial-gradient(circle, rgba(40,87,196,.18), rgba(40,87,196,0) 70%); animation-delay: -9s"></div>
+      <h2 class="h2" style="position: relative; max-width: 860px; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.06">Your next offer starts with <span style="color: #2857C4">better preparation.</span></h2>
+      <p class="lead" style="position: relative; max-width: 640px">Don’t spend another six months guessing. Drop your email to hear when the next live webinar is lined up, or book a call for personalized career guidance.</p>
+      <div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center"><a class="btn btn-p btn-lg" href="#notify"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg> Notify me</a><a class="btn btn-o btn-lg" href="BookACall.dc.html">Book A Call</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<!-- ============ FOOTER (shared) ============ -->
+<footer style="background: #FFFFFF; border-top: 1px solid #DDE2EC; padding: 72px 0 96px">
+  <div class="wrap" style="display: flex; flex-direction: column; gap: 48px">
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between">
+      <div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 18px">
+        <a href="Main.dc.html" aria-label="Surely Placed home" style="align-self: flex-start"><img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" width="158" height="40" style="height: 40px; width: auto; display: block"></a>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #4A5675">A career transformation platform combining mentorship, applications, and analytics for measurable outcomes.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: #0E1B3D">
+          <span><a href="tel:+13322340367" style="color: inherit; text-decoration: none">+1 (332) 234-0367</a> <span style="color: #DDE2EC">|</span> <a href="tel:+919777771281" style="color: inherit; text-decoration: none">+91 97777 71281</a></span>
+          <span><a href="mailto:contact@surelyplaced.com" style="text-decoration: none">contact@surelyplaced.com</a> <span style="color: #DDE2EC">|</span> <a href="mailto:support@surelyplaced.com" style="text-decoration: none">support@surelyplaced.com</a></span>
+        </div>
+        <div style="display: flex; gap: 18px"><a class="navl" href="https://www.linkedin.com/company/surely-placed/" target="_blank" rel="me noopener">LinkedIn</a><a class="navl" href="https://www.instagram.com/surely.placed/" target="_blank" rel="me noopener">Instagram</a><a class="navl" href="https://wa.me/13322340367" target="_blank" rel="noopener">WhatsApp</a></div>
+      </div>
+      <nav aria-label="Footer" style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Explore</span>
+        <a class="navl" href="MeetCohorts.dc.html">Meet Cohorts</a>
+        <a class="navl" href="Webinar.dc.html">Webinar</a>
+        <a class="navl" href="ResumeAts.dc.html">ATS Checker</a>
+        <a class="navl" href="OurStory.dc.html">Our Story</a>
+        <a class="navl" href="Careers.dc.html">Careers</a>
+        <a class="navl" href="BecomeMentor.dc.html">Become a Mentor</a>
+        <a class="navl" href="Dubai.dc.html">Dubai Programme</a>
+        <a class="navl" href="BookACall.dc.html">Book A Call</a>
+      </nav>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Offices</span>
+        <span style="font-size: 15px; color: #0E1B3D">Gandhinagar, Gujarat, India</span>
+        <span style="font-size: 15px; color: #0E1B3D">Salt Lake City, Utah, USA</span>
+        <span style="font-size: 15px; color: #0E1B3D">IFZA Business Park, Dubai, UAE</span>
+      </div>
+      <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font: 600 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675; margin-bottom: 6px">Your region</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{ regions }}" as="g" hint-placeholder-count="6">
+            <button type="button" aria-pressed="{{ g.sel }}" aria-label="{{ g.name }}" onClick="{{ g.pick }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ g.border }}; background: {{ g.bg }}; cursor: pointer; font: 600 13px var(--font-body); color: #0E1B3D"><img src="{{ g.flag }}" alt="" style="width: 22px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">{{ g.short }}</button>
+          </sc-for>
+        </div>
+        <span style="font-size: 14px; line-height: 1.5; color: #4A5675">{{ reg.phone }} <br>{{ reg.office }}</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; align-items: center; padding-top: 28px; border-top: 1px solid #DDE2EC; font-size: 14px; color: #4A5675">
+      <span>© 2026 Surely Placed. All rights reserved.</span>
+      <nav aria-label="Legal" style="display: flex; flex-wrap: wrap; gap: 4px 22px">
+        <a class="navl" href="Privacy.dc.html" style="font-size: 14px">Privacy Policy</a>
+        <a class="navl" href="Terms.dc.html" style="font-size: 14px">Terms of Service</a>
+        <a class="navl" href="Terms.dc.html#sms" style="font-size: 14px">SMS Terms</a>
+        <a class="navl" href="SmsConsent.dc.html" style="font-size: 14px">SMS Consent</a>
+        <a class="navl" href="Refund.dc.html" style="font-size: 14px">Refund &amp; Cancellation Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 8600}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { region: 'us', regionOpen: false, menuOpen: false, scrolled: false, reduced: false, faq: 0, mod: 0, nEmail: '', nErr: false, nDone: false };
+  }
+
+  refs() {
+    if (this._refs) return this._refs;
+    this._refs = Object.assign({
+      root: (el) => { this._root = el; },
+      bar: (el) => { this._bar = el; }
+    }, this.pageRefs ? this.pageRefs() : {});
+    return this._refs;
+  }
+
+  componentDidMount() {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const reduced = !!(mq && mq.matches);
+    this._onScroll = () => { if (this._raf) return; this._raf = requestAnimationFrame(() => { this._raf = 0; this.onScrollFrame(); }); };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    window.addEventListener('resize', this._onScroll);
+    const se = document.scrollingElement || document.documentElement;
+    if (!reduced && this._root && se.scrollHeight > window.innerHeight + 240 && 'IntersectionObserver' in window) {
+      this._io = new IntersectionObserver((en) => {
+        en.forEach((x) => { if (x.isIntersecting) { x.target.classList.remove('pre'); this._io.unobserve(x.target); } });
+      }, { threshold: 0.1 });
+      this._root.querySelectorAll('.rv').forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.92) { el.classList.add('pre'); this._io.observe(el); }
+      });
+    }
+    this.setState({ reduced });
+    this.onScrollFrame();
+    if (this.mountPage) this.mountPage(reduced);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('resize', this._onScroll);
+    if (this._io) this._io.disconnect();
+    cancelAnimationFrame(this._raf);
+    if (this.unmountPage) this.unmountPage();
+  }
+
+  onScrollFrame() {
+    const se = document.scrollingElement || document.documentElement;
+    const max = se.scrollHeight - window.innerHeight;
+    const y = window.scrollY || se.scrollTop || 0;
+    if (this._bar) this._bar.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + '%';
+    const scrolled = y > 24;
+    if (scrolled !== this.state.scrolled) this.setState({ scrolled });
+    if (this.scrollPage) this.scrollPage(y, window.innerHeight);
+  }
+
+  goTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: this.state.reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  baseVals() {
+    const s = this.state;
+    const F = {"us": "/_blob/0e948bd7a4b166b79dad2b953498d744", "uk": "/_blob/1ff2e57580473b0888894a9d893b734d", "ca": "/_blob/cb93e78c9239f159216aaa391d0e5a03", "au": "/_blob/20479af01b2f8fd5568122a9f378c7fd", "ae": "/_blob/e68699fda360211fabb99432521a7c26", "in": "/_blob/706944f427c7d0e68d9b95c30974bed8"};
+    const R = [
+      { id: 'us', name: 'United States', short: 'US', phone: '+1 (332) 234-0367', office: 'Salt Lake City, Utah, USA' },
+      { id: 'uk', name: 'United Kingdom', short: 'UK', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'ca', name: 'Canada', short: 'CA', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'au', name: 'Australia', short: 'AU', phone: '+1 (332) 234-0367', office: 'Coached by our global team' },
+      { id: 'ae', name: 'UAE', short: 'UAE', phone: '+1 (332) 234-0367', office: 'IFZA Business Park, Dubai, UAE' },
+      { id: 'in', name: 'India', short: 'IN', phone: '+91 97777 71281', office: 'Gandhinagar, Gujarat, India' }
+    ];
+    const rc = R.find((g) => g.id === s.region) || R[0];
+    const faq = {};
+    for (let i = 0; i < 12; i++) {
+      faq['c' + i] = s.faq === i ? 'open' : '';
+      faq['e' + i] = s.faq === i;
+      faq['t' + i] = () => this.setState({ faq: this.state.faq === i ? -1 : i });
+    }
+    return {
+      r: this.refs(), faq,
+      hdrShadow: s.scrolled ? '0 10px 30px rgba(14,27,61,.06)' : 'none',
+      reg: Object.assign({ flag: F[rc.id] }, rc),
+      regions: R.map((g) => ({
+        name: g.name, short: g.short, flag: F[g.id], sel: g.id === s.region,
+        bg: g.id === s.region ? '#EEF3FC' : '#FFFFFF', border: g.id === s.region ? '#2857C4' : '#DDE2EC',
+        pick: () => this.setState({ region: g.id, regionOpen: false })
+      })),
+      regionOpen: s.regionOpen, menuOpen: s.menuOpen, menuCls: s.menuOpen ? 'open' : '',
+      toggleRegion: () => this.setState({ regionOpen: !s.regionOpen }),
+      toggleMenu: () => this.setState({ menuOpen: !s.menuOpen })
+    };
+  }
+
+
+  renderVals() {
+    const s = this.state;
+    const base = this.baseVals();
+    const MODS = [["Understand How Companies Actually Hire for Tech Roles Today", "The tech job market has changed dramatically, and applying the same way you did a year ago simply does not work anymore. During this webinar, you will discover:", ["What recruiters and hiring managers actually look for", "Why qualified candidates are not getting interview calls", "How AI is reshaping hiring across tech roles", "The biggest hiring trends that will define the next few years"]], ["Learn How to Stand Out and Get More Interview Calls", "Getting interviews is not about sending more applications. It is about presenting yourself the right way. We will show you how to:", ["Build a resume that gets shortlisted", "Optimize your LinkedIn and GitHub profile", "Navigate ATS systems with confidence", "Apply strategically instead of blindly sending hundreds of applications", "Position yourself as a stronger candidate for today’s competitive tech job market"]], ["Master the Interview Process with Confidence", "Whether you are interviewing for Software Development, Data, Cloud, AI, QA, Cybersecurity, DevOps, or other tech roles, you will understand what companies expect at every stage of the hiring journey. You will gain insights into:", ["Online coding assessments and technical evaluations", "Technical interview strategies and problem-solving approaches", "HR and behavioral interviews", "The most common mistakes candidates make, and how to avoid them", "Practical techniques to improve your interview performance and confidence"]], ["Leave with a Clear Roadmap to Land Your Next Tech Role", "Stop jumping between random YouTube videos, blogs, and conflicting advice. You will leave with a structured action plan that tells you exactly what to focus on and what to ignore. Plus, you will receive:", ["Surely Placed Career Playbook", "30-60-90 Day Career Roadmap", "Resume and LinkedIn Optimization Checklists", "AI Learning Resources", "Job Application Tracker", "Curated Interview Preparation and Practice Resources"]]];
+    const mods = MODS.map((m, i) => { const sel = s.mod === i; return { no: '0' + (i + 1), title: m[0], tid: 'modtab' + i, sel, bg: sel ? '#FFFFFF' : 'transparent', border: sel ? '#2857C4' : '#DDE2EC', shadow: sel ? '0 20px 50px rgba(14,27,61,.08)' : 'none', noC: sel ? '#2857C4' : '#C9D1E0', pick: () => this.setState({ mod: i }) }; });
+    const cur = MODS[s.mod];
+    const ok = /\S+@\S+\.\S+/.test(s.nEmail);
+    return Object.assign(base, {
+      mods, mod: { no: '0' + (s.mod + 1), tid: 'modtab' + s.mod, title: cur[0], intro: cur[1], items: cur[2].map((t) => ({ t })) },
+      nOn: !s.nDone, nDone: s.nDone, nEmail: s.nEmail, nErr: s.nErr, nErrCls: s.nErr ? 'err' : '', nErrA: s.nErr ? 'true' : 'false',
+      nInput: (e) => this.setState({ nEmail: e.target.value, nErr: false }),
+      nSubmit: () => { if (ok) this.setState({ nDone: true }); else this.setState({ nErr: true }); }
+    });
+  }
+}
+</script>
+</body>
+</html>

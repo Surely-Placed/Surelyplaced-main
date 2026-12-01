@@ -85,10 +85,6 @@ export const config = {
   smsConsentCrm: {
     webhookUrl: optionalEnv('SMS_CONSENT_CRM_WEBHOOK_URL'),
   },
-  bookCall: {
-    durationMinutes: Number(process.env.BOOK_CALL_DURATION_MINUTES || 30),
-    fallbackZoomJoinUrl: optionalEnv('BOOK_CALL_FALLBACK_ZOOM_JOIN_URL'),
-  },
   googleServiceAccount: {
     json: optionalEnv('GOOGLE_SERVICE_ACCOUNT_JSON'),
     credentialsPath: optionalEnv('GOOGLE_APPLICATION_CREDENTIALS'),

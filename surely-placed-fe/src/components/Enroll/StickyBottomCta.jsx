@@ -1,7 +1,7 @@
 'use client';
 
 import { Box, Button } from '@mui/material';
-import { primaryCtaSx } from '../Webinar/styles';
+import { primaryCtaSx } from '../WebinarJoin/styles';
 import { useStickyCtaVisibility } from './hooks/useStickyCtaVisibility';
 
 export function StickyBottomCta({ heroRef, ctaRef, onScrollToForm }) {

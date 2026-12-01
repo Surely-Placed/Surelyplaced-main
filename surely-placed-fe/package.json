@@ -1,12 +1,14 @@
 {
   "name": "surely-placed-fe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -14,7 +16,6 @@
     "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^5.2.2",
     "@mui/material": "^7.3.2",
-    "@mui/x-date-pickers": "^8.12.0",
     "@react-oauth/google": "^0.12.2",
     "@reduxjs/toolkit": "^2.9.0",
     "@stripe/react-stripe-js": "^5.2.0",
@@ -24,11 +25,9 @@
     "framer-motion": "^12.23.24",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
-    "moment-timezone": "^0.5.48",
-    "next": "^15.5.11",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "react-fast-marquee": "^1.6.5",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-hook-form": "^7.64.0",
     "react-phone-input-2": "^2.15.1",
     "react-redux": "^9.2.0",
@@ -39,10 +38,16 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.3",
+    "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^9.1.2",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

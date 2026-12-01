@@ -1,0 +1,156 @@
+/* Surely Placed design tokens: copied from the Surely Placed Design System (design/source/ds/surelyplaced/tokens). */
+/* Surely Placed — Color tokens
+   Base values from the 2025 brand guidelines (p.9 COLOR PALETTE):
+   Primary Blue #2857C4, Teal #38BDB1, Light Gray #F2F2F2.
+   Neutral scale and semantic aliases are derived in oklch to stay harmonious
+   with those three brand values — the guidelines only defined the three. */
+
+:root {
+  /* ---- Brand base ---- */
+  --brand-blue: #2857C4;
+  --brand-teal: #38BDB1;
+  --brand-fog: #F2F2F2;
+
+  /* Blue ramp (for hover/active/tints/dark surfaces) */
+  --blue-50:  oklch(96% 0.02 258);
+  --blue-100: oklch(91% 0.05 258);
+  --blue-200: oklch(83% 0.09 258);
+  --blue-300: oklch(72% 0.13 258);
+  --blue-400: oklch(60% 0.17 258);
+  --blue-500: #2857C4; /* brand primary */
+  --blue-600: oklch(46% 0.19 258);
+  --blue-700: oklch(38% 0.17 258);
+  --blue-800: oklch(30% 0.13 258);
+  --blue-900: oklch(22% 0.09 258);
+
+  /* Teal ramp */
+  --teal-50:  oklch(96% 0.03 185);
+  --teal-100: oklch(90% 0.06 185);
+  --teal-200: oklch(82% 0.09 185);
+  --teal-300: oklch(74% 0.11 185);
+  --teal-400: oklch(68% 0.12 185);
+  --teal-500: #38BDB1; /* brand accent */
+  --teal-600: oklch(56% 0.11 185);
+  --teal-700: oklch(46% 0.09 185);
+  --teal-800: oklch(36% 0.07 185);
+  --teal-900: oklch(26% 0.05 185);
+
+  /* Neutral scale — cool-tinted to sit with blue/teal, anchored by the
+     brand's near-black stage background (#0D0D0D, seen behind the color
+     & type spec pages) and brand fog (#F2F2F2) as the light surface. */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  var(--brand-fog); /* #F2F2F2 */
+  --neutral-100: oklch(93% 0.004 258);
+  --neutral-200: oklch(87% 0.006 258);
+  --neutral-300: oklch(76% 0.008 258);
+  --neutral-400: oklch(62% 0.01 258);
+  --neutral-500: oklch(50% 0.01 258);
+  --neutral-600: oklch(38% 0.01 258);
+  --neutral-700: oklch(28% 0.01 258);
+  --neutral-800: oklch(18% 0.008 258);
+  --neutral-900: #0D0D0D; /* brand near-black stage bg */
+
+  /* Semantic status (derived, not in guidelines — flagged as intentional addition) */
+  --color-success: var(--teal-600);
+  --color-warning: oklch(75% 0.16 75);
+  --color-danger:  oklch(55% 0.22 25);
+  --color-info:    var(--blue-500);
+
+  /* ---- Semantic aliases (light surface — default) ---- */
+  --surface-page:      var(--neutral-0);
+  --surface-card:       var(--neutral-0);
+  --surface-sunken:     var(--neutral-50);
+  --surface-inverse:    var(--neutral-900);
+
+  --border-subtle:      var(--neutral-200);
+  --border-default:     var(--neutral-300);
+  --border-strong:      var(--neutral-400);
+
+  --text-primary:       var(--neutral-900);
+  --text-secondary:     var(--neutral-600);
+  --text-tertiary:      var(--neutral-400);
+  --text-on-brand:      var(--neutral-0);
+  --text-on-dark:       var(--neutral-0);
+  --text-on-dark-muted: var(--neutral-300);
+
+  --brand-primary:      var(--brand-blue);
+  --brand-primary-hover: var(--blue-600);
+  --brand-primary-active: var(--blue-700);
+  --brand-accent:       var(--brand-teal);
+  --brand-accent-hover: var(--teal-600);
+
+  --focus-ring: var(--blue-400);
+}
+/* Surely Placed — Type scale */
+:root {
+  /* Sizes */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 38px;
+  --text-5xl: 48px;
+  --text-6xl: 64px;
+
+  /* Weights */
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* Line heights */
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  /* Letter spacing */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.12em; /* used for eyebrow/label caps, e.g. "COLOR PALETTE" */
+}
+/* Surely Placed — Spacing, radius, shadow, motion
+   Not specified in the brand guidelines (logo/color/type only) — a standard
+   4px-based scale, chosen to feel consistent with the clean geometric type
+   and generous whitespace shown in the guidelines' own layout. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(13,13,13,0.06);
+  --shadow-md: 0 4px 12px rgba(13,13,13,0.08);
+  --shadow-lg: 0 12px 32px rgba(13,13,13,0.12);
+  --shadow-focus: 0 0 0 3px var(--focus-ring);
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* @kind other */
+  --duration-fast: 120ms; /* @kind other */
+  --duration-normal: 200ms; /* @kind other */
+}
+/* Fonts are loaded with next/font in app/layout.tsx (Poppins stands in for ITC Avant Garde Gothic, Jost for Nexa). */
+:root {
+  --font-display: var(--font-poppins), 'ITC Avant Garde Gothic', sans-serif;
+  --font-body: var(--font-jost), 'Nexa', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}

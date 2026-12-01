@@ -1,0 +1,17 @@
+/* Surely Placed — Web fonts
+   The brand guidelines specify two licensed fonts we do not have binaries for:
+     - ITC Avant Garde Gothic (Primary / display font)
+     - Nexa (Secondary / body font, weights Light–Black)
+   SUBSTITUTION FLAGGED: until real font files are supplied, this system uses
+   the closest Google Fonts matches — Poppins (geometric circular sans, close
+   to Avant Garde Gothic's true-circle 'o' and wide x-height) for display, and
+   Jost (geometric sans in the Futura/Nexa family) for body text. Swap the
+   @import below for real @font-face src files the moment binaries arrive. */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --font-display: 'Poppins', 'ITC Avant Garde Gothic', sans-serif; /* substitute — see note above */
+  --font-body: 'Jost', 'Nexa', sans-serif; /* substitute — see note above */
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}
