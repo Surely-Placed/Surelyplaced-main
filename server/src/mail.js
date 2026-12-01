@@ -9,6 +9,7 @@ import {
 import { formatPreferredCallLabel } from './utils/calendarInvite.js';
 import { callWindowLabel, formatTimezoneLabel } from './services/bookCallRequest.js';
 import { buildWaitlistOpenedHtml } from './emails/waitlistOpenedHtml.js';
+import { MENTOR_COHORTS } from './services/mentorCohorts.js';
 
 const WEBINAR_DATETIME = 'Sunday, July 20, 2026 · 8 PM ET';
 const LOGO_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public/assets/logo-icon.png');
@@ -487,6 +488,63 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   }
 
   return { acknowledgement, team };
+}
+
+export function buildMentorApplicationTeamEmail(application) {
+  const lines = [
+    { label: 'Name', value: application.name },
+    { label: 'Email', value: application.personal_email },
+    { label: 'Phone', value: application.mobile },
+    { label: 'Currently working', value: application.is_currently_working ? 'Yes' : 'No' },
+    { label: 'Role', value: application.current_role },
+    { label: 'Company', value: application.company },
+    { label: 'Years of experience', value: String(application.years_experience ?? '') },
+    { label: 'Work email', value: application.work_email },
+    { label: 'LinkedIn / portfolio', value: application.linkedin_url },
+    { label: 'Domain expertise', value: application.domain_expertise },
+    {
+      label: 'Preferred cohort',
+      value: MENTOR_COHORTS[application.preferred_cohort] || application.preferred_cohort || 'Not specified',
+    },
+    { label: 'Resume / CV', value: application.cv_filename ? `${application.cv_filename} (attached)` : '' },
+    { label: 'Application ID', value: application.id },
+  ];
+
+  return {
+    subject: `[Surely Placed] Mentor application: ${application.name}`,
+    html: buildEmailHtml({
+      title: 'New mentor application',
+      intro: 'Someone applied to become a mentor from the website (/coach-form). Their resume is attached.',
+      lines,
+    }),
+    text: lines
+      .filter((line) => line.value)
+      .map((line) => `${line.label}: ${line.value}`)
+      .join('\n'),
+  };
+}
+
+/** Team notification for a mentor application, with the CV attached. Never throws; returns the delivery status. */
+export async function sendMentorApplicationEmail(application, { attachments = [] } = {}) {
+  const at = () => new Date().toISOString();
+  const transport = getTransporter();
+  const to = config.smtp.webinarNotify || config.smtp.to;
+  const from = mailFrom(BOOK_CALL_FROM_NAME);
+
+  if (!transport || !from) {
+    console.warn('SMTP not configured; skipping mentor application email');
+    return { status: 'skipped', reason: 'smtp_not_configured', at: at() };
+  }
+  if (!to) return { status: 'skipped', reason: 'no_team_email', at: at() };
+
+  try {
+    const message = buildMentorApplicationTeamEmail(application);
+    await transport.sendMail({ from, to, replyTo: application.personal_email, ...message, attachments });
+    return { status: 'sent', at: at() };
+  } catch (error) {
+    console.error('Mentor application team email failed:', error.message);
+    return { status: 'failed', error: error.message.slice(0, 300), at: at() };
+  }
 }
 
 export async function sendAtsLeadNotification(lead, reportMeta = {}) {
