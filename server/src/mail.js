@@ -9,6 +9,7 @@ import {
 import { formatPreferredCallLabel } from './utils/calendarInvite.js';
 import { callWindowLabel, formatTimezoneLabel } from './services/bookCallRequest.js';
 import { buildWaitlistOpenedHtml } from './emails/waitlistOpenedHtml.js';
+import { MENTOR_COHORTS } from './services/mentorCohorts.js';
 
 const WEBINAR_DATETIME = 'Sunday, July 20, 2026 · 8 PM ET';
 const LOGO_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public/assets/logo-icon.png');
@@ -36,6 +37,32 @@ function getTransporter() {
   }
 
   return transporter;
+}
+
+let contactTransporter;
+
+/** Transport for the contact identity: its own mailbox when CONTACT_SMTP_* is set, otherwise the shared SMTP account. */
+export function getContactTransporter() {
+  if (!config.smtp.contactUser || !config.smtp.contactPass) return getTransporter();
+  if (!config.smtp.host) return null;
+
+  if (!contactTransporter) {
+    contactTransporter = nodemailer.createTransport({
+      host: config.smtp.host,
+      port: config.smtp.port,
+      secure: config.smtp.port === 465,
+      auth: {
+        user: config.smtp.contactUser,
+        pass: config.smtp.contactPass,
+      },
+    });
+  }
+
+  return contactTransporter;
+}
+
+export function contactFrom() {
+  return { name: BOOK_CALL_FROM_NAME, address: config.smtp.contactSender };
 }
 
 /** Gmail shows the mailbox local-part ("grow") unless a display name is set. */
@@ -359,7 +386,7 @@ function bookCallWhenLabel(bookedCall) {
 /** Customer acknowledgement for a Book A Call request. Contains no meeting link or calendar invite. */
 export function buildBookCallAcknowledgementEmail(bookedCall) {
   const siteUrl = (config.siteUrl || 'https://www.surelyplaced.com').replace(/\/$/, '');
-  const supportEmail = config.smtp.bookCallFrom || config.smtp.to || 'support@surelyplaced.com';
+  const supportEmail = config.smtp.contactSender;
   const firstName = String(bookedCall.name || '').trim().split(/\s+/)[0] || 'there';
   const whenLabel = bookCallWhenLabel(bookedCall);
   const timezone = bookedCall.preferred_call_window
@@ -447,12 +474,11 @@ export function buildBookCallTeamEmail(bookedCall, { sheet, acknowledgement } = 
  */
 export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] } = {}) {
   const at = () => new Date().toISOString();
-  const transport = getTransporter();
+  const transport = getContactTransporter();
   const teamEmail = config.smtp.webinarNotify || config.smtp.to;
+  const from = contactFrom();
 
-  const from = mailFrom(BOOK_CALL_FROM_NAME, config.smtp.bookCallFrom);
-
-  if (!transport || !from) {
+  if (!transport) {
     console.warn('SMTP not configured; skipping book-a-call emails');
     const skipped = { status: 'skipped', reason: 'smtp_not_configured', at: at() };
     return { acknowledgement: skipped, team: skipped };
@@ -464,7 +490,7 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   } else {
     try {
       const message = buildBookCallAcknowledgementEmail(bookedCall);
-      await transport.sendMail({ from, to: bookedCall.email, ...message });
+      await transport.sendMail({ from, replyTo: config.smtp.contactSender, to: bookedCall.email, ...message });
       acknowledgement = { status: 'sent', at: at() };
     } catch (error) {
       console.error('Book-a-call acknowledgement email failed:', error.message);
@@ -487,6 +513,111 @@ export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] }
   }
 
   return { acknowledgement, team };
+}
+
+function mentorCohortLabel(value) {
+  return MENTOR_COHORTS[value] || value || 'Not specified';
+}
+
+/** Notification for a /coach-form mentorship application. Every applicant-provided value is escaped. */
+export function buildMentorApplicationEmail(application) {
+  const submittedAt = new Date(application.created_at || Date.now());
+  const sections = [
+    {
+      title: 'Personal Information',
+      lines: [
+        { label: 'Full Name', value: application.name },
+        { label: 'Personal Email', value: application.personal_email },
+        { label: 'Phone Number', value: application.mobile },
+      ],
+    },
+    {
+      title: 'Professional Background',
+      lines: [
+        { label: 'Currently Employed', value: application.is_currently_working ? 'Yes' : 'No' },
+        { label: 'Current or Most Recent Role', value: application.current_role },
+        { label: 'Current or Most Recent Company', value: application.company },
+        { label: 'Years of Experience', value: String(application.years_experience ?? '') },
+        { label: 'Work Email', value: application.work_email },
+        { label: 'LinkedIn Profile / Portfolio', value: application.linkedin_url },
+        { label: 'Domain Expertise', value: application.domain_expertise },
+        { label: 'Preferred Cohorts to Coach', value: mentorCohortLabel(application.preferred_cohort) },
+      ],
+    },
+    {
+      title: 'Application Details',
+      lines: [
+        { label: 'Application ID', value: application.id },
+        { label: 'Submitted At', value: submittedAt.toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') },
+        { label: 'Resume Filename', value: application.cv_filename },
+      ],
+    },
+  ];
+
+  const sectionHtml = sections
+    .map(
+      (section) =>
+        `<h3 style="margin:24px 0 8px;color:#0E1B3D;font-size:16px;">${escapeHtml(section.title)}</h3>
+      <table style="width:100%;border-collapse:collapse;">${section.lines
+        .map(
+          (line) =>
+            `<tr><td style="padding:6px 12px 6px 0;color:#555;font-size:14px;vertical-align:top;width:42%;">${escapeHtml(line.label)}</td><td style="padding:6px 0;color:#111;font-size:14px;font-weight:600;word-break:break-word;">${escapeHtml(line.value || '—')}</td></tr>`
+        )
+        .join('')}</table>`
+    )
+    .join('');
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#ffffff;">
+      <h2 style="color:#2857C4;margin:0 0 12px;font-size:22px;">New Mentorship Program Application</h2>
+      <p style="color:#444;font-size:15px;line-height:1.6;margin:0;">A new application has been submitted through the Surely Placed website. The applicant's resume is attached.</p>
+      ${sectionHtml}
+      <p style="color:#666;font-size:13px;margin-top:24px;line-height:1.5;">Reply to this email to contact the applicant directly.</p>
+    </div>
+  `;
+
+  const text = [
+    'New Mentorship Program Application',
+    '',
+    'A new application has been submitted through the Surely Placed website. The applicant\'s resume is attached.',
+    ...sections.flatMap((section) => ['', section.title, ...section.lines.map((line) => `- ${line.label}: ${line.value || '—'}`)]),
+  ].join('\n');
+
+  return { subject: `Mentorship Program Application - ${application.name}`, html, text };
+}
+
+/** Full mail options for the mentorship notification. The recipient is fixed server-side. */
+export function buildMentorApplicationMessage(application, attachment) {
+  return {
+    from: contactFrom(),
+    to: config.mentorApplications.to,
+    replyTo: { name: application.name, address: application.personal_email },
+    ...buildMentorApplicationEmail(application),
+    attachments: [attachment],
+  };
+}
+
+/**
+ * Sends the mentorship notification to contact@surelyplaced.com with the resume attached.
+ * Throws when SMTP is not configured or the provider does not accept the message, so the caller can record the failure.
+ */
+export async function sendMentorApplicationEmail(application, { attachment }) {
+  const transport = getContactTransporter();
+  if (!transport) {
+    const error = new Error('SMTP is not configured');
+    error.code = 'SMTP_NOT_CONFIGURED';
+    throw error;
+  }
+
+  const message = buildMentorApplicationMessage(application, attachment);
+  const info = await transport.sendMail(message);
+
+  if (!info?.accepted?.includes(message.to)) {
+    const error = new Error('The mail server did not accept the recipient');
+    error.code = 'RECIPIENT_NOT_ACCEPTED';
+    throw error;
+  }
+  return { messageId: info.messageId || null };
 }
 
 export async function sendAtsLeadNotification(lead, reportMeta = {}) {

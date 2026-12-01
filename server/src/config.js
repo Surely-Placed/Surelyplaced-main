@@ -51,8 +51,15 @@ export const config = {
     pass: optionalEnv('SMTP_APP_PASSWORD'),
     to: optionalEnv('CONTACT_TO_EMAIL'),
     from: optionalEnv('CONTACT_FROM_EMAIL'),
-    bookCallFrom: optionalEnv('BOOK_CALL_FROM_EMAIL') || optionalEnv('CONTACT_FROM_EMAIL'),
     webinarNotify: optionalEnv('WEBINAR_NOTIFY_EMAIL', optionalEnv('CONTACT_TO_EMAIL')),
+    // Sender for Book A Call and mentorship emails. Never falls back to CONTACT_FROM_EMAIL (the webinar sender).
+    // With Gmail it must be SMTP_USER itself or a verified "Send mail as" address of it, unless CONTACT_SMTP_* is set.
+    contactSender: optionalEnv('CONTACT_SENDER_EMAIL') || optionalEnv('BOOK_CALL_FROM_EMAIL') || 'contact@surelyplaced.com',
+    contactUser: optionalEnv('CONTACT_SMTP_USER'),
+    contactPass: optionalEnv('CONTACT_SMTP_APP_PASSWORD'),
+  },
+  mentorApplications: {
+    to: 'contact@surelyplaced.com',
   },
   zoom: {
     accountId: optionalEnv('ZOOM_ACCOUNT_ID'),

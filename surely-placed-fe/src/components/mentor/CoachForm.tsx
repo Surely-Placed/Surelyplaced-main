@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Button, Select } from "@/components/ds";
 import { Breadcrumb } from "@/components/site/legal";
 import { isValidEmail, normalizeWhatsApp } from "@/lib/bookCall";
-import { fetchCoachCohorts, fetchCoachDomains, submitCoachApplication, type Option } from "@/lib/coachForm";
+import { COACH_COHORTS, CoachSubmitError, newIdempotencyKey, submitCoachApplication } from "@/lib/coachForm";
 import { routes } from "@/lib/site";
 import { MentorBookend } from "./Bookend";
 import { mentorCriteria } from "./data";
@@ -48,7 +48,7 @@ const invalidText: Partial<Record<Key, string>> = {
 
 const fmtSize = (b: number) => (b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
-/** /coach-form: 3-step mentor application (personal info, background, resume upload), sent to the main API's `/become-coach/`. */
+/** /coach-form: 3-step mentor application (personal info, background, resume upload), sent to `/api/mentor-applications`. */
 export function CoachForm() {
   const [step, setStep] = useState(0);
   const [bad, setBad] = useState<Key[]>([]);
@@ -56,37 +56,22 @@ export function CoachForm() {
   const [cvFile, setCvFile] = useState<{ file: File; name: string; size: string } | null>(null);
   const [cvErr, setCvErr] = useState("");
   const [cvOver, setCvOver] = useState(false);
-  const [domainOpts, setDomainOpts] = useState<Option[]>([]);
-  const [cohortOpts, setCohortOpts] = useState<Option[]>([]);
-  const [optsErr, setOptsErr] = useState(false);
   const [sending, setSending] = useState(false);
   const [submitErr, setSubmitErr] = useState("");
   const inFlight = useRef(false);
+  const submissionKey = useRef<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([fetchCoachDomains(), fetchCoachCohorts()])
-      .then(([domains, cohorts]) => {
-        if (cancelled) return;
-        setDomainOpts(domains);
-        setCohortOpts(cohorts);
-      })
-      .catch(() => {
-        if (!cancelled) setOptsErr(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const setF = <K extends keyof Fields>(k: K, v: Fields[K]) => setFields((cur) => ({ ...cur, [k]: v }));
+  const setF = <K extends keyof Fields>(k: K, v: Fields[K]) => {
+    submissionKey.current = null;
+    setFields((cur) => ({ ...cur, [k]: v }));
+  };
 
   const invalid = (k: Key) => {
     const v = String(f[k] || "").trim();
     if (!v) return true;
     if (k === "email" || k === "wemail") return !isValidEmail(v);
     if (k === "phone") return !normalizeWhatsApp(v);
-    if (k === "years") return !/^\d{1,2}/.test(v);
+    if (k === "years") return !/^\d{1,2}(\D|$)/.test(v);
     if (k === "linkedin") return !isUrl(v);
     return false;
   };
@@ -107,23 +92,28 @@ export function CoachForm() {
     setSubmitErr("");
     inFlight.current = true;
     setSending(true);
+    submissionKey.current ??= newIdempotencyKey();
     try {
-      await submitCoachApplication({
+      await submitCoachApplication(
+        {
         name: f.name,
         personalEmail: f.email,
-        mobile: mobile.slice(1),
+        mobile,
         isCurrentlyWorking: f.working === "Yes",
         currentRole: f.role,
         company: f.company,
         yearsExperience: parseInt(f.years, 10),
         workEmail: f.wemail,
         linkedinUrl: withScheme(f.linkedin),
-        interests: [f.domain],
-        preferredCohorts: [f.cohort],
+        domainExpertise: f.domain,
+        preferredCohort: f.cohort,
         cv: cvFile.file,
-      });
+        },
+        { idempotencyKey: submissionKey.current },
+      );
       setStep(3);
     } catch (err) {
+      if (err instanceof CoachSubmitError && err.keyRejected) submissionKey.current = null;
       setSubmitErr(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       inFlight.current = false;
@@ -143,7 +133,9 @@ export function CoachForm() {
       setCvFile(null);
       return;
     }
+    submissionKey.current = null;
     setCvErr("");
+    setSubmitErr("");
     setCvFile({ file, name: file.name, size: fmtSize(file.size) });
   };
 
@@ -267,34 +259,19 @@ export function CoachForm() {
                   </div>
                   {field("wemail", "Current work email (or your most recent one if you’re not working now) *", "email", "Enter Email")}
                   {field("linkedin", "LinkedIn Profile / Portfolio Link *", "url", "linkedin.com/in/your-name")}
+                  {field("domain", "Domain Expertise (Tech, Design, Management, Aptitude, Communication, etc.) *", "text", "Domain Expertise")}
                   <Select
-                    label="Domain Expertise (Tech, Design, Management, Aptitude, Communication, etc.) *"
-                    placeholder={domainOpts.length ? "Select" : optsErr ? "Unavailable" : "Loading…"}
-                    value={f.domain}
-                    disabled={!domainOpts.length}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) => setF("domain", e.target.value)}
-                    options={domainOpts}
-                    error={bad.includes("domain") ? "Please choose your domain" : ""}
-                  />
-                  <Select
-                    label="Preferred Cohorts to Coach *"
-                    placeholder={cohortOpts.length ? "Select" : optsErr ? "Unavailable" : "Loading…"}
+                    label="Preferred Cohorts to Coach"
+                    placeholder="Select"
                     value={f.cohort}
-                    disabled={!cohortOpts.length}
                     onChange={(e: ChangeEvent<HTMLSelectElement>) => setF("cohort", e.target.value)}
-                    options={cohortOpts}
-                    error={bad.includes("cohort") ? "Please choose a cohort" : ""}
+                    options={COACH_COHORTS}
                   />
-                  {optsErr && (
-                    <span className="ferr" role="alert">
-                      We couldn’t load the domain and cohort options. Please refresh the page or try again later.
-                    </span>
-                  )}
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                     <Button variant="outline" size="lg" onClick={back}>
                       Back
                     </Button>
-                    <Button variant="primary" size="lg" onClick={() => check(["role", "company", "years", "wemail", "linkedin", "domain", "cohort"]) && setStep(2)}>
+                    <Button variant="primary" size="lg" onClick={() => check(["role", "company", "years", "wemail", "linkedin", "domain"]) && setStep(2)}>
                       Next
                     </Button>
                   </div>
