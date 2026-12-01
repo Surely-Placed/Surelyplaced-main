@@ -2,7 +2,13 @@ import { table } from '../db.js';
 import { sendBookCallEmails } from '../mail.js';
 import { syncBookedCallToSheet } from './bookedCallSheet.js';
 import { applySmsConsentFromFormSubmission } from './smsConsent.js';
-import { SMS_DISCLOSURE_VERSION } from './smsConsentConstants.js';
+import { parseExplicitSmsConsent, SMS_DISCLOSURE_VERSION } from './smsConsentConstants.js';
+import {
+  callWindowLabel,
+  isCallbackRequest,
+  timezoneOffsetLabel,
+  validateCallbackRequest,
+} from './bookCallRequest.js';
 
 const PHONE_PATTERN = /^\+?\d{10,15}$/;
 
@@ -17,6 +23,7 @@ function extractEmailFromText(text) {
   return match ? normalizeEmail(match[0]) : '';
 }
 
+/** Legacy contract (exact preferred_datetime). Still accepted from older clients. */
 export function validateBookedCall(payload = {}) {
   const errors = {};
 
@@ -62,9 +69,80 @@ export function validateBookedCall(payload = {}) {
   return { errors, name, mobile, timezone, query, preferredDatetime, email };
 }
 
-export async function createBookedCall(payload = {}) {
-  const { errors, name, mobile, timezone, query, preferredDatetime, email } =
-    validateBookedCall(payload);
+function buildInsert(payload) {
+  if (isCallbackRequest(payload)) {
+    const v = validateCallbackRequest(payload);
+    return {
+      errors: v.errors,
+      insert: {
+        name: v.name,
+        mobile: v.mobile,
+        email: v.email,
+        preferred_datetime: null,
+        preferred_call_window: v.preferredCallWindow,
+        timezone: v.timezone,
+        query: v.message,
+        zoom_meeting_id: null,
+        zoom_join_url: null,
+        metadata: {
+          request_type: 'callback',
+          preferred_call_window_label: callWindowLabel(v.preferredCallWindow),
+          timezone_offset: timezoneOffsetLabel(v.timezone),
+          source: v.source,
+          details: v.details,
+          sms_consent: parseExplicitSmsConsent(payload.sms_consent),
+        },
+      },
+    };
+  }
+
+  const v = validateBookedCall(payload);
+  return {
+    errors: v.errors,
+    insert: {
+      name: v.name,
+      mobile: v.mobile,
+      email: v.email || null,
+      preferred_datetime: v.preferredDatetime,
+      preferred_call_window: null,
+      timezone: v.timezone,
+      query: v.query,
+      zoom_meeting_id: null,
+      zoom_join_url: null,
+      metadata: {
+        request_type: 'legacy_datetime',
+        source: String(payload.source || payload.sms_consent_source || '/book-a-call').slice(0, 120),
+        sms_consent: parseExplicitSmsConsent(payload.sms_consent),
+      },
+    },
+  };
+}
+
+function isUniqueViolation(error) {
+  return error?.code === '23505' || /unique|duplicate key/i.test(String(error?.message || ''));
+}
+
+export const defaultBookedCallDeps = {
+  findByIdempotencyKey: (key) => table('booked_calls').where({ idempotency_key: key }).first(),
+  insert: async (values) => {
+    const [row] = await table('booked_calls').insert(values).returning('*');
+    return row;
+  },
+  updateMetadata: (id, metadata) => table('booked_calls').where({ id }).update({ metadata }),
+  syncSheet: syncBookedCallToSheet,
+  sendEmails: sendBookCallEmails,
+  applySmsConsent: applySmsConsentFromFormSubmission,
+};
+
+/**
+ * Persist a Book A Call request, append it to the Booked Calls sheet and send the
+ * acknowledgement email. Never creates a meeting, calendar event or meeting link.
+ *
+ * With an idempotency key, a retried submission returns the original request without
+ * re-running any side effect (no duplicate row, sheet entry or email).
+ */
+export async function createBookedCall(payload = {}, { idempotencyKey, attachments = [] } = {}, deps = defaultBookedCallDeps) {
+  const { errors, insert } = buildInsert(payload);
 
   if (Object.keys(errors).length) {
     const error = new Error('Validation failed');
@@ -73,41 +151,60 @@ export async function createBookedCall(payload = {}) {
     throw error;
   }
 
-  const [row] = await table('booked_calls')
-    .insert({
-      name,
-      mobile,
-      email: email || null,
-      preferred_datetime: preferredDatetime,
-      timezone,
-      query,
-      zoom_meeting_id: null,
-      zoom_join_url: null,
-      metadata: { zoom_skipped: 'Book-a-call Zoom meeting creation disabled' },
-    })
-    .returning('*');
-
-  try {
-    await syncBookedCallToSheet(row);
-  } catch (sheetError) {
-    console.error('Booked call Google Sheets sync failed:', sheetError.message);
+  const key = idempotencyKey ? String(idempotencyKey).trim().slice(0, 128) : '';
+  if (key) {
+    const existing = await deps.findByIdempotencyKey(key);
+    if (existing) return { row: existing, replayed: true, delivery: existing.metadata?.delivery || {} };
   }
 
-  sendBookCallEmails(row).catch((mailError) => {
-    console.error('Book-a-call email failed:', mailError.message);
-  });
+  let row;
+  try {
+    row = await deps.insert({ ...insert, idempotency_key: key || null });
+  } catch (insertError) {
+    if (key && isUniqueViolation(insertError)) {
+      const raced = await deps.findByIdempotencyKey(key);
+      if (raced) return { row: raced, replayed: true, delivery: raced.metadata?.delivery || {} };
+    }
+    throw insertError;
+  }
+
+  const delivery = {};
+  const now = () => new Date().toISOString();
 
   try {
-    await applySmsConsentFromFormSubmission({
+    const result = await deps.syncSheet(row);
+    delivery.sheet = result?.skipped
+      ? { status: 'skipped', reason: 'not_configured', at: now() }
+      : { status: 'synced', via: result?.via, at: now() };
+  } catch (sheetError) {
+    console.error('Booked call Google Sheets sync failed:', sheetError.message);
+    delivery.sheet = { status: 'failed', error: sheetError.message.slice(0, 300), at: now() };
+  }
+
+  const mail = await deps.sendEmails(row, { sheet: delivery.sheet, attachments });
+  delivery.acknowledgement_email = mail.acknowledgement;
+  delivery.team_email = mail.team;
+
+  try {
+    await deps.applySmsConsent({
       name: row.name,
       mobile: row.mobile,
       sms_consent: payload.sms_consent,
-      sms_consent_source: payload.sms_consent_source || '/book-a-call',
+      sms_consent_source: payload.sms_consent_source || row.metadata?.source || '/book-a-call',
       sms_consent_disclosure_version: payload.sms_consent_disclosure_version || SMS_DISCLOSURE_VERSION,
     });
+    delivery.sms_consent = { status: 'recorded', at: now() };
   } catch (consentError) {
     console.error('Book-a-call SMS consent persist failed:', consentError.message);
+    delivery.sms_consent = { status: 'failed', error: consentError.message.slice(0, 300), at: now() };
   }
 
-  return row;
+  const metadata = { ...(row.metadata || {}), delivery };
+  try {
+    await deps.updateMetadata(row.id, metadata);
+  } catch (metaError) {
+    console.error('Book-a-call delivery status save failed:', metaError.message);
+  }
+
+  return { row: { ...row, metadata }, replayed: false, delivery };
 }

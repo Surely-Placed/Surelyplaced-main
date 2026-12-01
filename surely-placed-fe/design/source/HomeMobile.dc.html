@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home (mobile) | Surely Placed</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/surelyplaced/styles.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/colors.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/fonts.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/typography.css">
+<link rel="stylesheet" href="ds/surelyplaced/tokens/spacing.css">
+<script src="ds/surelyplaced/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Jost:wght@400;600&amp;display=swap">
+<style>
+body{margin:0;background:#F2F2F2;color:#0E1B3D;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+a{color:#2857C4}a:hover{color:#1E449C}
+:focus-visible{outline:3px solid #2857C4;outline-offset:3px}
+.snap{scrollbar-width:none}.snap::-webkit-scrollbar{display:none}
+.tlink{color:#2857C4;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float{animation:spFloat 6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes spIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.vin{animation:spIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spSlide{from{transform:translateX(100%)}to{transform:none}}
+.drawer{animation:spSlide .45s cubic-bezier(.7,0,.2,1) both}
+@keyframes spPulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2.6);opacity:0}}
+.pulse{animation:spPulse 2s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes spFlow{to{stroke-dashoffset:-28}}
+.flow{stroke-dasharray:3 11;animation:spFlow 1.4s linear infinite}
+.ph{transition:opacity .4s cubic-bezier(.2,.8,.2,1),filter .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1)}
+.ph.off{opacity:0;filter:blur(8px);transform:translateY(10px)}
+.ph[data-text]:not([data-text=""])::before{content:attr(data-text)}
+h1,h2{text-wrap:balance}
+.acc .ab{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.7,0,.2,1)}
+.acc.open .ab{grid-template-rows:1fr}
+.acc .ab>div{overflow:hidden}
+.acc .pl{transition:transform .3s cubic-bezier(.7,0,.2,1),background .3s}
+.acc.open .pl{transform:rotate(45deg);background:#2857C4;color:#FFFFFF}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+
+<div style="width: 390px; background: #F2F2F2; color: #0E1B3D; font-family: var(--font-body); position: relative; overflow-x: clip; padding-bottom: 96px">
+<a ref="{{ r.dl }}" href="DubaiMobile.dc.html" aria-hidden="true" style="display: none">Dubai</a>
+
+<!-- Header -->
+<header style="position: sticky; top: 0; z-index: 40; background: rgba(242,242,242,.97); border-bottom: 1px solid #DDE2EC; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+  <a href="HomeMobile.dc.html" aria-label="Surely Placed home" style="display: inline-flex; min-height: 44px; align-items: center; margin-right: auto"><img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" style="height: 32px; width: auto"></a>
+  <button type="button" aria-label="Region: {{ reg.name }}" onClick="{{ openMenu }}" style="display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; font: 600 13px var(--font-body); color: #0E1B3D; cursor: pointer"><img src="{{ reg.flag }}" alt="" style="width: 20px; height: 14px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">{{ reg.short }}</button>
+  <button type="button" aria-label="Open menu" aria-expanded="{{ menu }}" onClick="{{ openMenu }}" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #DDE2EC; background: #FFFFFF; color: #0E1B3D; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+</header>
+
+<!-- Hero: swipeable full-bleed cards -->
+<section aria-label="Surely Placed is now global" style="padding: 20px 0 8px; background-image: radial-gradient(circle, rgba(14,27,61,.11) 1px, transparent 1.4px); background-size: 22px 22px">
+  <div style="padding: 0 20px 12px">
+
+    <article style="background: #FFFFFF; border-radius: 30px; box-shadow: 0 20px 60px rgba(14,27,61,.08); overflow: hidden; display: flex; flex-direction: column">
+      <div style="padding: 24px 22px 0; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 600 11px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #2857C4"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #38BDB1"></span>Surely Placed is now global</p>
+        <h1 style="position: relative; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 1.08; letter-spacing: -0.02em">Now coaching tech talent <span style="display: inline-grid; vertical-align: top"><sc-for list="{{ phrases }}" as="p" hint-placeholder-count="6"><span class="ph {{ p.cls }}" data-text="{{ p.dt }}" aria-hidden="{{ p.ah }}" style="grid-area: 1 / 1; color: #2857C4">{{ p.text }}</span></sc-for></span></h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A5675">Resume optimization, high-volume applications and expert interview prep for candidates in the US, UK, Canada, Australia and the UAE.</p>
+        <x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Button" variant="primary" size="lg" on-click="{{ bookCall }}">Book A Call</x-import>
+      </div>
+      <div style="position: relative; margin-top: 6px; overflow: hidden; isolation: isolate; aspect-ratio: 1200 / 1080">
+        <video ref="{{ r.vid }}" poster="/_blob/dfb8d7bc955135e662cb8492c8869e3f" muted loop playsinline preload="none" aria-label="Animated map of Surely Placed's coaching markets: the UAE, UK, US, Canada and Australia" style="display: block; width: 100%; height: 100%; object-fit: cover">
+          <source src="/_blob/02484a6883dcc7f7bf7ecb5c593822d5" type="video/webm">
+          <source src="/_blob/c5bf18fb5de340337ff7583e48c0b91e" type="video/mp4">
+        </video>
+        <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,.7) 12%, rgba(255,255,255,0) 30%)"></div>
+        <button type="button" aria-label="{{ pauseLabel }}" aria-pressed="{{ paused }}" onClick="{{ togglePause }}" style="position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #DDE2EC; background: #FFFFFF; color: #0E1B3D; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px rgba(14,27,61,.12)">
+          <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"></path></svg></sc-if>
+          <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg></sc-if>
+        </button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Stats -->
+<section style="padding: 24px 20px">
+  <div style="background: #FFFFFF; border-radius: 28px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 28px 24px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--font-display); font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ cAText }}<span style="color: #2857C4">M+</span><sup style="font-size: 14px; color: #4A5675">1</sup></span><span style="font-size: 16px; color: #4A5675">Offers Secured</span></div>
+    <div style="height: 1px; background: #E7ECF5"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: var(--font-display); font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">{{ cBText }}<span style="color: #2857C4">K+</span><sup style="font-size: 14px; color: #4A5675">1</sup></span><span style="font-size: 16px; color: #4A5675">FAANG Interviews</span></div>
+    <p style="margin: 0; font-size: 12px; color: #4A5675">1. As of November 2026. Source: Surely Placed internal records.</p>
+  </div>
+</section>
+
+<!-- Task chips -->
+<section style="padding: 24px 20px 8px; display: flex; flex-direction: column; gap: 16px">
+  <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px">What do you need help with?</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+    <a href="#m-offerings" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; color: #0E1B3D; font: 600 15px var(--font-body); text-decoration: none">Fix my resume</a>
+    <a href="#m-offerings" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; color: #0E1B3D; font: 600 15px var(--font-body); text-decoration: none">Get more interviews</a>
+    <a href="#m-journey" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid #DDE2EC; border-radius: 999px; background: #FFFFFF; color: #0E1B3D; font: 600 15px var(--font-body); text-decoration: none">Prepare for interviews</a>
+    <a href="DubaiMobile.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid #2857C4; border-radius: 999px; background: #EEF3FC; color: #0E1B3D; font: 600 15px var(--font-body); text-decoration: none">Work abroad</a>
+  </div>
+</section>
+
+<!-- Offerings (swipe) -->
+<section id="m-offerings" style="scroll-margin-top: 72px; padding: 72px 0 40px; display: flex; flex-direction: column; gap: 24px">
+  <div style="padding: 0 20px; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #2857C4">Our Offerings</p>
+    <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.12; letter-spacing: -0.01em">Career Coaching Services That Drive Offers</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A5675">From resume review to placement guidance, every service is built to improve your results.</p>
+  </div>
+  <div class="snap" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px 16px">
+    <article style="flex: 0 0 300px; scroll-snap-align: center; background: #FFFFFF; border-radius: 26px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <span style="width: 48px; height: 48px; border-radius: 14px; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg></span>
+      <h3 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px">Resume Creation</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55">We specialize in crafting personalized resumes and building professional profiles that highlight your skills, experience, and unique strengths.</p>
+    </article>
+    <article style="flex: 0 0 300px; scroll-snap-align: center; background: #FFFFFF; border-radius: 26px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <span style="width: 48px; height: 48px; border-radius: 14px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span>
+      <h3 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px">1:1 Technical Mentorship</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55">Our 1:1 technical mentorship program connects you with experienced industry professionals who provide personalized guidance and insights to help you master key technical skills.</p>
+    </article>
+    <article style="flex: 0 0 300px; scroll-snap-align: center; background: #FFFFFF; border-radius: 26px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <span style="width: 48px; height: 48px; border-radius: 14px; background: #EEF3FC; color: #2857C4; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span>
+      <h3 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px">Job Application Support</h3>
+      <p style="margin: 0; font-size: 16px; line-height: 1.55">We provide personalized, step-by-step assistance throughout your job application process.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Journey -->
+<section id="m-journey" style="scroll-margin-top: 72px; padding: 72px 20px; background: #FFFFFF; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #2857C4">Start Your Journey</p>
+    <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.12">Join, Build, Apply, Succeed</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A5675">Structured career coaching with resume creation, analytics, and buddy-led practice at every step.</p>
+  </div>
+  <div style="position: relative">
+    <div aria-hidden="true" style="position: absolute; left: 19px; top: 20px; bottom: 20px; width: 3px; border-radius: 3px; background: #DDE2EC"><div style="width: 100%; height: {{ pathFill }}; background: #38BDB1; border-radius: 3px; transition: height .5s cubic-bezier(.7,0,.2,1)"></div></div>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px">
+      <li><button type="button" onClick="{{ st0.pick }}" aria-current="{{ st0.cur }}" style="display: flex; gap: 18px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; opacity: {{ st0.op }}"><span style="flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 14px var(--font-display); background: {{ st0.bg }}; color: {{ st0.fg }}; box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 6px #DDE2EC">01</span><span style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px"><span style="font: 600 19px var(--font-display)">Join The Right Cohort</span><span style="font-size: 15px; line-height: 1.55; color: #4A5675">Choose a cohort aligned to your DROPS level and goals, and start learning with mentors who’ve already walked your path.</span></span></button></li>
+      <li><button type="button" onClick="{{ st1.pick }}" aria-current="{{ st1.cur }}" style="display: flex; gap: 18px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; opacity: {{ st1.op }}"><span style="flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 14px var(--font-display); background: {{ st1.bg }}; color: {{ st1.fg }}; box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 6px #DDE2EC">02</span><span style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px"><span style="font: 600 19px var(--font-display)">Build Your Resume &amp; Portfolio</span><span style="font-size: 15px; line-height: 1.55; color: #4A5675">Create ATS-friendly resumes and mentor-reviewed portfolios that highlight real projects and match global hiring expectations.</span></span></button></li>
+      <li><button type="button" onClick="{{ st2.pick }}" aria-current="{{ st2.cur }}" style="display: flex; gap: 18px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; opacity: {{ st2.op }}"><span style="flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 14px var(--font-display); background: {{ st2.bg }}; color: {{ st2.fg }}; box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 6px #DDE2EC">03</span><span style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px"><span style="font: 600 19px var(--font-display)">Application Engine Kicks In</span><span style="font-size: 15px; line-height: 1.55; color: #4A5675">Our team applies on your behalf, tracks shortlists, and builds your interview funnel while you focus fully on preparation.</span></span></button></li>
+      <li><button type="button" onClick="{{ st3.pick }}" aria-current="{{ st3.cur }}" style="display: flex; gap: 18px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; opacity: {{ st3.op }}"><span style="flex: none; position: relative; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 14px var(--font-display); background: {{ st3.bg }}; color: {{ st3.fg }}; box-shadow: 0 0 0 5px #FFFFFF, 0 0 0 6px #DDE2EC">04</span><span style="display: flex; flex-direction: column; gap: 6px; padding-top: 6px"><span style="font: 600 19px var(--font-display)">Prepare, Interview &amp; Improve</span><span style="font-size: 15px; line-height: 1.55; color: #4A5675">Take mock interviews, get analytics-backed fix plans, secure offers, and receive guidance through your first 90 days.</span></span></button></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Global -->
+<section style="padding: 72px 20px 40px; display: flex; flex-direction: column; gap: 20px">
+  <p style="margin: 0; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #2857C4">Where we work</p>
+  <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.12">One team. <span style="color: #2857C4">Five markets.</span></h2>
+  <div style="background: #FFFFFF; border-radius: 26px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 14px">
+    <div style="position: relative; aspect-ratio: 1200 / 560">
+      <img src="/_blob/7dc5b4ff6b6887404aac2a51ab63a867" alt="World map of Surely Placed coaching markets: the US, Canada, the UK, the UAE and Australia, with offices in Salt Lake City, Dubai and Gandhinagar" style="position: absolute; inset: 0; width: 100%; height: 100%">
+      <svg viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+        <path class="flow" d="M832.2 230.3 Q804.0 200.9 775.8 222.7" fill="none" stroke="#38BDB1" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="flow" d="M775.8 222.7 Q687.7 128.6 599.6 123.4" fill="none" stroke="#38BDB1" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="flow" d="M599.6 123.4 Q481.8 90.4 363.9 152.5" fill="none" stroke="#38BDB1" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="flow" d="M363.9 152.5 Q313.3 132.5 262.6 163.4" fill="none" stroke="#38BDB1" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="flow" d="M775.8 222.7 Q922.3 268.7 1068.7 447.6" fill="none" stroke="#38BDB1" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <sc-for list="{{ markets }}" as="m" hint-placeholder-count="6">
+        <span aria-hidden="true" style="position: absolute; left: {{ m.x }}%; top: {{ m.y }}%; transform: translate(-50%, -50%); width: {{ m.dot }}; height: {{ m.dot }}; border-radius: 50%; background: {{ m.color }}; box-shadow: 0 0 0 2px #FFFFFF; transition: width .3s, height .3s"></span>
+      </sc-for>
+    </div>
+  </div>
+  <div role="group" aria-label="Markets" style="display: flex; flex-wrap: wrap; gap: 8px">
+    <sc-for list="{{ markets }}" as="m" hint-placeholder-count="6">
+      <button type="button" aria-pressed="{{ m.sel }}" onClick="{{ m.pick }}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid {{ m.border }}; border-radius: 999px; background: {{ m.chipBg }}; color: #0E1B3D; font: 600 14px var(--font-body); cursor: pointer"><img src="{{ m.flag }}" alt="" style="width: 22px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">{{ m.short }}</button>
+    </sc-for>
+  </div>
+  <div class="vin" style="background: #FFFFFF; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 30px rgba(14,27,61,.06)">
+    <span style="font: 600 18px var(--font-display)">{{ mk.name }}</span>
+    <span style="font-size: 14px; color: #4A5675">{{ mk.officeText }}</span>
+    <span style="font-size: 14px; color: #4A5675">{{ mk.phoneText }}</span>
+  </div>
+</section>
+
+<!-- Dubai teaser -->
+<section style="padding: 24px 20px 72px">
+  <div style="border-radius: 30px; overflow: hidden; background: #FFFFFF; box-shadow: 0 20px 60px rgba(14,27,61,.08)">
+    <div style="position: relative; height: 200px; overflow: hidden"><img src="/_blob/76ad126b49b442c3169464d1280c6b8c" alt="A bright coworking space overlooking the Dubai skyline in the morning" style="width: 100%; height: 100%; object-fit: cover"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 50%, #FFFFFF)"></div></div>
+    <div style="padding: 4px 22px 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.15">Dubai Residency Job Migration Programme.</h2>
+      <p style="margin: 0; font-size: 16px; color: #4A5675">Applications for Batch 1 close 15 December 2026.</p>
+      <span style="display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #F2F2F2; font: 600 13px var(--font-body)"><span class="pulse" style="width: 7px; height: 7px; border-radius: 50%; background: #D93F3F"></span>{{ countdown }}</span>
+      <x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Button" variant="primary" size="lg" on-click="{{ goDubai }}">Check Eligibility Now</x-import>
+    </div>
+  </div>
+</section>
+
+<!-- Stories -->
+<section aria-labelledby="stories-hm" style="padding: 72px 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 22px">
+  <div style="padding: 0 20px; display: flex; flex-direction: column; gap: 12px">
+    <p style="margin: 0; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #2857C4">Transformation Stories</p>
+    <h2 id="stories-hm" style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.12">Real Results, Real Impact</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A5675">Discover how structured career coaching turned near-misses into solid offers.</p>
+  </div>
+  <figure style="margin: 0 20px; display: flex; flex-direction: column; gap: 10px">
+    <div style="position: relative; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: #0E1B3D; box-shadow: 0 20px 50px rgba(14,27,61,.18)">
+      <video ref="{{ r.tv }}" data-poster="/_blob/5b77dbd41e25ebdf670ebda271bf365e" preload="none" playsinline onplay="{{ tvPlayed }}" aria-label="Rithvik Rohan, Senior Software Engineer at Walmart Global Tech, on working with Surely Placed. Captions are burned in." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+        <source src="/_blob/fe9a601d28741d1b4520229609ef7f83" type="video/mp4">
+      </video>
+      <sc-if value="{{ tvIdle }}">
+        <button type="button" onclick="{{ playStory }}" aria-label="Play Rithvik Rohan's story, 1 minute 2 seconds, with sound" style="position: absolute; inset: 0; border: 0; padding: 0; cursor: pointer; background: linear-gradient(180deg, rgba(14,27,61,0) 50%, rgba(14,27,61,.66) 100%); display: flex; align-items: flex-end; text-align: left">
+          <span style="padding: 0 0 20px 20px; display: flex; flex-direction: column; gap: 4px; color: #FFFFFF">
+            <span style="font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; opacity: .85">Video story · 1:02 · captions on</span>
+            <span style="font: 600 20px var(--font-display)">Watch Rithvik’s story</span>
+          </span>
+          <span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 36px rgba(14,27,61,.3)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#2857C4" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg></span>
+        </button>
+      </sc-if>
+    </div>
+    <figcaption style="font: 400 12px var(--font-body); color: #4A5675">Shared with consent. Individual experience; results vary by person, role and market.</figcaption>
+  </figure>
+  <div style="margin: 0 20px; border-radius: 24px; background: #F2F2F2; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font: 600 18px var(--font-display)">Rithvik Rohan</h3><span style="font-size: 14px; color: #4A5675">Senior Software Engineer · Walmart Global Tech</span></div>
+    <blockquote style="margin: 0; padding-left: 14px; border-left: 3px solid #38BDB1; font: 600 22px/1.22 var(--font-display)">Same hard work. <br><span style="color: #2857C4">A different approach.</span></blockquote>
+    <p style="margin: 0; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #17766E">What actually changed</p>
+    <ol style="margin: -8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ tvCh }}" as="c">
+        <li><button type="button" onclick="{{ c.go }}" aria-label="{{ c.aria }}" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; border-radius: 14px; padding: 8px 12px; text-align: left; font: 500 15px var(--font-body); color: #0E1B3D"><span style="font: 600 12px var(--font-body); color: #17766E">{{ c.no }}</span><span style="flex: 1"><span style="color: #2857C4; font-weight: 600">{{ c.verb }}</span> {{ c.rest }}</span><span style="font-size: 12px; color: #4A5675">{{ c.ts }}</span></button></li>
+      </sc-for>
+    </ol>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="padding: 72px 20px; display: flex; flex-direction: column; gap: 20px">
+  <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.12">Frequently Asked Questions</h2>
+  <div style="border-top: 1px solid #DDE2EC">
+    <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="7">
+      <div class="acc {{ q.cls }}" style="border-bottom: 1px solid #DDE2EC">
+        <h3 style="margin: 0"><button type="button" aria-expanded="{{ q.open }}" onClick="{{ q.toggle }}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; background: none; border: 0; text-align: left; cursor: pointer; font: 600 17px/1.35 var(--font-display); color: #0E1B3D"><span>{{ q.q }}</span><span class="pl" style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px #DDE2EC"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
+        <div class="ab" role="region"><div><p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #4A5675">{{ q.a }}</p></div></div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- Bookend -->
+<section id="m-contact" style="scroll-margin-top: 72px; padding: 0 20px 56px">
+  <div style="border-radius: 30px; background-color: #FFFFFF; background-image: radial-gradient(circle, rgba(14,27,61,.09) 1px, transparent 1.4px); background-size: 20px 20px; box-shadow: 0 20px 60px rgba(14,27,61,.08); padding: 36px 24px; display: flex; flex-direction: column; gap: 16px; text-align: center; align-items: center">
+    <h2 style="margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em">Your Career: <span style="color: #2857C4">Coached, Tracked,</span> and Transformed</h2>
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #4A5675">Join a network of world-class coaches, share your expertise, and earn while guiding learners’ growth.</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="background: #FFFFFF; border-top: 1px solid #DDE2EC; padding: 40px 20px; display: flex; flex-direction: column; gap: 18px">
+  <img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" style="height: 34px; width: auto; align-self: flex-start">
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A5675">A career transformation platform combining mentorship, applications, and analytics for measurable outcomes.</p>
+  <span style="font-size: 14px; color: #0E1B3D">{{ reg.name }} · {{ reg.phone }}</span>
+  <span style="font-size: 14px; color: #4A5675; line-height: 1.6">Gandhinagar, Gujarat, India<br>Salt Lake City, Utah, USA<br>IFZA Business Park, Dubai, UAE</span>
+  <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px"><a href="Privacy.dc.html" style="color: #4A5675; min-height: 32px; display: inline-flex; align-items: center">Privacy Policy</a><a href="Terms.dc.html" style="color: #4A5675; min-height: 32px; display: inline-flex; align-items: center">Terms of Service</a><a href="Terms.dc.html#sms" style="color: #4A5675; min-height: 32px; display: inline-flex; align-items: center">SMS Terms</a><a href="SmsConsent.dc.html" style="color: #4A5675; min-height: 32px; display: inline-flex; align-items: center">SMS Consent</a><a href="Refund.dc.html" style="color: #4A5675; min-height: 32px; display: inline-flex; align-items: center">Refund &amp; Cancellation Policy</a></div>
+  <span style="font-size: 13px; color: #4A5675">© 2026 Surely Placed. All rights reserved.</span>
+</footer>
+
+<!-- Sticky bottom bar -->
+<div style="position: fixed; left: 12px; bottom: 12px; width: 366px; z-index: 45; display: flex; gap: 8px; padding: 8px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 20px 60px rgba(14,27,61,.2); box-sizing: border-box">
+  <span style="flex: 1; display: flex"><x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Button" variant="primary" size="lg" on-click="{{ bookCall }}" style="width: 100%">Book A Call</x-import></span>
+  <a href="https://wa.me/13322340367" target="_blank" rel="noopener" aria-label="WhatsApp us" style="flex: none; width: 52px; height: 52px; border-radius: 14px; background: #E6F6F4; color: #17766E; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
+</div>
+
+<!-- Menu drawer -->
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+  <div role="dialog" aria-modal="true" aria-label="Menu" style="position: fixed; top: 0; left: 0; width: 390px; height: 100vh; z-index: 80; background: rgba(14,27,61,.35)">
+    <div class="drawer" style="position: absolute; top: 0; right: 0; bottom: 0; width: 340px; background: #FFFFFF; padding: 16px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; overflow-y: auto">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><img src="/_blob/4c4b78a10a66ae222d666dea917db7e7" alt="Surely Placed" style="height: 30px; width: auto"><button type="button" aria-label="Close menu" onClick="{{ closeMenu }}" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #DDE2EC; background: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1B3D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+      <a href="MeetCohorts.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">Meet Cohorts</a>
+      <a href="Webinar.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">Webinar</a>
+      <a href="ResumeAts.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">ATS Checker</a>
+      <a href="OurStory.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">Our Story</a>
+      <a href="Careers.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">Careers</a>
+      <a href="BecomeMentor.dc.html" style="min-height: 52px; display: flex; align-items: center; border-bottom: 1px solid #EEF1F6; color: #0E1B3D; text-decoration: none; font-size: 17px">Become a Mentor</a>
+      <a href="DubaiMobile.dc.html" style="min-height: 52px; display: flex; align-items: center; gap: 8px; color: #0E1B3D; text-decoration: none; font-size: 17px; font-weight: 600">Dubai Programme <x-import component-from-global-scope="SurelyPlacedDesignSystem_47a9c7.Badge" tone="teal">New</x-import></a>
+      <span style="margin-top: 16px; font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #4A5675">Your region</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ regions }}" as="g" hint-placeholder-count="6">
+          <button type="button" aria-pressed="{{ g.sel }}" onClick="{{ g.pick }}" style="display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid {{ g.border }}; background: {{ g.bg }}; font: 600 13px var(--font-body); color: #0E1B3D; cursor: pointer"><img src="{{ g.flag }}" alt="" style="width: 20px; height: 14px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(14,27,61,.12)">{{ g.short }}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 14px; color: #4A5675; margin-top: 4px">{{ reg.phone }}</span>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":6400}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { slide: 0, chap: 'all', paused: false, menu: false, region: 'us', market: 'ae', step: 0, faq: 0, cA: 157, cB: 25, now: Date.now(), reduced: false, tvOn: false, tvAt: -1 };
+  }
+  refs() {
+    if (!this._refs) this._refs = { track: (el) => { this._track = el; }, dl: (el) => { this._dl = el; }, tv: (el) => { this._tv = el; this.lazyPoster(el); },
+      vid: (el) => { this._vid = el; if (el) { el.muted = true; el.loop = true; el.playsInline = true; el.setAttribute('muted', ''); el.setAttribute('playsinline', ''); } } };
+    return this._refs;
+  }
+  componentDidMount() {
+    const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const reduced = !!(mq && mq.matches);
+    this.setState({ reduced });
+    if (!reduced) {
+      const t0 = performance.now();
+      const tick = (t) => { const k = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - k, 3); this.setState({ cA: 157 * e, cB: 25 * e }); if (k < 1) this._craf = requestAnimationFrame(tick); };
+      this._craf = requestAnimationFrame(tick);
+      const go = () => { if (this._vid && this.state.slide === 0 && !this.state.paused) this._vid.play().catch(() => {}); };
+      if (document.readyState === 'complete') go(); else { this._onLoad = go; window.addEventListener('load', go, { once: true }); }
+    }
+    this._clock = setInterval(() => this.setState({ now: Date.now() }), 30000);
+    this._film = requestAnimationFrame(() => this.filmTick());
+  }
+  componentWillUnmount() { if (this._onLoad) window.removeEventListener('load', this._onLoad); if (this._tvio) this._tvio.disconnect(); clearInterval(this._auto); clearInterval(this._clock); cancelAnimationFrame(this._craf); cancelAnimationFrame(this._film); }
+  componentDidUpdate(prevProps, prevState) {
+    const v = this._vid;
+    if (!v || prevState.slide === this.state.slide) return;
+    if (this.state.slide === 0) { try { v.currentTime = 0; } catch (e) {} if (!this.state.reduced) v.play().catch(() => {}); } else v.pause();
+  }
+  filmTick() {
+    const v = this._vid;
+    if (v && this.state.slide === 0) {
+      const t = v.currentTime || 0;
+      const C = [[17.9, 'all'], [15.45, 'au'], [12.45, 'ca'], [9.45, 'us'], [6.45, 'uk'], [3.45, 'ae']];
+      let ch = 'all'; for (let k = 0; k < C.length; k++) { if (t >= C[k][0]) { ch = C[k][1]; break; } }
+      if (ch !== this.state.chap) this.setState({ chap: ch });
+    }
+    this._film = requestAnimationFrame(() => this.filmTick());
+  }
+  lazyPoster(el) {
+    if (!el || el.poster) return;
+    const src = el.getAttribute('data-poster'); if (!src) return;
+    if (!('IntersectionObserver' in window)) { el.poster = src; return; }
+    this._tvio = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { el.poster = src; this._tvio.disconnect(); } }, { rootMargin: '600px 0px' });
+    this._tvio.observe(el);
+  }
+  playStory(t) {
+    const v = this._tv; if (!v) return;
+    v.controls = true; v.muted = false;
+    if (typeof t === 'number') { try { v.currentTime = t; } catch (e) {} }
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+    this.setState({ tvOn: true, tvAt: typeof t === 'number' ? t : this.state.tvAt });
+  }
+  goSlide(i) {
+    this.setState({ slide: i });
+    if (this._track) this._track.scrollTo({ left: i * 362, behavior: this.state.reduced ? 'auto' : 'smooth' });
+  }
+  renderVals() {
+    const s = this.state;
+    const F = { us: '/_blob/0e948bd7a4b166b79dad2b953498d744', uk: '/_blob/1ff2e57580473b0888894a9d893b734d', ca: '/_blob/cb93e78c9239f159216aaa391d0e5a03', au: '/_blob/20479af01b2f8fd5568122a9f378c7fd', ae: '/_blob/e68699fda360211fabb99432521a7c26', in: '/_blob/706944f427c7d0e68d9b95c30974bed8' };
+    const R = [
+      { id: 'us', name: 'United States', short: 'US', phone: '+1 (332) 234-0367' },
+      { id: 'uk', name: 'United Kingdom', short: 'UK', phone: '+1 (332) 234-0367' },
+      { id: 'ca', name: 'Canada', short: 'CA', phone: '+1 (332) 234-0367' },
+      { id: 'au', name: 'Australia', short: 'AU', phone: '+1 (332) 234-0367' },
+      { id: 'ae', name: 'UAE', short: 'UAE', phone: '+1 (332) 234-0367' },
+      { id: 'in', name: 'India', short: 'IN', phone: '+91 97777 71281' }
+    ];
+    const rc = R.find((g) => g.id === s.region) || R[0];
+    const MK = [
+      { id: 'us', name: 'United States', short: 'US', x: 21.89, y: 29.18, office: 'Salt Lake City, Utah, USA', phone: '+1 (332) 234-0367' },
+      { id: 'ca', name: 'Canada', short: 'Canada', x: 30.32, y: 27.23, office: '', phone: '' },
+      { id: 'uk', name: 'United Kingdom', short: 'UK', x: 49.97, y: 22.03, office: '', phone: '' },
+      { id: 'ae', name: 'United Arab Emirates', short: 'UAE', x: 64.65, y: 39.77, office: 'IFZA Business Park, Dubai, UAE', phone: '+1 (332) 234-0367' },
+      { id: 'au', name: 'Australia', short: 'Australia', x: 89.06, y: 79.92, office: '', phone: '' },
+      { id: 'in', name: 'India · team base', short: 'India', x: 69.35, y: 41.12, office: 'Gandhinagar, Gujarat, India', phone: '+91 97777 71281' }
+    ];
+    const m0 = MK.find((m) => m.id === s.market) || MK[3];
+    const Q = [
+      ['What is Surely Placed?', 'Surely Placed is a career transformation platform that combines mentor-led coaching, application support, and interview analytics to help learners move from rejections to offers with a structured, measurable system.'],
+      ['Who is Surely Placed built for?', 'We work with fresh graduates, career switchers, professionals returning after a break, and working professionals targeting growth roles at top global companies.'],
+      ['Do you guarantee job placement?', 'No. Surely Placed provides guidance, mentorship, and execution support, but outcomes depend on your effort, market conditions, and participation. We focus on improving interview readiness and application quality.'],
+      ['How does the application support work?', 'Our team helps build and manage your application pipeline while you focus on preparation. We track shortlists, interviews, and funnel performance so momentum stays consistent.'],
+      ['What makes Surely Placed different from generic coaching?', 'We combine mentorship, a done-with-you applications engine, and analytics-backed feedback loops. Learners get structured cohorts, accountability, and measurable progress instead of one-off advice.'],
+      ['How do I get started?', 'Book a call with our team to assess your goals and current stage. We will recommend the right cohort, mentorship path, and execution plan based on your target role and timeline.'],
+      ['Do you support global job searches?', 'Yes. Surely Placed supports learners targeting opportunities across India, the US, UAE, and other global markets with role-specific preparation and positioning.']
+    ];
+    const stp = (i) => ({ cur: s.step === i, op: s.step === i ? 1 : 0.5, bg: s.step >= i ? '#2857C4' : '#FFFFFF', fg: s.step >= i ? '#FFFFFF' : '#0E1B3D', pick: () => this.setState({ step: i }) });
+    const close = Date.UTC(2026, 11, 15, 19, 59), diff = close - s.now;
+    const days = Math.max(0, Math.floor(diff / 864e5)), hrs = Math.max(0, Math.floor((diff % 864e5) / 36e5));
+    const CH = [['01', 'Articulate', 'your projects', 24.5, '0:24'], ['02', 'Position', 'your experience', 26.5, '0:26'], ['03', 'Tailor', 'your resume to each role', 28.5, '0:28'], ['04', 'Approach', 'every interview differently', 31, '0:31']];
+    const tvCh = CH.map((c) => ({ no: c[0], verb: c[1], rest: c[2], ts: c[4], bg: s.tvAt === c[3] ? '#FFFFFF' : 'rgba(255,255,255,.55)', border: s.tvAt === c[3] ? '#2857C4' : '#DDE2EC', aria: 'Jump to ' + c[4] + ': ' + c[1] + ' ' + c[2], go: () => this.playStory(c[3]) }));
+    return {
+      r: this.refs(),
+      tvIdle: !s.tvOn, tvCh, playStory: () => this.playStory(), tvPlayed: () => { if (!this.state.tvOn) this.setState({ tvOn: true }); },
+      phrases: [['all', 'across 5 countries.'], ['ae', 'in the UAE.'], ['uk', 'in the UK.'], ['us', 'in the US.'], ['ca', 'in Canada.'], ['au', 'in Australia.']].map((p, i) => ({ text: i === 0 ? p[1] : '', dt: i === 0 ? '' : p[1], ah: i === 0 ? 'false' : 'true', cls: p[0] === s.chap ? '' : 'off' })),
+      paused: s.paused, playing: !s.paused, pauseLabel: s.paused ? 'Play the map film' : 'Pause the map film',
+      togglePause: () => { const v = this._vid; const p = !this.state.paused; this.setState({ paused: p }); if (v) { if (p) v.pause(); else v.play().catch(() => {}); } },
+      reg: Object.assign({ flag: F[rc.id] }, rc),
+      regions: R.map((g) => ({ short: g.short, flag: F[g.id], sel: g.id === s.region, bg: g.id === s.region ? '#EEF3FC' : '#FFFFFF', border: g.id === s.region ? '#2857C4' : '#DDE2EC', pick: () => this.setState({ region: g.id, market: g.id }) })),
+      menu: s.menu, openMenu: () => this.setState({ menu: true }), closeMenu: () => this.setState({ menu: false }),
+      dots: [0, 1, 2].map((i) => ({ aria: 'Go to slide ' + (i + 1), cur: s.slide === i, w: s.slide === i ? '28px' : '8px', bg: s.slide === i ? '#2857C4' : '#C9D1E0', pick: () => { this._touchT = Date.now(); this.goSlide(i); } })),
+      onTrack: (e) => { const i = Math.round(e.currentTarget.scrollLeft / 362); if (i !== this.state.slide && i >= 0 && i < 3) this.setState({ slide: i }); },
+      touched: () => { this._touchT = Date.now(); },
+      cAText: '$' + Math.round(s.cA), cBText: String(Math.round(s.cB)),
+      st0: stp(0), st1: stp(1), st2: stp(2), st3: stp(3), pathFill: ((s.step + 1) / 4 * 100) + '%',
+      markets: MK.map((m) => ({ short: m.short, x: m.x, y: m.y, flag: F[m.id], sel: m.id === s.market, dot: m.id === s.market ? '12px' : '8px', color: m.id === 'in' ? '#0E1B3D' : (m.id === s.market ? '#2857C4' : '#38BDB1'), border: m.id === s.market ? '#2857C4' : '#DDE2EC', chipBg: m.id === s.market ? '#EEF3FC' : '#FFFFFF', pick: () => this.setState({ market: m.id }) })),
+      mk: { name: m0.name, officeText: m0.office ? 'Office: ' + m0.office : 'No local office: coached by our global team', phoneText: m0.phone || '+1 (332) 234-0367' },
+      countdown: diff > 0 ? 'Closes in ' + days + ' days · ' + hrs + ' hrs' : 'Applications closed',
+      faqs: Q.map((q, i) => ({ q: q[0], a: q[1], open: s.faq === i, cls: s.faq === i ? 'open' : '', toggle: () => this.setState({ faq: this.state.faq === i ? -1 : i }) })),
+      goDubai: () => { if (this._dl) this._dl.click(); },
+      bookCall: () => { const el = document.getElementById('m-contact'); if (el) el.scrollIntoView({ behavior: this.state.reduced ? 'auto' : 'smooth', block: 'start' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

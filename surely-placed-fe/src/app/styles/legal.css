@@ -1,0 +1,8 @@
+/* Legal pages: table of contents and two-column layout. */
+.toc a{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 12px;border-radius:12px;color:#4A5675;text-decoration:none;font-size:15px;line-height:1.35;transition:background .2s,color .2s}
+.toc a:hover{background:#FFFFFF;color:#0E1B3D}
+.toc a.cur{background:#FFFFFF;color:#2857C4;font-weight:600;box-shadow:0 8px 24px rgba(14,27,61,.06)}
+.toc a .dot{width:6px;height:6px;border-radius:50%;background:#C9D1E0;flex:none;transition:background .2s,transform .2s}
+.toc a.cur .dot{background:#38BDB1;transform:scale(1.4)}
+.lgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;align-items:start}
+@media (max-width:980px){.lgrid{grid-template-columns:1fr}.tocwrap{position:static !important}}

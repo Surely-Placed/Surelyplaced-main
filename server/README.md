@@ -100,6 +100,7 @@ Schema: **`surelyplaced`** inside the shared Postgres database (e.g. `theplugin`
 | POST | `/api/admin/webinars` | Create webinar + Zoom meeting |
 | PATCH | `/api/admin/webinars/:id/seats` | Change seat limits |
 | GET | `/api/admin/attendees` | Payments / Zoom status |
+| POST | `/book-call` | Book A Call callback request (JSON, or multipart with `resume`). Optional `Idempotency-Key` header: a retry with the same key returns the original record (200, `replayed: true`) without a new row, sheet entry or email. Saves to `booked_calls`, appends to the Booked Calls sheet, emails an acknowledgement to the customer and a notification to the team. No Zoom meeting, calendar event or meeting link is created. |
 
 All payments are **USD** only. Amounts are stored in **cents** (`$19.99` → `1999`).
 

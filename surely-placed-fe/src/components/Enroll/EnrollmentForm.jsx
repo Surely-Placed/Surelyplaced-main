@@ -20,7 +20,7 @@ import {
 } from '../../../mockData/Enroll';
 import { trackMetaEvent } from '@/components/seo/MetaPixel';
 import { submitEnrollmentRequest } from '@/lib/payments';
-import { bodySx, primaryCtaSx } from '../Webinar/styles';
+import { bodySx, primaryCtaSx } from '../WebinarJoin/styles';
 import SmsConsentCheckbox from '@/components/common/SmsConsentCheckbox';
 import { buildSmsConsentPayload } from '@/constants/smsConsent';
 

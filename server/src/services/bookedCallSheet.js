@@ -2,10 +2,12 @@ import crypto from 'crypto';
 import fs from 'fs';
 import { config } from '../config.js';
 import { formatPhoneForSheet } from './googleSheets.js';
+import { buildCallbackSummary, callWindowLabel, formatTimezoneLabel } from './bookCallRequest.js';
 
 const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
+const SHEET_TIMEOUT_MS = 15_000;
 
 const BOOKED_CALL_HEADERS = [
   'name',
@@ -127,6 +129,7 @@ async function sheetsApi(path, { method = 'GET', body } = {}) {
       'Content-Type': 'application/json',
     },
     body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -157,60 +160,64 @@ async function ensureHeaders(spreadsheetId, sheetName) {
   });
 }
 
-function rowFromBookedCall(bookedCall) {
-  const createdAt = bookedCall.created_at
-    ? new Date(bookedCall.created_at).toISOString()
-    : new Date().toISOString();
-  const preferred =
-    bookedCall.preferred_datetime instanceof Date
-      ? bookedCall.preferred_datetime.toISOString()
-      : new Date(bookedCall.preferred_datetime).toISOString();
+function toIso(value) {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+}
 
-  return [
-    String(bookedCall.name || '').trim(),
-    formatPhoneForSheet(bookedCall.mobile),
-    String(bookedCall.email || '').trim(),
-    preferred,
-    String(bookedCall.timezone || '').trim(),
-    String(bookedCall.query || '').trim(),
-    String(bookedCall.zoom_meeting_id || '').trim(),
-    String(bookedCall.zoom_join_url || '').trim(),
-    createdAt,
-  ];
+/**
+ * Values for the existing Booked Calls columns. Callback requests have no exact time:
+ * the preferred_datetime column carries the chosen window and the zoom columns stay empty.
+ */
+export function bookedCallSheetFields(bookedCall) {
+  const callback = Boolean(bookedCall.preferred_call_window) || bookedCall.metadata?.request_type === 'callback';
+  const windowLabel = callWindowLabel(bookedCall.preferred_call_window) || bookedCall.metadata?.preferred_call_window_label || '';
+
+  return {
+    name: String(bookedCall.name || '').trim(),
+    mobile: formatPhoneForSheet(bookedCall.mobile),
+    email: String(bookedCall.email || '').trim(),
+    preferred_datetime: callback ? `Callback · ${windowLabel}` : toIso(bookedCall.preferred_datetime),
+    timezone: callback ? formatTimezoneLabel(bookedCall.timezone) : String(bookedCall.timezone || '').trim(),
+    query: callback ? buildCallbackSummary(bookedCall) : String(bookedCall.query || '').trim(),
+    zoom_meeting_id: String(bookedCall.zoom_meeting_id || '').trim(),
+    zoom_join_url: String(bookedCall.zoom_join_url || '').trim(),
+    created_at: toIso(bookedCall.created_at) || new Date().toISOString(),
+  };
+}
+
+function rowFromBookedCall(bookedCall) {
+  const fields = bookedCallSheetFields(bookedCall);
+  return BOOKED_CALL_HEADERS.map((header) => fields[header]);
 }
 
 async function appendViaWebhook(bookedCall) {
   const webhookUrl = getWebhookUrl();
-  const preferred =
-    bookedCall.preferred_datetime instanceof Date
-      ? bookedCall.preferred_datetime.toISOString()
-      : new Date(bookedCall.preferred_datetime).toISOString();
-  const createdAt = bookedCall.created_at
-    ? new Date(bookedCall.created_at).toISOString()
-    : new Date().toISOString();
-
-  const payload = {
-    name: String(bookedCall.name || '').trim(),
-    mobile: formatPhoneForSheet(bookedCall.mobile),
-    email: String(bookedCall.email || '').trim(),
-    preferred_datetime: preferred,
-    timezone: String(bookedCall.timezone || '').trim(),
-    query: String(bookedCall.query || '').trim(),
-    zoom_meeting_id: String(bookedCall.zoom_meeting_id || '').trim(),
-    zoom_join_url: String(bookedCall.zoom_join_url || '').trim(),
-    created_at: createdAt,
-  };
+  const payload = bookedCallSheetFields(bookedCall);
 
   const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     redirect: 'follow',
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
   });
 
+  const text = await response.text().catch(() => '');
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
     throw new Error(`Booked call sheet webhook failed (${response.status}): ${text.slice(0, 300)}`);
+  }
+
+  // Apps Script answers 200 with an HTML error page when the script throws.
+  let parsed = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+  if (parsed?.ok === false || (!parsed && /<title>\s*Error\s*<\/title>|Exception:/i.test(text))) {
+    throw new Error(`Booked call sheet webhook reported an error: ${text.slice(0, 300)}`);
   }
 }
 

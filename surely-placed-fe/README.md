@@ -1,12 +1,13 @@
 # Surely Placed — Frontend
 
-Next.js 15 (App Router) marketing site and product UI for [Surely Placed](https://www.surelyplaced.com). Deployed on **Vercel**. Talks to the payments API in `../server` (Fly.io) for webinar checkout.
+Next.js 16 (App Router) marketing site and product UI for [Surely Placed](https://www.surelyplaced.com). Deployed on **Vercel**. Talks to the payments API in `../server` (Fly.io) for webinar checkout, Book A Call, the Resume ATS checker and SMS consent.
 
 ## Stack
 
-- **Next.js 15** + React 19
-- **Redux Toolkit** + redux-persist
-- **MUI**, Sass, Framer Motion
+- **Next.js 16** (Turbopack) + React 19, TypeScript for the redesigned site
+- Two root layouts: `src/app/(site)` is the redesigned marketing site (`src/components/{home,ds,site,…}`, `src/app/globals.css`); `src/app/(legacy)` keeps the older product pages (auth, cohorts, enroll, webinar ops) on MUI/Sass
+- **Redux Toolkit** + redux-persist (legacy pages)
+- **MUI**, Sass, Framer Motion (legacy pages)
 - PayPal Buttons (webinar) via payments API
 - Stripe (cohort checkout) via main API
 
@@ -23,7 +24,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-For webinar PayPal checkout, also run the payments API locally (`../server` on port `8080`).
+For webinar checkout/registration, Book A Call, the Resume ATS checker and SMS consent, also run the payments API locally (`../server` on port `8080`). Node 20.9+ is required; `npm test` needs Node 22.18+ (native TypeScript type stripping).
 
 ### Scripts
 
@@ -33,13 +34,15 @@ For webinar PayPal checkout, also run the payments API locally (`../server` on p
 | `npm run build` | Production build |
 | `npm start` | Serve production build |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (`node --test`, e.g. Book A Call client) |
 | `npm run format` | Prettier |
 
 ## Environment
 
 Copy `.env.local.example` → `.env.local` for local work. Set the same keys in the **Vercel project → Settings → Environment Variables**.
 
-### Payments API (webinar checkout)
+### Payments API (webinar, Book A Call, Resume ATS, SMS consent)
 
 | Variable | Local | Production |
 |----------|-------|------------|
@@ -52,7 +55,7 @@ Copy `.env.local.example` → `.env.local` for local work. Set the same keys in 
 
 | Variable | Purpose |
 |----------|---------|
-| `NEXT_PUBLIC_API_BASE_URL` | Main backend base URL (cohorts, users, etc.) |
+| `NEXT_PUBLIC_API_BASE_URL` | Main backend base URL (cohorts, users, Become a Mentor form at `/coach-form`) |
 | `NEXT_PUBLIC_AUTH_API_URL` | Auth / refresh-token base URL |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (cohort checkout) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID |
@@ -68,8 +71,11 @@ Copy `.env.local.example` → `.env.local` for local work. Set the same keys in 
 
 | Path | Notes |
 |------|-------|
-| `/` | Marketing home |
-| `/webinar` | Webinar landing + PayPal checkout |
+| `/` | Marketing home (Book A Call dialog) |
+| `/book-a-call` | Book A Call page: callback request with a preferred call window, no meeting link is generated |
+| `/resume-ats` | Resume ATS checker (`/api/ats/scan`, `/api/ats/lead`) |
+| `/dubai` | Dubai programme application (sent to `/book-call` with the resume) |
+| `/webinar` | Webinar landing, registration or waitlist depending on `/api/webinars/active` |
 | `/webinar/join` | Join flow after registration |
 | `/cohorts` | Cohorts listing |
 | `/sp-webinar-ops` | Hidden webinar ops admin UI |
@@ -151,9 +157,12 @@ CSP in `next.config.mjs` already allows `https://api.surelyplaced.com` and `http
 
 ```
 surely-placed-fe/
-├── src/app/           # App Router pages & API routes
-├── src/components/    # UI
-├── src/lib/           # Client helpers (e.g. payments)
+├── src/app/(site)/    # Redesigned marketing pages (root layout, globals.css)
+├── src/app/(legacy)/  # Older product pages (separate root layout, MUI/Sass)
+├── src/components/    # UI (ds/ = design system for the redesigned site)
+├── src/lib/           # Client helpers (payments, bookCall, coachForm)
+├── src/proxy.js       # Request proxy (formerly middleware.js)
+├── design/            # Design reference docs from the redesign (not built)
 ├── src/services/      # Axios / API clients
 ├── src/store/         # Redux
 ├── public/            # Static assets

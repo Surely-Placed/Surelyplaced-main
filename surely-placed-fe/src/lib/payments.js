@@ -57,11 +57,27 @@ export async function getActiveWebinarPublic() {
   return parseResponse(response);
 }
 
-export async function registerForWebinar({ name, email, contact, registration }) {
+export async function registerForWebinar({
+  name,
+  email,
+  contact,
+  registration,
+  sms_consent,
+  sms_consent_source,
+  sms_consent_disclosure_version,
+}) {
   const response = await fetch(`${getPaymentsApiUrl()}/api/webinars/register`, {
     method: 'POST',
     headers: buildHeaders(),
-    body: JSON.stringify({ name, email, contact, registration }),
+    body: JSON.stringify({
+      name,
+      email,
+      contact,
+      registration,
+      sms_consent,
+      sms_consent_source,
+      sms_consent_disclosure_version,
+    }),
   });
   return parseResponse(response);
 }

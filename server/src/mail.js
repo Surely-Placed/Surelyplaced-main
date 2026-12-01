@@ -6,11 +6,8 @@ import {
   buildGoogleCalendarUrl,
   buildWebinarConfirmationHtml,
 } from './emails/webinarConfirmationHtml.js';
-import {
-  buildGoogleCalendarUrlFromIso,
-  buildIcsEvent,
-  formatPreferredCallLabel,
-} from './utils/calendarInvite.js';
+import { formatPreferredCallLabel } from './utils/calendarInvite.js';
+import { callWindowLabel, formatTimezoneLabel } from './services/bookCallRequest.js';
 import { buildWaitlistOpenedHtml } from './emails/waitlistOpenedHtml.js';
 
 const WEBINAR_DATETIME = 'Sunday, July 20, 2026 · 8 PM ET';
@@ -351,103 +348,144 @@ export async function sendWaitlistOpenedEmails({ recipients, webinar }) {
   }
 }
 
-/** Internal notification when someone unlocks an ATS report / selects add-ons. */
-export async function sendBookCallEmails(bookedCall) {
-  const transport = getTransporter();
-  const teamEmail = config.smtp.webinarNotify || config.smtp.to;
-  if (!transport || !teamEmail || !config.smtp.from) {
-    console.warn('SMTP not configured — skipping book-a-call emails');
-    return;
+function bookCallWhenLabel(bookedCall) {
+  if (bookedCall.preferred_call_window) {
+    return callWindowLabel(bookedCall.preferred_call_window) || bookedCall.metadata?.preferred_call_window_label || '';
   }
+  return bookedCall.preferred_datetime
+    ? formatPreferredCallLabel(bookedCall.preferred_datetime, bookedCall.timezone)
+    : '';
+}
 
-  const durationMinutes = config.bookCall?.durationMinutes || 30;
-  const joinUrl = bookedCall.zoom_join_url || null;
-  const preferredIso =
-    bookedCall.preferred_datetime instanceof Date
-      ? bookedCall.preferred_datetime.toISOString()
-      : new Date(bookedCall.preferred_datetime).toISOString();
-  const whenLabel = formatPreferredCallLabel(bookedCall.preferred_datetime, bookedCall.timezone);
-  const calendarUrl = buildGoogleCalendarUrlFromIso({
-    title: 'Surely Placed — Strategy Call',
-    startIso: preferredIso,
-    durationMinutes,
-    description: [
-      bookedCall.query ? `Discussion: ${bookedCall.query}` : '',
-      joinUrl ? `Join Zoom: ${joinUrl}` : '',
-      'Surely Placed — Talent That Sticks',
-    ]
-      .filter(Boolean)
-      .join('\n'),
-    location: joinUrl || '',
-  });
+/** Customer acknowledgement for a Book A Call request. Contains no meeting link or calendar invite. */
+export function buildBookCallAcknowledgementEmail(bookedCall) {
+  const siteUrl = (config.siteUrl || 'https://www.surelyplaced.com').replace(/\/$/, '');
+  const supportEmail = config.smtp.from || config.smtp.to || 'support@surelyplaced.com';
+  const firstName = String(bookedCall.name || '').trim().split(/\s+/)[0] || 'there';
+  const whenLabel = bookCallWhenLabel(bookedCall);
+  const timezone = bookedCall.preferred_call_window
+    ? formatTimezoneLabel(bookedCall.timezone)
+    : bookedCall.timezone;
+  const reference = String(bookedCall.id || '').slice(0, 8).toUpperCase();
 
-  const teamLines = [
-    { label: 'Name', value: bookedCall.name },
-    { label: 'Phone', value: bookedCall.mobile },
-    { label: 'Email', value: bookedCall.email || '(not provided — share Zoom link via phone/WhatsApp)' },
-    { label: 'Preferred time', value: whenLabel },
-    { label: 'Timezone offset', value: bookedCall.timezone },
-    { label: 'Discussion', value: bookedCall.query },
-    { label: 'Zoom meeting ID', value: bookedCall.zoom_meeting_id },
-    { label: 'Zoom join link', value: joinUrl },
-    { label: 'Booking ID', value: bookedCall.id },
+  const subject = "We've received your call request | Surely Placed";
+  const intro =
+    `Hi ${escapeHtml(firstName)}, thank you for reaching out to Surely Placed. Your request for a call has been received. ` +
+    'A Surely Placed advisor will contact you on WhatsApp or by email to confirm a suitable time for the call.';
+  const lines = [
+    { label: 'Preferred time to call', value: whenLabel },
+    { label: 'Your timezone', value: timezone },
+    { label: 'WhatsApp number', value: bookedCall.mobile },
+    { label: 'Reference', value: reference },
   ];
 
-  await transport.sendMail({
-    from: mailFrom(BOOK_CALL_FROM_NAME),
-    to: teamEmail,
-    subject: `[Surely Placed] Book a call — ${bookedCall.name}`,
-    html: buildEmailHtml({
-      title: 'New book-a-call request',
-      intro: 'Someone booked a strategy call from the website.',
-      lines: teamLines,
-      cta: joinUrl ? { href: joinUrl, label: 'Open Zoom link' } : null,
-    }),
+  const html = buildEmailHtml({
+    title: "We've received your call request",
+    intro,
+    lines,
+    footer: `There is nothing else you need to do for now. Questions? Reply to this email or contact us at ${escapeHtml(supportEmail)}.<br/>Surely Placed · ${escapeHtml(siteUrl)}`,
   });
 
-  const customerEmail = bookedCall.email;
-  if (!customerEmail || !joinUrl) {
-    return;
+  const text = [
+    `Hi ${firstName},`,
+    '',
+    'Thank you for reaching out to Surely Placed. Your request for a call has been received.',
+    'A Surely Placed advisor will contact you on WhatsApp or by email to confirm a suitable time for the call.',
+    '',
+    ...lines.filter((line) => line.value).map((line) => `${line.label}: ${line.value}`),
+    '',
+    `Questions? Reply to this email or contact us at ${supportEmail}.`,
+    `Surely Placed · ${siteUrl}`,
+  ].join('\n');
+
+  return { subject, html, text };
+}
+
+function deliveryLabel(result) {
+  if (!result) return null;
+  if (result.status === 'failed') return `FAILED: ${result.error || 'unknown error'}`;
+  if (result.status === 'skipped') return `Skipped (${result.reason || 'not configured'})`;
+  return result.status;
+}
+
+export function buildBookCallTeamEmail(bookedCall, { sheet, acknowledgement } = {}) {
+  const meta = bookedCall.metadata || {};
+  const details = meta.details && typeof meta.details === 'object' ? meta.details : {};
+  const sheetLine =
+    sheet?.status === 'failed'
+      ? `FAILED, add this request to the Booked Calls sheet manually (${sheet.error || 'unknown error'})`
+      : deliveryLabel(sheet);
+
+  const lines = [
+    { label: 'Name', value: bookedCall.name },
+    { label: 'WhatsApp / phone', value: bookedCall.mobile },
+    { label: 'Email', value: bookedCall.email || '(not provided)' },
+    { label: 'Preferred time', value: bookCallWhenLabel(bookedCall) },
+    { label: 'Timezone', value: bookedCall.preferred_call_window ? formatTimezoneLabel(bookedCall.timezone) : bookedCall.timezone },
+    { label: 'Message', value: bookedCall.query },
+    { label: 'Source', value: meta.source },
+    ...Object.entries(details).map(([label, value]) => ({ label, value })),
+    { label: 'SMS consent', value: meta.sms_consent ? 'Yes' : 'No' },
+    { label: 'Acknowledgement email', value: deliveryLabel(acknowledgement) },
+    { label: 'Spreadsheet', value: sheetLine },
+    { label: 'Request ID', value: bookedCall.id },
+  ];
+
+  return {
+    subject: `[Surely Placed] Book a call request: ${bookedCall.name}`,
+    html: buildEmailHtml({
+      title: 'New Book A Call request',
+      intro:
+        'A customer asked for a call from the website. Contact them on WhatsApp or by email to confirm a suitable time. No meeting has been scheduled automatically.',
+      lines,
+    }),
+  };
+}
+
+/**
+ * Book A Call emails: acknowledgement to the customer, then a notification to the team.
+ * Never throws; returns the delivery status of each email.
+ */
+export async function sendBookCallEmails(bookedCall, { sheet, attachments = [] } = {}) {
+  const at = () => new Date().toISOString();
+  const transport = getTransporter();
+  const teamEmail = config.smtp.webinarNotify || config.smtp.to;
+
+  if (!transport || !config.smtp.from) {
+    console.warn('SMTP not configured; skipping book-a-call emails');
+    const skipped = { status: 'skipped', reason: 'smtp_not_configured', at: at() };
+    return { acknowledgement: skipped, team: skipped };
   }
 
-  const ics = buildIcsEvent({
-    uid: `booked-call-${bookedCall.id}@surelyplaced.com`,
-    title: 'Surely Placed — Strategy Call',
-    startIso: preferredIso,
-    durationMinutes,
-    description: [
-      bookedCall.query ? `We will discuss: ${bookedCall.query}` : '',
-      `Join Zoom: ${joinUrl}`,
-    ]
-      .filter(Boolean)
-      .join('\\n'),
-    location: joinUrl,
-  });
+  let acknowledgement;
+  if (!bookedCall.email) {
+    acknowledgement = { status: 'skipped', reason: 'no_email', at: at() };
+  } else {
+    try {
+      const message = buildBookCallAcknowledgementEmail(bookedCall);
+      await transport.sendMail({ from: mailFrom(BOOK_CALL_FROM_NAME), to: bookedCall.email, ...message });
+      acknowledgement = { status: 'sent', at: at() };
+    } catch (error) {
+      console.error('Book-a-call acknowledgement email failed:', error.message);
+      acknowledgement = { status: 'failed', error: error.message.slice(0, 300), at: at() };
+    }
+  }
 
-  await transport.sendMail({
-    from: mailFrom(BOOK_CALL_FROM_NAME),
-    to: customerEmail,
-    subject: 'Your Surely Placed strategy call — Zoom invite',
-    html: buildEmailHtml({
-      title: 'Your strategy call is booked',
-      intro: `Hi ${bookedCall.name || 'there'}, thanks for booking a call with Surely Placed. Use the Zoom link below at your scheduled time. A calendar invite is attached so you can add this to your calendar.`,
-      lines: [
-        { label: 'When', value: whenLabel },
-        { label: 'Discussion', value: bookedCall.query },
-      ],
-      cta: { href: joinUrl, label: 'Join on Zoom' },
-      footer: calendarUrl
-        ? `Add to <a href="${escapeHtml(calendarUrl)}" style="color:#2857C4;">Google Calendar</a> or use the attached .ics file. Questions? Reply to this email.`
-        : 'Questions? Reply to this email.',
-    }),
-    attachments: [
-      {
-        filename: 'surely-placed-strategy-call.ics',
-        content: ics,
-        contentType: 'text/calendar; charset=utf-8; method=REQUEST',
-      },
-    ],
-  });
+  let team;
+  if (!teamEmail) {
+    team = { status: 'skipped', reason: 'no_team_email', at: at() };
+  } else {
+    try {
+      const message = buildBookCallTeamEmail(bookedCall, { sheet, acknowledgement });
+      await transport.sendMail({ from: mailFrom(BOOK_CALL_FROM_NAME), to: teamEmail, ...message, attachments });
+      team = { status: 'sent', at: at() };
+    } catch (error) {
+      console.error('Book-a-call team email failed:', error.message);
+      team = { status: 'failed', error: error.message.slice(0, 300), at: at() };
+    }
+  }
+
+  return { acknowledgement, team };
 }
 
 export async function sendAtsLeadNotification(lead, reportMeta = {}) {
