@@ -28,7 +28,7 @@ export function HeroSection({ onScrollToForm, sectionRef }) {
             display="block"
             mb={1.5}
           >
-            Built for OPT · STEM OPT · CPT · H-1B · H-4 EAD candidates
+            Built for OPT · STEM OPT · CPT · H\u20111B · H\u20114 EAD candidates
           </Typography>
           <Typography
             component="h1"

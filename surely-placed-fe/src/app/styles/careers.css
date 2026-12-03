@@ -1,3 +1,5 @@
 /* /careers/[role]: two-column role layout with a sticky apply card. */
 .cr-rolegrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
 @media (max-width:980px){.cr-rolegrid{grid-template-columns:1fr}.cr-rolegrid aside{position:static !important}}
+.cr-apply{display:none}
+@media (max-width:767px){.cr-apply{display:inline-flex;align-self:flex-start}}

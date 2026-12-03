@@ -12,7 +12,7 @@ import { FounderReel } from "./FounderReel";
 import { CheckIcon, CvField, PlusIcon, WhatsAppIcon } from "./parts";
 import type { Application } from "./useApplication";
 
-const eyebrow: CSSProperties = { margin: 0, font: "600 11px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#2857C4" };
+const eyebrow: CSSProperties = { margin: 0, font: "600 13px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#2857C4" };
 const h2: CSSProperties = { margin: 0, fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 30, lineHeight: 1.12 };
 const center: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center" };
 const heroChip: CSSProperties = {
@@ -45,6 +45,7 @@ export function DubaiMobile({ app }: { app: Application }) {
   return (
     <div className="db-mob" style={{ background: "#F2F2F2", color: "#0E1B3D", fontFamily: "var(--font-body)", position: "relative", overflowX: "clip", paddingBottom: 96 }}>
       <header
+        className="sp-sticky-hdr"
         style={{
           position: "sticky",
           top: 0,
@@ -77,7 +78,7 @@ export function DubaiMobile({ app }: { app: Application }) {
         <section style={{ position: "relative", overflow: "hidden", padding: "36px 16px 40px" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            className="db-kenm"
+            className="db-kenm db-hero-photo"
             src={blob("76ad126b49b442c3169464d1280c6b8c")}
             alt=""
             style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 440, objectFit: "cover", objectPosition: "62% 60%" }}
@@ -94,7 +95,7 @@ export function DubaiMobile({ app }: { app: Application }) {
             }}
           />
           <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 16, padding: "0 4px" }}>
-            <p style={{ ...eyebrow, font: "600 11px/1.4 var(--font-body)", textWrap: "balance" }}>Super {cohortSize} · Dubai Job Migration Programme · Batch 1</p>
+            <p style={{ ...eyebrow, font: "600 13px/1.4 var(--font-body)", textWrap: "balance" }}>Super {cohortSize} · Dubai Job Migration Programme · Batch 1</p>
             <h1 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 600, fontSize: 46, lineHeight: 1.02, letterSpacing: "-0.02em" }}>
               Build your tech career in <span style={{ color: "#2857C4" }}>Dubai.</span>
             </h1>
@@ -134,11 +135,11 @@ export function DubaiMobile({ app }: { app: Application }) {
 
             {showStep1 && (
               <div className="vin" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <Input label="Full name" placeholder="Your full name" value={f.name} onChange={on.name} error={e1.name} />
-                <Input label="Email" type="email" placeholder="you@email.com" value={f.email} onChange={on.email} error={e1.email} />
+                <Input label="Full name" autoComplete="name" required placeholder="Your full name" value={f.name} onChange={on.name} error={e1.name} />
+                <Input label="Email" type="email" autoComplete="email" required placeholder="you@email.com" value={f.email} onChange={on.email} error={e1.email} />
                 <div style={{ display: "grid", gridTemplateColumns: "104px minmax(0, 1fr)", gap: 8, alignItems: "end" }}>
-                  <Select label="Code" value={f.cc} onChange={on.cc} options={ccOptsMobile} />
-                  <Input label="WhatsApp number" placeholder="98765 43210" value={f.phone} onChange={on.phone} error={e1.phone} />
+                  <Select label="Code" autoComplete="tel-country-code" required value={f.cc} onChange={on.cc} options={ccOptsMobile} />
+                  <Input label="WhatsApp number" type="tel" inputMode="tel" autoComplete="tel-national" required placeholder="98765 43210" value={f.phone} onChange={on.phone} error={e1.phone} />
                 </div>
                 <Button variant="primary" size="lg" onClick={() => app.toStep2()}>
                   Check Eligibility Now
@@ -157,7 +158,7 @@ export function DubaiMobile({ app }: { app: Application }) {
                 <Input label="LinkedIn profile URL" placeholder="linkedin.com/in/your-name" value={f.linkedin} onChange={on.linkedin} error={e2.linkedin} />
                 <Select label="Notice period" placeholder="Choose one" value={f.notice} onChange={on.notice} options={noticeOpts} />
                 <Select label="How did you hear about us?" placeholder="Choose one" value={f.heard} onChange={on.heard} options={heardOpts} />
-                <CvField cv={cvField} helpId="m-cv-help" padding={16} help="Tap to choose a file. PDF or Word, up to 5 MB." />
+                <CvField cv={cvField} helpId="m-cv-help" padding={16} help="Tap to choose a file. PDF or Word, up to 5\u00A0MB." />
                 {e2.selects && (
                   <p role="alert" style={{ margin: 0, fontSize: 13, color: "#C42B2B" }}>
                     Choose your role, experience, notice period and how you heard about us.
@@ -235,6 +236,19 @@ export function DubaiMobile({ app }: { app: Application }) {
               </div>
             )}
           </div>
+          <ol aria-label="What happens next" style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            {[
+              "We message you on WhatsApp within 24 hours.",
+              "You get your eligibility test link (₹6,000, via prepn.ai).",
+              "You receive your score and your scholarship, in writing.",
+              `You reserve one of the ${cohortSize} seats and move to Dubai on 21 January 2027.`,
+            ].map((s, i) => (
+              <li key={s} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                <span style={{ ...center, flex: "none", width: 28, height: 28, borderRadius: "50%", background: "#0E1B3D", color: "#FFFFFF", font: "600 13px var(--font-body)" }}>{i + 1}</span>
+                <span style={{ fontSize: 15, lineHeight: 1.5 }}>{s}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {/* Founder reel */}
@@ -423,7 +437,7 @@ export function DubaiMobile({ app }: { app: Application }) {
         {/* Entity */}
         <section style={{ padding: "0 20px 64px", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ background: "#0E1B3D", color: "#FFFFFF", borderRadius: 24, padding: 22, display: "flex", flexDirection: "column", gap: 8 }}>
-            <span style={{ font: "600 11px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#B8C3DA" }}>Registered entity</span>
+            <span style={{ font: "600 13px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#B8C3DA" }}>Registered entity</span>
             <h3 style={{ margin: 0, font: "600 20px var(--font-display)" }}>Surely Placed FZCO</h3>
             <span style={{ fontSize: 15, color: "#D6DDEB" }}>IFZA Business Park, Dubai · +1 (332) 234-0367 · contact@surelyplaced.com</span>
           </div>
@@ -481,6 +495,11 @@ export function DubaiMobile({ app }: { app: Application }) {
             ))}
           </div>
         </section>
+        <div style={{ padding: "0 16px 28px" }}>
+          <a className="btn btn-p btn-lg" href="#m-apply" style={{ width: "100%", justifyContent: "center" }}>
+            Check eligibility
+          </a>
+        </div>
       </main>
 
       <footer style={{ background: "#FFFFFF", borderTop: "1px solid #DDE2EC", padding: "32px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -507,6 +526,7 @@ export function DubaiMobile({ app }: { app: Application }) {
       </footer>
 
       <div
+        className="sp-mbar"
         style={{
           position: "fixed",
           left: 12,
@@ -531,10 +551,11 @@ export function DubaiMobile({ app }: { app: Application }) {
           href={contact.whatsapp}
           target="_blank"
           rel="noopener"
-          aria-label="WhatsApp us"
-          style={{ ...center, flex: "none", width: 52, height: 52, borderRadius: 14, background: "#E6F6F4", color: "#17766E" }}
+          aria-label="WhatsApp"
+          style={{ ...center, gap: 6, flex: "none", height: 52, padding: "0 12px", borderRadius: 14, background: "#E6F6F4", color: "#17766E", font: "600 13px var(--font-body)" }}
         >
           <WhatsAppIcon />
+          WhatsApp
         </a>
       </div>
     </div>

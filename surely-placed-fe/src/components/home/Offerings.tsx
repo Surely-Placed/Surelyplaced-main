@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Badge } from "@/components/ds";
 import { blob } from "@/lib/site";
 import { isReduced } from "./hooks";
@@ -219,6 +219,59 @@ const FeedVisual = (
   </div>
 );
 
+/** Pagination for the phone carousel. Hidden on desktop by CSS. */
+function OfferDots() {
+  const [active, setActive] = useState(0);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".hm-offgrid");
+    if (!el) return;
+    const cards = () => [...el.querySelectorAll<HTMLElement>(".hm-ocard")];
+    const sync = () => {
+      const kids = cards();
+      setCount(kids.length);
+      const x = el.scrollLeft;
+      let best = 0;
+      let dist = Infinity;
+      kids.forEach((k, i) => {
+        const d = Math.abs(k.offsetLeft - x);
+        if (d < dist) {
+          dist = d;
+          best = i;
+        }
+      });
+      setActive(best);
+    };
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+  if (count < 2) return null;
+  return (
+    <div className="hm-odots">
+      {Array.from({ length: count }, (_, i) => (
+        <button
+          key={i}
+          type="button"
+          aria-label={`Show offering ${i + 1} of ${count}`}
+          aria-current={i === active ? "true" : undefined}
+          onClick={() => {
+            const el = document.querySelector<HTMLElement>(".hm-offgrid");
+            const card = el?.querySelectorAll<HTMLElement>(".hm-ocard")[i];
+            if (!el || !card) return;
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            el.scrollTo({ left: card.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** Our Offerings: three cards with a 3D tilt on hover and Read more. On phones they become a swipe row. */
 export function Offerings({ focus }: { focus: number }) {
   return (
@@ -280,6 +333,7 @@ export function Offerings({ focus }: { focus: number }) {
             more="Crafting compelling resumes and preparing for interviews, our dedicated team works with you to maximize your chances of success. We guide you in identifying the right opportunities, optimizing your applications, and ensuring that your profile stands out to recruiters."
           />
         </div>
+        <OfferDots />
       </div>
     </section>
   );

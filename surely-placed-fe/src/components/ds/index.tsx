@@ -6,7 +6,7 @@
  * bundle: same tokens, sizes and states.
  */
 
-import { useId, type ChangeEvent, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, type ChangeEvent, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 /* ---------------- Badge ---------------- */
 const badgeTones = {
@@ -87,6 +87,8 @@ export function Button({ children, variant = "primary", size = "md", disabled = 
         transition: "filter var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard)",
         display: "inline-flex",
         alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
         gap: "8px",
         ...style,
       }}
@@ -181,7 +183,8 @@ export type InputProps = {
   inputMode?: "text" | "email" | "tel" | "numeric" | "url" | "search" | "decimal" | "none";
 };
 
-export function Input({ label, placeholder, value, onChange, type = "text", error, disabled = false, helperText, ...rest }: InputProps) {
+export function Input({ label, placeholder, value, onChange, type = "text", error, disabled = false, helperText, required, ...rest }: InputProps) {
+  const errId = useId();
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: "var(--font-body)", width: "100%" }}>
       {label && <span style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--text-secondary)" }}>{label}</span>}
@@ -191,7 +194,10 @@ export function Input({ label, placeholder, value, onChange, type = "text", erro
         value={value}
         disabled={disabled}
         onChange={onChange}
+        required={required}
+        aria-required={required ? true : undefined}
         aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
         {...rest}
         style={{
           fontFamily: "var(--font-body)",
@@ -214,7 +220,9 @@ export function Input({ label, placeholder, value, onChange, type = "text", erro
         }}
       />
       {(helperText || error) && (
-        <span style={{ fontSize: "var(--text-xs)", color: error ? "var(--color-danger)" : "var(--text-tertiary)" }}>{error || helperText}</span>
+        <span id={error ? errId : undefined} style={{ fontSize: "var(--text-xs)", color: error ? "var(--color-danger)" : "var(--text-tertiary)" }}>
+          {error || helperText}
+        </span>
       )}
     </label>
   );
@@ -231,6 +239,8 @@ export function Select({
   placeholder = "Select…",
   name,
   error,
+  required,
+  autoComplete,
 }: {
   label?: ReactNode;
   value?: string;
@@ -240,7 +250,10 @@ export function Select({
   placeholder?: string;
   name?: string;
   error?: string | false;
+  required?: boolean;
+  autoComplete?: string;
 }) {
+  const errId = useId();
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: "var(--font-body)", width: "100%" }}>
       {label && <span style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--text-secondary)" }}>{label}</span>}
@@ -249,7 +262,11 @@ export function Select({
         disabled={disabled}
         onChange={onChange}
         name={name}
+        required={required}
+        autoComplete={autoComplete}
+        aria-required={required ? true : undefined}
         aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
         style={{
           fontFamily: "var(--font-body)",
           fontSize: "var(--text-base)",
@@ -275,7 +292,11 @@ export function Select({
           </option>
         ))}
       </select>
-      {error && <span style={{ fontSize: "var(--text-xs)", color: "var(--color-danger)" }}>{error}</span>}
+      {error && (
+        <span id={errId} style={{ fontSize: "var(--text-xs)", color: "var(--color-danger)" }}>
+          {error}
+        </span>
+      )}
     </label>
   );
 }
@@ -287,17 +308,26 @@ export function Dialog({
   children,
   onClose,
   footer,
+  sheet = false,
 }: {
   open: boolean;
   title?: ReactNode;
   children?: ReactNode;
   onClose?: () => void;
   footer?: ReactNode;
+  /** Phone layout: full-screen sheet with a sticky footer (booking modal). */
+  sheet?: boolean;
 }) {
   const titleId = useId();
+  useEffect(() => {
+    if (!open) return;
+    document.body.classList.add("sp-modal-open");
+    return () => document.body.classList.remove("sp-modal-open");
+  }, [open]);
   if (!open) return null;
   return (
     <div
+      className={sheet ? "sp-dlg-overlay sp-dlg-sheet-overlay" : "sp-dlg-overlay"}
       style={{
         position: "fixed",
         inset: 0,
@@ -306,6 +336,7 @@ export function Dialog({
         alignItems: "center",
         justifyContent: "center",
         zIndex: 100,
+        padding: 16,
       }}
       onClick={onClose}
       onKeyDown={(e) => {
@@ -316,28 +347,39 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        className={sheet ? "sp-dlg sp-dlg-sheet" : "sp-dlg"}
         onClick={(e) => e.stopPropagation()}
         style={{
+          position: "relative",
           background: "var(--surface-card)",
           borderRadius: "var(--radius-lg)",
           boxShadow: "var(--shadow-lg)",
           padding: "28px",
-          width: 400,
-          maxWidth: "90vw",
+          width: sheet ? 480 : 400,
+          maxWidth: "100%",
           maxHeight: "calc(100dvh - 32px)",
           overflowY: "auto",
           fontFamily: "var(--font-body)",
         }}
       >
+        {onClose && (
+          <button type="button" className="sp-dlg-x" aria-label="close" onClick={onClose}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
         {title && (
           <div
             id={titleId}
-            style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-xl)", fontWeight: 700, marginBottom: 12, color: "var(--text-primary)" }}
+            style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-xl)", fontWeight: 700, marginBottom: 12, paddingRight: 48, color: "var(--text-primary)" }}
           >
             {title}
           </div>
         )}
-        <div style={{ color: "var(--text-secondary)", fontSize: "var(--text-sm)", lineHeight: "var(--leading-relaxed)" }}>{children}</div>
+        <div className="sp-dialog-body" style={{ color: "var(--text-secondary)", fontSize: "var(--text-sm)", lineHeight: "var(--leading-relaxed)" }}>
+          {children}
+        </div>
         {footer && <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20 }}>{footer}</div>}
       </div>
     </div>

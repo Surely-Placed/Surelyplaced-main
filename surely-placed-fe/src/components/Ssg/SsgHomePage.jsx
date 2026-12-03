@@ -78,14 +78,14 @@ const styles = {
     margin: '0 0 8px',
   },
   body: {
-    color: '#737373',
+    color: '#555',
+    fontSize: 16,
     lineHeight: 1.7,
     margin: '16px 0 0',
   },
   grid: {
     display: 'grid',
     gap: 12,
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
     marginTop: 16,
   },
   card: {
@@ -142,11 +142,17 @@ const styles = {
 
 export default function SsgHomePage() {
   return (
-    <div style={styles.page}>
+    <div className="ssg-page" style={styles.page}>
+      <style>{`
+        .ssg-page code{overflow-wrap:anywhere}
+        .ssg-grid{display:grid;gap:12px;grid-template-columns:1fr}
+        .ssg-grid>div{height:100%;display:flex;flex-direction:column}
+        @media (min-width:768px){.ssg-grid{grid-template-columns:1fr 1fr}}
+      `}</style>
       <header style={styles.header}>
         <div style={styles.headerInner}>
           <div style={styles.brandRow}>
-            <Image src="/logo.svg" alt="Surely Placed — SSG Access" width={120} height={40} />
+            <Image src="/logo.svg" alt="Surely Placed — SSG Access" width={120} height={40} style={{ background: 'transparent', mixBlendMode: 'darken' }} />
             <div>
               <p style={styles.brandTitle}>SSG Access</p>
               <p style={styles.brandSub}>by Surely Placed</p>
@@ -180,7 +186,7 @@ export default function SsgHomePage() {
           <p style={{ ...styles.body, marginTop: 8 }}>
             SSG Access provides the following features to authorized users:
           </p>
-          <div style={styles.grid}>
+          <div className="ssg-grid" style={styles.grid}>
             {[
               {
                 title: 'Candidate management',

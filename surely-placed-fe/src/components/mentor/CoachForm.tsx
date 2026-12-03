@@ -152,6 +152,10 @@ export function CoachForm() {
         <input
           className={`fin ${b ? "err" : ""}`}
           type={type}
+          name={k}
+          required={label.includes("*")}
+          aria-required={label.includes("*") ? "true" : undefined}
+          autoComplete={k === "name" ? "name" : k === "email" || k === "wemail" ? "email" : k === "phone" ? "tel" : undefined}
           placeholder={placeholder}
           value={f[k]}
           onChange={(e) => setF(k, e.target.value)}
@@ -201,7 +205,7 @@ export function CoachForm() {
                             width: 24,
                             height: 24,
                             borderRadius: "50%",
-                            background: on ? "#2857C4" : "#C9D1E0",
+                            background: on ? "#2857C4" : "#5B6475",
                             color: "#FFFFFF",
                             display: "inline-flex",
                             alignItems: "center",
@@ -221,8 +225,9 @@ export function CoachForm() {
               {step === 0 && (
                 <div className="vin" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                   <h2 className="h3" style={{ fontSize: 26 }}>
-                    Tell Us About You 👋
+                    Tell Us About You <span aria-hidden="true">👋</span>
                   </h2>
+                  <p style={{ margin: 0, fontSize: 13, color: "#4A5675" }}>* required</p>
                   {field("name", "Name *", "text", "John Doe")}
                   {field("email", "Email Address *", "email", "k.p.allen@aol.com")}
                   {field("phone", "Phone Number (with country code) *", "tel", "+1 555 000 0000")}
@@ -327,6 +332,9 @@ export function CoachForm() {
                     <span style={{ fontSize: 14, color: "#4A5675" }}>PDF, DOC or DOCX · PDF file size no more than 10MB</span>
                     <input
                       type="file"
+                      name="cv"
+                      required
+                      aria-required="true"
                       accept=".pdf,.doc,.docx"
                       onChange={(e) => {
                         takeFile(e.target.files?.[0]);

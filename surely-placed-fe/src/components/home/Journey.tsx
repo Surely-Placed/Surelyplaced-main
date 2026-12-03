@@ -322,7 +322,6 @@ export function Journey({ step, setStep, onPick, lock }: { step: number; setStep
                     className="hm-stepbtn"
                     onClick={() => onPick(i)}
                     aria-current={step === i ? "step" : undefined}
-                    style={{ opacity: step === i ? 1 : 0.45 }}
                   >
                     <span className="hm-stepno" style={{ background: step >= i ? "#2857C4" : "#FFFFFF", color: step >= i ? "#FFFFFF" : "#0E1B3D" }}>
                       {String(i + 1).padStart(2, "0")}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button, Select } from "@/components/ds";
 import { SmsConsentField } from "@/components/site/SmsConsentField";
 import { useRegion } from "@/components/site/region";
-import { callWindowOptions, detectTimezone, normalizeWhatsApp, validateBookCall, type BookCallFieldErrors, type CallWindow } from "@/lib/bookCall";
+import { callWindowOptions, canonicalTimeZone, detectTimezone, friendlyTimeZoneName, normalizeWhatsApp, validateBookCall, type BookCallFieldErrors, type CallWindow } from "@/lib/bookCall";
 import { contact, routes, type RegionId } from "@/lib/site";
 import { confirmationNote, useBookCallSubmit } from "@/lib/useBookCallSubmit";
 import "@/app/styles/book-a-call.css";
@@ -43,6 +43,7 @@ const tzOpts = TZL.map((z) => ({ label: z[1], value: z[0] }));
 const iconTile = {
   width: 44,
   height: 44,
+  flex: "0 0 44px",
   borderRadius: 14,
   background: "#FFFFFF",
   color: "#2857C4",
@@ -59,6 +60,7 @@ export function BookACall() {
   const [bad, setBad] = useState<BookCallFieldErrors>({});
   // The browser's own zone, offered even when it isn't one of the listed ones.
   const [browserTz, setBrowserTz] = useState("");
+  const [narrow, setNarrow] = useState(false);
   const tzTouched = useRef(false);
 
   const setF = <K extends keyof Fields>(k: K, v: Fields[K]) => setFields((cur) => ({ ...cur, [k]: v }));
@@ -68,11 +70,25 @@ export function BookACall() {
     if (tzTouched.current) return;
     const tz = detectTimezone();
     setBrowserTz(tz);
-    setF("tz", tz || regionTz[region.id] || "America/New_York");
+    const canon = canonicalTimeZone(tz);
+    const known = TZL.some((z) => z[0] === canon);
+    setF("tz", known ? canon : canon || regionTz[region.id] || "America/New_York");
   }, [region.id]);
 
-  const tzOptions = browserTz && !TZL.some((z) => z[0] === browserTz) ? [{ label: `${browserTz} (your timezone)`, value: browserTz }, ...tzOpts] : tzOpts;
-  const tzl = (TZL.find((z) => z[0] === f.tz) || ["", f.tz])[1];
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setNarrow(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const detected = canonicalTimeZone(browserTz);
+  const tzOptions = [
+    ...(browserTz && !TZL.some((z) => z[0] === detected) ? [{ label: `${friendlyTimeZoneName(browserTz)} (detected)`, value: detected }] : []),
+    ...tzOpts.map((o) => (o.value === detected ? { ...o, label: `${o.label} (detected)` } : o)),
+  ];
+  const tzl = tzOptions.find((o) => o.value === f.tz)?.label.replace(" (detected)", "") || friendlyTimeZoneName(f.tz);
   const firstName = f.name.trim().split(" ")[0] || "there";
   const windowLabel = callWindowOptions.find((o) => o.value === f.time)?.label || "Your preferred window";
   const slotText = windowLabel + (tzl ? " · " + tzl : "");
@@ -120,13 +136,16 @@ export function BookACall() {
           }}
         />
         <div className="wrap bk-grid" style={{ position: "relative" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className="bk-side" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             <p className="eyb">Book A Call</p>
             <h1 className="h1">Ready to Get Surely Placed?</h1>
             <p className="lead">
               You’ve got the drive, now get the direction. Book a free call with our team to explore how our programs, analytics, and application
               support can help you move from rejections to results and land offers that fit your goals.
             </p>
+            <a className="bk-jump btn btn-p btn-md" href="#call-form">
+              Fill the form ↓
+            </a>
             <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 12, fontSize: 16 }}>
               <li style={{ display: "flex", gap: 14, alignItems: "center" }}>
                 <span style={iconTile}>
@@ -135,11 +154,11 @@ export function BookACall() {
                     <path d="M3 7l9 6 9-6" />
                   </svg>
                 </span>
-                <span>
+                <span className="bk-mails">
                   <a href={`mailto:${contact.email}`} style={{ textDecoration: "none" }}>
                     {contact.email}
                   </a>{" "}
-                  <span style={{ color: "#C9D1E0" }}>|</span>{" "}
+                  <span className="sep" style={{ color: "#C9D1E0" }}>|</span>{" "}
                   <a href={`mailto:${contact.support}`} style={{ textDecoration: "none" }}>
                     {contact.support}
                   </a>
@@ -151,11 +170,11 @@ export function BookACall() {
                     <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
                   </svg>
                 </span>
-                <span>
+                <span className="bk-phones">
                   <a href={contact.phoneUsTel} style={{ color: "#0E1B3D", textDecoration: "none" }}>
                     {contact.phoneUs}
                   </a>{" "}
-                  <span style={{ color: "#C9D1E0" }}>|</span>{" "}
+                  <span className="sep" style={{ color: "#C9D1E0" }}>|</span>{" "}
                   <a href={contact.phoneInTel} style={{ color: "#0E1B3D", textDecoration: "none" }}>
                     {contact.phoneIn}
                   </a>
@@ -178,12 +197,13 @@ export function BookACall() {
               WhatsApp us
             </a>
           </div>
-          <div className="card" style={{ padding: "clamp(24px, 3vw, 40px)", display: "flex", flexDirection: "column", gap: 20 }}>
+          <div id="call-form" className="card" style={{ padding: "clamp(24px, 3vw, 40px)", display: "flex", flexDirection: "column", gap: 20 }}>
             {!sent && (
               <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 <h2 className="h3" style={{ fontSize: 26 }}>
-                  Let’s Plan Your Next Move 👋
+                  Let’s Plan Your Next Move <span aria-hidden="true">👋</span>
                 </h2>
+                <p style={{ margin: 0, fontSize: 13, color: "#4A5675" }}>* required</p>
                 <form
                   noValidate
                   onSubmit={(e) => {
@@ -203,10 +223,13 @@ export function BookACall() {
                     value={f.name}
                     disabled={sending}
                     onChange={(e) => setF("name", e.target.value)}
+                    required
+                    aria-required="true"
                     aria-invalid={errName ? "true" : "false"}
+                    aria-describedby={errName ? "bk-err-name" : undefined}
                   />
                   {errName && (
-                    <span className="ferr" role="alert">
+                    <span id="bk-err-name" className="ferr" role="alert">
                       {errName}
                     </span>
                   )}
@@ -222,16 +245,19 @@ export function BookACall() {
                     value={f.email}
                     disabled={sending}
                     onChange={(e) => setF("email", e.target.value)}
+                    required
+                    aria-required="true"
                     aria-invalid={errEmail ? "true" : "false"}
+                    aria-describedby={errEmail ? "bk-err-email" : undefined}
                   />
                   {errEmail && (
-                    <span className="ferr" role="alert">
+                    <span id="bk-err-email" className="ferr" role="alert">
                       {errEmail}
                     </span>
                   )}
                 </label>
                 <div style={{ display: "grid", gridTemplateColumns: "130px 1fr", gap: 12, alignItems: "start" }}>
-                  <Select label="Code" value={f.cc} disabled={sending} onChange={(e: ChangeEvent<HTMLSelectElement>) => setF("cc", e.target.value)} options={ccOpts} />
+                  <Select label="Code" name="cc" autoComplete="tel-country-code" value={f.cc} disabled={sending} onChange={(e: ChangeEvent<HTMLSelectElement>) => setF("cc", e.target.value)} options={ccOpts} />
                   <label className="fld">
                     <span>WhatsApp Number *</span>
                     <input
@@ -240,22 +266,29 @@ export function BookACall() {
                       name="phone"
                       inputMode="tel"
                       autoComplete="tel-national"
-                      placeholder="Enter WhatsApp Number"
+                      placeholder={narrow ? "e.g. 98765 43210" : "Enter WhatsApp Number"}
                       value={f.phone}
                       disabled={sending}
                       onChange={(e) => setF("phone", e.target.value)}
+                      required
+                      aria-required="true"
                       aria-invalid={errPhone ? "true" : "false"}
+                      aria-describedby={errPhone ? "bk-err-phone" : undefined}
                     />
                     {errPhone && (
-                      <span className="ferr" role="alert">
+                      <span id="bk-err-phone" className="ferr" role="alert">
                         {errPhone}
                       </span>
                     )}
                   </label>
                 </div>
-                <SmsConsentField checked={f.sms} onChange={(v) => setF("sms", v)} disabled={sending} />
+                <div className="bk-consent">
+                  <SmsConsentField checked={f.sms} onChange={(v) => setF("sms", v)} disabled={sending} />
+                </div>
                 <Select
-                  label="Timezone"
+                  label="Timezone *"
+                  name="timezone"
+                  required
                   placeholder="Select timezone"
                   value={f.tz}
                   disabled={sending}
@@ -266,7 +299,7 @@ export function BookACall() {
                   options={tzOptions}
                   error={errs.timezone || ""}
                 />
-                <fieldset style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+                <fieldset aria-describedby={errs.preferred_call_window ? "bk-err-time" : undefined} style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
                   <legend style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--text-secondary)", marginBottom: 8 }}>Best time to call *</legend>
                   <div className="bk-tgrid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
                     {callWindowOptions.map((t) => {
@@ -281,20 +314,25 @@ export function BookACall() {
                           className={`chip ${sel ? "on" : ""}`}
                           style={{ justifyContent: "center", padding: "8px", fontSize: 14, height: "auto", minHeight: 44, whiteSpace: "normal", textAlign: "center", borderRadius: 16 }}
                         >
-                          {t.label}
+                          <span className="bk-full">{t.label}</span>
+                          <span className="bk-split">
+                            <span>{t.label.replace(/\s*\(.*\)$/, "")}</span>
+                            <span className="bk-range">{(t.label.match(/\((.*)\)/)?.[1] || "").replace(" to ", "\u2013")}</span>
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                   <span style={{ fontSize: 13, color: "#4A5675" }}>An advisor will contact you on WhatsApp or by email to confirm the exact time.</span>
+                  <input type="hidden" name="time" value={f.time} />
                   {errs.preferred_call_window && (
-                    <span className="ferr" role="alert">
+                    <span id="bk-err-time" className="ferr" role="alert">
                       {errs.preferred_call_window}
                     </span>
                   )}
                 </fieldset>
                 <label className="fld">
-                  <span>What do you want to discuss?</span>
+                  <span>What do you want to discuss? (optional)</span>
                   <textarea
                     className="fin"
                     rows={4}

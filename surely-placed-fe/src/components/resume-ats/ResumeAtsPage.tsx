@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { scrollToId } from "@/components/site/hooks";
 import { routes } from "@/lib/site";
 import { Checker, useChecker } from "./Checker";
@@ -124,6 +124,22 @@ const tile = {
   justifyContent: "center",
 } as const;
 
+function CheckBar() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("check");
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => setOn(!entry.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <button type="button" className={`ats-bar${on ? " on" : ""}`} onClick={() => scrollToId("check")}>
+      Check my resume — free
+    </button>
+  );
+}
+
 export function ResumeAtsPage() {
   const c = useChecker();
   const [srcOpen, setSrcOpen] = useState(false);
@@ -133,9 +149,9 @@ export function ResumeAtsPage() {
   };
 
   return (
-    <>
+    <div className="ats-page">
       {/* ============ SUB-NAV ============ */}
-      <nav aria-label="On this page" style={{ position: "sticky", top: 72, zIndex: 40, background: "rgba(255,255,255,.92)", borderBottom: "1px solid #DDE2EC" }}>
+      <nav className="ats-subnav" aria-label="On this page" style={{ position: "sticky", top: 72, zIndex: 40, background: "rgba(255,255,255,.92)", borderBottom: "1px solid #DDE2EC" }}>
         <div className="wrap" style={{ display: "flex", gap: 26, alignItems: "center", overflowX: "auto", minHeight: 52, fontSize: 15 }}>
           <a className="navl" href="#why">
             Why ATS matters
@@ -168,12 +184,13 @@ export function ResumeAtsPage() {
           }}
         />
         <div className="wrap ats-grid" style={{ position: "relative" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className="ats-copy">
             <p className="eyb">FREE ATS RESUME CHECKER</p>
             <h1 className="h1">See what the bot sees before a recruiter does.</h1>
             <p className="lead">
               Most rejections happen before a human opens your resume. Upload it, add the job you want, and get an instant ATS score weighted the way recruiter keyword search works.
             </p>
+            <div className="ats-points" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 14 }}>
               {heroPoints.map((p) => (
                 <li key={p.strong} style={{ display: "flex", gap: 14 }}>
@@ -206,8 +223,11 @@ export function ResumeAtsPage() {
                 </span>
               ))}
             </div>
+            </div>
           </div>
-          <Checker c={c} />
+          <div className="ats-checker">
+            <Checker c={c} />
+          </div>
         </div>
       </section>
 
@@ -502,7 +522,7 @@ export function ResumeAtsPage() {
       {/* ============ FAQ ============ */}
       <section id="faq" className="sec rv" style={{ scrollMarginTop: 88 }}>
         <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
-          <div style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start", position: "sticky", top: 110 }}>
+          <div className="sp-stickytitle" style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start" }}>
             <p className="eyb">QUESTIONS</p>
             <h2 className="h2">ATS resume checker FAQ</h2>
           </div>
@@ -569,6 +589,7 @@ export function ResumeAtsPage() {
           </div>
         </div>
       </section>
-    </>
+      <CheckBar />
+    </div>
   );
 }

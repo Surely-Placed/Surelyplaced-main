@@ -21,12 +21,13 @@ function DropsCard() {
   const reduced = useReducedMotion();
   const [drop, setDrop] = useState(0);
   const [hold, setHold] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
-    if (reduced || hold) return;
+    if (reduced || hold || locked) return;
     const t = setInterval(() => setDrop((d) => (d + 1) % 5), 2600);
     return () => clearInterval(t);
-  }, [reduced, hold]);
+  }, [reduced, hold, locked]);
 
   return (
     <div
@@ -37,7 +38,14 @@ function DropsCard() {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <span style={{ font: "600 13px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#17766E" }}>DROPS framework</span>
-        <span style={{ font: "600 13px var(--font-body)", color: "#4A5675" }}>Level {drop + 1} of 5</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <span style={{ font: "600 13px var(--font-body)", color: "#4A5675" }}>Level {drop + 1} of 5</span>
+          {!reduced && (
+            <button type="button" onClick={() => setLocked(true)} disabled={locked} aria-label={locked ? "Levels paused" : "Pause levels"} style={{ minHeight: 32, padding: "0 10px", borderRadius: 999, border: "1px solid #DDE2EC", background: "#FFFFFF", font: "600 12px var(--font-body)", color: "#0E1B3D", cursor: locked ? "default" : "pointer" }}>
+              {locked ? "Paused" : "Pause"}
+            </button>
+          )}
+        </span>
       </div>
       <div aria-hidden="true" style={{ position: "relative", height: 210, borderRadius: 22, overflow: "hidden", background: "linear-gradient(180deg, #F6F8FB, #EEF3FC)" }}>
         {DROP_NAMES.map((n, i) => (
@@ -74,7 +82,7 @@ function DropsCard() {
           {DROP_NAMES[drop]}
         </div>
       </div>
-      <div role="group" aria-label="DROPS levels" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
+      <div className="mc-drops" role="group" aria-label="DROPS levels" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
         {DROP_NAMES.map((n, i) => {
           const sel = drop === i;
           return (
@@ -84,7 +92,7 @@ function DropsCard() {
               aria-pressed={sel}
               onClick={() => {
                 setDrop(i);
-                setHold(true);
+                setLocked(true);
               }}
               style={{
                 minHeight: 48,
@@ -373,7 +381,7 @@ function Faq() {
   return (
     <section id="faq" className="sec rv" style={{ scrollMarginTop: 88 }}>
       <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
-        <div style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start", position: "sticky", top: 110 }}>
+        <div className="sp-stickytitle" style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start" }}>
           <p className="eyb">FAQ</p>
           <h2 className="h2">
             Frequently Asked <br />
@@ -492,7 +500,7 @@ export function MeetCohorts() {
             <h2 className="h2">Why Surely Placed</h2>
             <p className="lead">We merge mentorship, analytics, and community accountability: making career advancement coaching accessible, effective, and human.</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 20 }}>
+          <div className="mc-why" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 20 }}>
             {whyCards.map((c, i) => (
               <article
                 key={c.title}

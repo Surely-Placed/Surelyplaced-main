@@ -73,8 +73,8 @@ export function BecomeMentor() {
               ))}
             </ul>
           </div>
-          <div style={{ position: "relative", minHeight: 520 }}>
-            <div style={{ position: "absolute", inset: "0 0 48px 48px", borderRadius: 34, overflow: "hidden", boxShadow: "0 30px 80px rgba(14,27,61,.16)" }}>
+          <div className="mt-hero-visual" style={{ position: "relative", minHeight: 520 }}>
+            <div className="mt-hero-frame" style={{ position: "absolute", inset: "0 0 48px 48px", borderRadius: 34, overflow: "hidden", boxShadow: "0 30px 80px rgba(14,27,61,.16)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={blob("1a744caea1f6945847363d25cc996062")}
@@ -243,6 +243,7 @@ export function BecomeMentor() {
       <section id="faq" className="sec rv" style={{ scrollMarginTop: 88 }}>
         <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
           <div
+            className="sp-stickytitle"
             style={{
               flex: "1 1 320px",
               maxWidth: 420,
@@ -250,8 +251,6 @@ export function BecomeMentor() {
               flexDirection: "column",
               gap: 16,
               alignSelf: "flex-start",
-              position: "sticky",
-              top: 110,
             }}
           >
             <p className="eyb">FAQ</p>

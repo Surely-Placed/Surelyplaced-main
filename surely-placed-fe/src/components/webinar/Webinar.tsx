@@ -226,7 +226,7 @@ function Modules() {
                     boxShadow: sel ? "0 20px 50px rgba(14,27,61,.08)" : "none",
                   }}
                 >
-                  <span style={{ flex: "none", font: "600 22px var(--font-display)", color: sel ? "#2857C4" : "#C9D1E0" }}>0{i + 1}</span>
+                  <span className="wb-num" style={{ font: "600 22px var(--font-display)", color: sel ? "#2857C4" : "#8A94A8" }}>0{i + 1}</span>
                   <span style={{ font: "600 18px/1.3 var(--font-display)", color: "#0E1B3D" }}>{m[0]}</span>
                 </button>
               );
@@ -271,6 +271,30 @@ function Modules() {
             </div>
           </div>
         </div>
+        <div className="wb-acc">
+          {MODS.map((m, i) => (
+            <div key={m[0]} className={`acc${mod === i ? " open" : ""}`}>
+              <h3 style={{ margin: 0 }}>
+                <button type="button" className="wb-accbtn" aria-expanded={mod === i} onClick={() => setMod(i)}>
+                  <span className="wb-num" style={{ font: "600 18px var(--font-display)", color: mod === i ? "#2857C4" : "#8A94A8" }}>
+                    0{i + 1}
+                  </span>
+                  <span>{m[0]}</span>
+                </button>
+              </h3>
+              <div className="ab">
+                <div style={{ padding: "4px 18px 18px 68px", display: "flex", flexDirection: "column", gap: 12 }}>
+                  <p className="p" style={{ margin: 0 }}>{m[1]}</p>
+                  <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 8 }}>
+                    {m[2].map((t) => (
+                      <li key={t} style={{ fontSize: 15, lineHeight: 1.5, color: "#4A5675" }}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -282,7 +306,7 @@ function Faq() {
   return (
     <section id="faq" className="sec rv" style={{ scrollMarginTop: 88 }}>
       <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
-        <div style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start", position: "sticky", top: 110 }}>
+        <div className="sp-stickytitle" style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start" }}>
           <p className="eyb">FAQ</p>
           <h2 className="h2">
             Frequently asked <br />
@@ -347,7 +371,7 @@ const audience = [
   "Fresh graduates",
   "Engineers, 0–5 years",
   "Career switchers & bootcamp grads",
-  "F-1 · OPT · STEM OPT · H-1B",
+  "F\u20111 · OPT · STEM OPT · H\u20111B",
   "US citizens & green card holders",
 ];
 const valueStack: [string, string][] = [
@@ -362,7 +386,14 @@ const glow = (s: CSSProperties): CSSProperties => ({ position: "absolute", borde
 /* ---------------- Page ---------------- */
 function HeroEyebrow() {
   const { active, datetimeLabel } = useWebinarStatus();
-  return <>{active && datetimeLabel ? `Live Webinar · ${datetimeLabel}` : "Live Webinar · Next date coming soon"}</>;
+  const rest = active && datetimeLabel ? datetimeLabel : "Next date coming soon";
+  return (
+    <span className="wb-eyb">
+      <span>Live Webinar</span>
+      <span aria-hidden="true">·</span>
+      <span>{rest}</span>
+    </span>
+  );
 }
 
 export function Webinar() {
@@ -598,7 +629,7 @@ function WebinarContent() {
                 </span>
                 <span style={{ font: "600 40px var(--font-display)", color: "#9FE3DC" }}>Free</span>
               </div>
-              <NotifyLink variant="t" />
+              <NotifyLink />
             </div>
           </div>
         </div>
