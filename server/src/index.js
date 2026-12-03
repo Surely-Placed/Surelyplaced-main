@@ -15,6 +15,8 @@ import bookCallRouter from './routes/bookCall.js';
 import atsRouter from './routes/ats.js';
 import smsConsentRouter from './routes/smsConsent.js';
 import mentorApplicationsRouter from './routes/mentorApplications.js';
+import affirmRouter, { redirectConfirmRouter as affirmRedirectConfirmRouter } from './routes/affirm.js';
+import adminAffirmRouter from './routes/adminAffirm.js';
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +28,9 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+
+// Affirm posts the redirect-mode confirmation from an affirm.com page; it only ever answers with a redirect.
+app.use('/api/affirm/checkout/confirm/redirect', affirmRedirectConfirmRouter);
 
 const allowedOrigins = new Set(
   [
@@ -98,6 +103,8 @@ app.use('/book-call', bookCallRouter);
 app.use('/api/ats', atsRouter);
 app.use('/api/sms-consent', smsConsentRouter);
 app.use('/api/mentor-applications', mentorApplicationsRouter);
+app.use('/api/affirm', affirmRouter);
+app.use('/api/admin/affirm', adminAffirmRouter);
 app.use('/api/admin', adminRouter);
 
 // Public assets for transactional emails (logo, etc.)
