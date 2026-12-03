@@ -1,0 +1,33 @@
+/* Payment success + create login (screen B). Generated from SchSuccess.dc.html, scoped under .sch. */
+
+.sch .succ{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:40px 0 48px}
+.sch .burst{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center}
+.sch .burst .orb{position:absolute;inset:18px;animation:orbPulse .9s var(--ease-in) both,orbBreath 6s ease-in-out .9s infinite}
+@keyframes orbPulse{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.sch .burst .halo{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,189,177,.55);animation:halo .9s var(--ease-in) .15s both}
+@keyframes halo{from{transform:scale(.7);opacity:1}to{transform:scale(1.35);opacity:0}}
+.sch .burst svg.ck{position:relative;z-index:1}
+.sch .ck circle{stroke-dasharray:190;stroke-dashoffset:190;animation:draw .5s var(--ease-move) .05s forwards}
+.sch .ck path{stroke-dasharray:48;stroke-dashoffset:48;animation:draw .4s var(--ease-move) .45s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sch .cf{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0;animation-duration:.8s;animation-timing-function:var(--ease-in);animation-delay:.3s;animation-fill-mode:both}
+@keyframes cf{0%{transform:rotate(var(--a)) translateX(10px) scale(.4);opacity:0}25%{opacity:1}100%{transform:rotate(var(--a)) translateX(var(--d)) scale(1);opacity:0}}
+.sch .sgrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px;align-items:start;padding-bottom:96px}
+.sch .rrow{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #E3E7EF;font-size:16px}
+.sch .rrow span{color:#4A5675}
+.sch .rrow b{font-weight:600;text-align:right}
+.sch .pwwrap{position:relative}
+.sch .pwwrap .inp{padding-right:56px}
+.sch .eye{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;border-radius:12px;color:#4A5675;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sch .eye:hover{color:#0E1B3D}
+.sch .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sch .seg i{height:6px;border-radius:999px;background:#E3E7EF;transition:background .3s var(--ease-move)}
+.sch .rule{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#4A5675;transition:color .2s}
+.sch .rule.met{color:#17766E}
+.sch .cbx{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.5}
+.sch .cbx input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#2857C4;cursor:pointer}
+@media (max-width:1023px){.sch .sgrid{grid-template-columns:1fr}
+.sch .sgrid .formc{order:-1}
+}
+/* Confetti dots: the design lists 12 .cf dots without per-dot angles; spread them evenly. */
+.sch .cf{animation-name:cf}

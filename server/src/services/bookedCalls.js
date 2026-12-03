@@ -1,5 +1,5 @@
 import { table } from '../db.js';
-import { sendBookCallEmails } from '../mail.js';
+import { sendBookCallEmails, sendDubaiScholarshipPaymentEmail } from '../mail.js';
 import { syncBookedCallToSheet } from './bookedCallSheet.js';
 import { applySmsConsentFromFormSubmission } from './smsConsent.js';
 import { parseExplicitSmsConsent, SMS_DISCLOSURE_VERSION } from './smsConsentConstants.js';
@@ -131,6 +131,7 @@ export const defaultBookedCallDeps = {
   updateMetadata: (id, metadata) => table('booked_calls').where({ id }).update({ metadata }),
   syncSheet: syncBookedCallToSheet,
   sendEmails: sendBookCallEmails,
+  sendScholarshipPaymentEmail: sendDubaiScholarshipPaymentEmail,
   applySmsConsent: applySmsConsentFromFormSubmission,
 };
 
@@ -184,6 +185,14 @@ export async function createBookedCall(payload = {}, { idempotencyKey, attachmen
   const mail = await deps.sendEmails(row, { sheet: delivery.sheet, attachments });
   delivery.acknowledgement_email = mail.acknowledgement;
   delivery.team_email = mail.team;
+
+  if (row.metadata?.source === '/dubai' && typeof deps.sendScholarshipPaymentEmail === 'function') {
+    try {
+      await deps.sendScholarshipPaymentEmail(row);
+    } catch (paymentEmailError) {
+      console.error(`Dubai scholarship payment email failed for application ${row.id}:`, paymentEmailError.message);
+    }
+  }
 
   try {
     await deps.applySmsConsent({

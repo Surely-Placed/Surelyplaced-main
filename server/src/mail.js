@@ -10,6 +10,7 @@ import { formatPreferredCallLabel } from './utils/calendarInvite.js';
 import { callWindowLabel, formatTimezoneLabel } from './services/bookCallRequest.js';
 import { buildWaitlistOpenedHtml } from './emails/waitlistOpenedHtml.js';
 import { MENTOR_COHORTS } from './services/mentorCohorts.js';
+import { signScholarshipToken } from './scholarship/token.js';
 
 const WEBINAR_DATETIME = 'Sunday, July 20, 2026 · 8 PM ET';
 const LOGO_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public/assets/logo-icon.png');
@@ -618,6 +619,52 @@ export async function sendMentorApplicationEmail(application, { attachment }) {
     throw error;
   }
   return { messageId: info.messageId || null };
+}
+
+/** Payment link for a Dubai programme application. Sent only after the booked_calls row exists. */
+export async function sendDubaiScholarshipPaymentEmail(bookedCall) {
+  const transport = getContactTransporter();
+  const to = String(bookedCall?.email || '').trim();
+  if (!transport) {
+    const error = new Error('SMTP is not configured');
+    error.code = 'SMTP_NOT_CONFIGURED';
+    throw error;
+  }
+  if (!to) {
+    throw new Error('Applicant email is missing');
+  }
+
+  const siteUrl = String(config.siteUrl || '').replace(/\/$/, '');
+  if (!siteUrl) {
+    throw new Error('SITE_URL is not configured');
+  }
+
+  const token = signScholarshipToken(bookedCall.id);
+  const href = `${siteUrl}/scholarship?token=${encodeURIComponent(token)}`;
+  const firstName = String(bookedCall.name || '').trim().split(/\s+/)[0] || 'there';
+  const html = buildEmailHtml({
+    title: 'Complete your payment',
+    intro: `Hi ${escapeHtml(firstName)}, complete payment to continue your Dubai programme application.`,
+    lines: [],
+    cta: { href, label: 'Complete payment' },
+  });
+  const text = [
+    `Hi ${firstName},`,
+    '',
+    'Complete payment to continue your Dubai programme application.',
+    '',
+    href,
+    '',
+    `Surely Placed · ${siteUrl}`,
+  ].join('\n');
+
+  await transport.sendMail({
+    from: contactFrom(),
+    to,
+    subject: 'Complete payment to continue your Dubai programme application',
+    html,
+    text,
+  });
 }
 
 export async function sendAtsLeadNotification(lead, reportMeta = {}) {
