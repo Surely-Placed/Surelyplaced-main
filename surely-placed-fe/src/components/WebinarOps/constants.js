@@ -15,5 +15,6 @@ export const NAV_ITEMS = [
   { href: '/sp-webinar-ops/create', label: 'Create webinar', short: 'CR' },
   { href: '/sp-webinar-ops/attendees', label: 'Attendees', short: 'AT' },
   { href: '/sp-webinar-ops/waitlist', label: 'Waitlist', short: 'WL' },
+  { href: '/sp-webinar-ops/affirm', label: 'Affirm payments', short: 'AF' },
   { href: '/sp-webinar-ops/settings', label: 'Settings', short: 'ST' },
 ];

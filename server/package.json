@@ -9,7 +9,10 @@
     "test": "node --test test/**/*.test.js",
     "migrate:latest": "node scripts/ensure-schema.js && knex migrate:latest",
     "migrate:rollback": "knex migrate:rollback",
-    "migrate:make": "knex migrate:make"
+    "migrate:make": "knex migrate:make",
+    "affirm:reconcile": "node scripts/affirm-reconcile.js",
+    "affirm:fulfillment": "node scripts/affirm-fulfillment.js",
+    "test:affirm-db": "node --test test/affirm.db.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

@@ -1,0 +1,616 @@
+openapi: 3.1.0
+info:
+  title: Surely Placed Affirm API
+  version: 1.0.0
+  description: |
+    Affirm checkout endpoints of the Surely Placed payments API. Amounts are always decided by the
+    server; requests that include amount, amount_cents, total, price or currency are rejected.
+    All responses carry `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
+    Until the integration is enabled and fully configured, public endpoints other than `/config` return 404
+    `affirm_unavailable`, and admin mutations return 503 `affirm_not_ready`.
+servers:
+  - url: https://surelyplaced-payments.fly.dev
+  - url: http://localhost:8080
+tags:
+  - name: Public
+  - name: Admin
+paths:
+  /api/affirm/config:
+    get:
+      tags: [Public]
+      summary: Integration availability (no secrets)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean }
+                  environment: { type: string, enum: [sandbox, production] }
+                  public_checkout_enabled: { type: boolean }
+                  invoice_checkout_enabled: { type: boolean }
+                  sdk_url: { type: [string, 'null'] }
+  /api/affirm/products:
+    get:
+      tags: [Public]
+      summary: Purchasable products
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products: { type: array, items: { $ref: '#/components/schemas/PublicProduct' } }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/affirm/products/{slug}:
+    get:
+      tags: [Public]
+      summary: One purchasable product
+      parameters: [{ $ref: '#/components/parameters/Slug' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product: { $ref: '#/components/schemas/PublicProduct' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/affirm/products/{slug}/checkout:
+    post:
+      tags: [Public]
+      summary: Start a guest checkout (Flow A)
+      description: Creates a PUBLIC_CHECKOUT invoice snapshotting the product and a checkout session. Replays the same response for the same Idempotency-Key and body.
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuestCustomer' }
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckoutStart' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/affirm/invoices/{token}:
+    get:
+      tags: [Public]
+      summary: Invoice behind a payment link
+      parameters: [{ $ref: '#/components/parameters/LinkToken' }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoice: { $ref: '#/components/schemas/InvoiceView' }
+        '404': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+  /api/affirm/invoices/{token}/checkout:
+    post:
+      tags: [Public]
+      summary: Start checkout for an admin invoice (Flow B)
+      parameters: [{ $ref: '#/components/parameters/LinkToken' }]
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckoutStart' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+  /api/affirm/checkout/confirm:
+    post:
+      tags: [Public]
+      summary: Confirm an Affirm checkout
+      description: Verifies the checkout with Affirm, authorizes, and captures when capture mode is automatic. Same-token repeats are replayed. Returns 202 while the outcome is still being confirmed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_ref, checkout_token]
+              properties:
+                session_ref: { type: string, pattern: '^[A-Za-z0-9_-]{32,128}$' }
+                checkout_token: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: Final or awaiting-capture status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionStatus' }
+        '202':
+          description: Outcome pending (PROCESSING); poll /checkout/status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionStatus' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '402': { description: Affirm declined the authorization; nothing was charged, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { description: Affirm could not be reached to verify the checkout (retryable, code verification_unavailable), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/affirm/checkout/confirm/redirect:
+    post:
+      tags: [Public]
+      summary: Redirect-mode confirmation (Affirm user_confirmation_url)
+      parameters:
+        - in: query
+          name: ref
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                checkout_token: { type: string }
+      responses:
+        '303':
+          description: Redirects to /pay/affirm/confirmation?ref=…[&error=…]
+  /api/affirm/checkout/opened:
+    post:
+      tags: [Public]
+      summary: Record that Affirm checkout opened
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionRefBody' }
+      responses:
+        '200': { description: OK }
+  /api/affirm/checkout/cancel:
+    post:
+      tags: [Public]
+      summary: Cancel an unconfirmed session (customer closed Affirm)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionRefBody' }
+      responses:
+        '200':
+          description: Current status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { $ref: '#/components/schemas/SessionStatus' }
+  /api/affirm/checkout/status:
+    get:
+      tags: [Public]
+      summary: Payment status for a session
+      parameters:
+        - in: query
+          name: ref
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { $ref: '#/components/schemas/SessionStatus' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/admin/affirm/status:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Configuration state and problems
+      responses:
+        '200': { description: OK }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/AdminLocked' }
+  /api/admin/affirm/products:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: List products
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }]
+      responses:
+        '200': { description: Paginated products }
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Create product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201': { description: Created }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/products/{productId}:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Get product
+      parameters: [{ $ref: '#/components/parameters/ProductId' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Update product (partial). Existing invoices keep their snapshot.
+      parameters: [{ $ref: '#/components/parameters/ProductId' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '200': { description: OK }
+        '400': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/affirm/invoices:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: List invoices
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: q, schema: { type: string }, description: Name, email or invoice number }
+      responses:
+        '200': { description: Paginated invoices }
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Create invoice and payment link (Flow B)
+      description: Requires the integration to be ready. The raw payment URL is returned only in this response.
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKeyOptional' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminInvoiceInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invoice: { type: object }
+                  link: { $ref: '#/components/schemas/PaymentLink' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/invoices/{invoiceId}:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Invoice detail (links without tokens, sessions, transactions, refunds, operations, fulfillment, audit)
+      parameters: [{ $ref: '#/components/parameters/InvoiceId' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/invoices/{invoiceId}/payment-link:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Issue a new link (revokes earlier links)
+      parameters: [{ $ref: '#/components/parameters/InvoiceId' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expires_in_hours: { type: integer, minimum: 1, maximum: 1440 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  link: { $ref: '#/components/schemas/PaymentLink' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/invoices/{invoiceId}/revoke-links:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Revoke all active links
+      parameters: [{ $ref: '#/components/parameters/InvoiceId' }]
+      responses:
+        '200': { description: '{ revoked: number }' }
+  /api/admin/affirm/invoices/{invoiceId}/cancel:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Cancel an unpaid invoice (voids an open authorization)
+      parameters: [{ $ref: '#/components/parameters/InvoiceId' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string } } }
+      responses:
+        '200': { description: OK }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/transactions:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: List transactions
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }, { in: query, name: status, schema: { type: string } }]
+      responses:
+        '200': { description: Paginated transactions }
+  /api/admin/affirm/transactions/{transactionId}:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Transaction detail
+      parameters: [{ $ref: '#/components/parameters/TransactionId' }]
+      responses:
+        '200': { description: OK }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/transactions/{transactionId}/capture:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Capture an authorization (invoice becomes PAID only after Affirm confirms)
+      parameters: [{ $ref: '#/components/parameters/TransactionId' }]
+      responses:
+        '200': { description: OK }
+        '202': { description: Outcome pending; reconciliation will finalize }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/transactions/{transactionId}/void:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Void an authorization
+      parameters: [{ $ref: '#/components/parameters/TransactionId' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string } } }
+      responses:
+        '200': { description: OK }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/transactions/{transactionId}/refunds:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Refund (full, partial or multiple) up to the refundable amount
+      parameters:
+        - $ref: '#/components/parameters/TransactionId'
+        - $ref: '#/components/parameters/IdempotencyKeyRequired'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_cents, reason]
+              properties:
+                amount_cents: { type: integer, minimum: 1 }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: '{ refund, transaction }' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/transactions/{transactionId}/sync:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Read the transaction from Affirm and apply differences
+      parameters: [{ $ref: '#/components/parameters/TransactionId' }]
+      responses:
+        '200': { description: '{ result, transaction }' }
+  /api/admin/affirm/reconcile:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Run reconciliation (advisory-locked; returns skipped when another run is active)
+      responses:
+        '200': { description: '{ result }' }
+  /api/admin/affirm/fulfillment:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: List fulfillment events
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }, { in: query, name: status, schema: { type: string } }]
+      responses:
+        '200': { description: Paginated events with invoice_number and candidate_email }
+  /api/admin/affirm/fulfillment/{eventId}/retry:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Re-queue a FAILED or AWAITING_CONFIGURATION event
+      parameters: [{ in: path, name: eventId, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: '{ event }' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/admin/affirm/fulfillment/process:
+    post:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Process due fulfillment events now
+      responses:
+        '200': { description: '{ result: { processed, outcomes } }' }
+  /api/admin/affirm/audit:
+    get:
+      tags: [Admin]
+      security: [{ adminBearer: [] }]
+      summary: Audit events
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }, { in: query, name: invoice_id, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: OK }
+
+components:
+  securitySchemes:
+    adminBearer:
+      type: http
+      scheme: bearer
+      description: Token from POST /api/admin/login (existing webinar-ops admin). Affirm admin is locked (503) until admin credentials are hardened.
+  parameters:
+    Slug: { in: path, name: slug, required: true, schema: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80 } }
+    LinkToken: { in: path, name: token, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{32,128}$' } }
+    ProductId: { in: path, name: productId, required: true, schema: { type: string, format: uuid } }
+    InvoiceId: { in: path, name: invoiceId, required: true, schema: { type: string, format: uuid } }
+    TransactionId: { in: path, name: transactionId, required: true, schema: { type: string, format: uuid } }
+    Page: { in: query, name: page, schema: { type: integer, minimum: 1 } }
+    PageSize: { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 100 } }
+    IdempotencyKeyRequired: { in: header, name: Idempotency-Key, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{16,100}$' } }
+    IdempotencyKeyOptional: { in: header, name: Idempotency-Key, required: false, schema: { type: string, pattern: '^[A-Za-z0-9_-]{16,100}$' } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Field validation failed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  details: { type: object, additionalProperties: { type: string } }
+    AdminLocked:
+      description: admin_auth_not_hardened or affirm_not_ready
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  problems: { type: array, items: { type: string } }
+  schemas:
+    Error:
+      type: object
+      required: [error, code]
+      properties:
+        error: { type: string }
+        code: { type: string }
+        retryable: { type: boolean }
+    PublicProduct:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        payment_purpose: { type: string }
+        amount_cents: { type: integer }
+        currency: { type: string, enum: [USD] }
+    GuestCustomer:
+      type: object
+      required: [first_name, last_name, email, terms_accepted]
+      additionalProperties: true
+      description: Must not contain amount, amount_cents, total, price, currency or any card/SSN/password/OTP field.
+      properties:
+        first_name: { type: string, maxLength: 80 }
+        last_name: { type: string, maxLength: 80 }
+        email: { type: string, format: email }
+        phone: { type: string, description: Optional US mobile number }
+        terms_accepted: { type: boolean, const: true }
+    InvoiceView:
+      type: object
+      properties:
+        invoice_number: { type: string }
+        customer_first_name: { type: string }
+        service_name: { type: string }
+        service_description: { type: string }
+        amount_cents: { type: integer }
+        currency: { type: string }
+        payment_status: { $ref: '#/components/schemas/PaymentStatus' }
+        payable: { type: boolean }
+        expires_at: { type: [string, 'null'], format: date-time }
+        paid_at: { type: [string, 'null'], format: date-time }
+        sandbox: { type: boolean }
+        support_email: { type: string }
+    SessionStatus:
+      allOf:
+        - $ref: '#/components/schemas/InvoiceView'
+        - type: object
+          properties:
+            session_status: { type: string }
+    PaymentStatus:
+      type: string
+      enum: [PAID, AWAITING_CAPTURE, PROCESSING, VERIFICATION_REQUIRED, CHECKOUT_CANCELLED, FAILED, UNPAID, REFUNDED, CANCELLED, EXPIRED]
+    CheckoutStart:
+      type: object
+      properties:
+        session_ref: { type: string }
+        environment: { type: string, enum: [sandbox, production] }
+        sdk_url: { type: string, enum: ['https://cdn1-sandbox.affirm.com/js/v2/affirm.js', 'https://cdn1.affirm.com/js/v2/affirm.js'] }
+        public_api_key: { type: string }
+        checkout: { type: object, description: Affirm checkout object (modal mode) built from server data }
+        session_expires_at: { type: string, format: date-time }
+        invoice: { $ref: '#/components/schemas/InvoiceView' }
+    SessionRefBody:
+      type: object
+      required: [session_ref]
+      properties:
+        session_ref: { type: string }
+    PaymentLink:
+      type: object
+      properties:
+        link_id: { type: string, format: uuid }
+        payment_url: { type: string, description: Contains the raw token; returned once }
+        expires_at: { type: string, format: date-time }
+    ProductInput:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        payment_purpose: { type: string, enum: [CAREER_SERVICES_INVOICE, ASSESSMENT, MOCK_INTERVIEW, MENTORSHIP, PLACEMENT_PROGRAM, CUSTOM_SERVICE] }
+        amount: { type: string, example: '1250.00' }
+        fulfillment_type: { $ref: '#/components/schemas/FulfillmentType' }
+        fulfillment_config: { $ref: '#/components/schemas/FulfillmentConfig' }
+        is_active: { type: boolean }
+        public_checkout_enabled: { type: boolean }
+    AdminInvoiceInput:
+      type: object
+      required: [candidate_name, candidate_email, service_name, amount]
+      properties:
+        candidate_name: { type: string, description: First and last name }
+        candidate_email: { type: string, format: email }
+        candidate_phone: { type: string }
+        service_name: { type: string }
+        service_description: { type: string }
+        amount: { type: string, example: '1250.00' }
+        payment_purpose: { type: string }
+        fulfillment_type: { $ref: '#/components/schemas/FulfillmentType' }
+        fulfillment_config: { $ref: '#/components/schemas/FulfillmentConfig' }
+        product_id: { type: string, format: uuid }
+        expires_in_hours: { type: integer, minimum: 1, maximum: 1440 }
+    FulfillmentType:
+      type: string
+      enum: [CAREER_SERVICES_CONFIRMATION, ACKNOWLEDGEMENT_EMAIL, ASSESSMENT_LINK, MOCK_INTERVIEW_LINK, MENTORSHIP_ONBOARDING, CUSTOM, NONE]
+    FulfillmentConfig:
+      type: object
+      properties:
+        next_steps: { type: string, maxLength: 1000 }
+        instructions: { type: string, maxLength: 2000 }
+        link_url: { type: string, format: uri, description: https only }
+        additional_actions: { type: array, items: { $ref: '#/components/schemas/FulfillmentType' } }

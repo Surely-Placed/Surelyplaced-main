@@ -160,6 +160,26 @@ Use the Bearer token from `POST /api/admin/login` for admin APIs.
 
 ---
 
+## Affirm payments (isolated)
+
+Affirm direct-API checkout lives in `src/affirm/`, `src/routes/affirm.js` (public, `/api/affirm`) and `src/routes/adminAffirm.js` (admin, `/api/admin/affirm`). It uses only `affirm_*` tables (migration `20261203000001_create_affirm_tables.js`) and never touches PayPal tables or routes. Until `AFFIRM_ENABLED=true` and the configuration is complete, every `/api/affirm` endpoint except `GET /api/affirm/config` answers 404, and admin mutations answer 503 `affirm_not_ready`.
+
+- Configuration: see the Affirm block in `.env.example`. Keys are server-side only.
+- Admin endpoints reuse the webinar admin login, and refuse to run (503 `admin_auth_not_hardened`) until `WEBINAR_ADMIN_TOKEN_SECRET` is a private value of at least 32 characters and `WEBINAR_ADMIN_PASSWORD` is not the default.
+- Reconciliation and fulfillment run on demand; there is no in-process scheduler:
+
+```bash
+npm run affirm:reconcile                      # recover pending operations, sync transactions, expire stale records
+npm run affirm:reconcile -- --transaction <uuid>
+npm run affirm:fulfillment                    # process due fulfillment events
+npm run affirm:fulfillment -- --list FAILED
+npm run affirm:fulfillment -- --retry <event-uuid>
+```
+
+- Tests: `npm test` (unit) and `npm run test:affirm-db` (needs `AFFIRM_DB_TEST=1` and a local `DATABASE_URL` whose database name ends in `_test`).
+
+Full design, state machines, runbook and rollback: [`../docs/affirm-integration.md`](../docs/affirm-integration.md). API: [`../docs/affirm-openapi.yaml`](../docs/affirm-openapi.yaml).
+
 ## Deploy on Fly.io
 
 App name: `surelyplaced-payments`  
