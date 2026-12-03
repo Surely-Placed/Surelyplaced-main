@@ -43,7 +43,7 @@ export const roles: Role[] = [
   },
   {
     "slug": "content-editor-video-editor",
-    "title": "Content Editor / Video Editor",
+    "title": "Content Editor\u00A0/ Video Editor",
     "exp": "3-5 Years",
     "pri": "High",
     "open": "1",

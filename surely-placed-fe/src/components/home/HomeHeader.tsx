@@ -43,6 +43,11 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
 
   const drawer = menuOpen && typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches;
   useEffect(() => {
+    document.body.classList.toggle("sp-menu-open", menuOpen);
+    return () => document.body.classList.remove("sp-menu-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
     if (!drawer) return;
     closeBtn.current?.focus();
     const key = (e: KeyboardEvent) => {
@@ -70,11 +75,11 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
 
   return (
     <header
+      className="sp-sticky-hdr"
       style={{
         position: "sticky",
         top: 0,
         zIndex: 50,
-        background: "rgba(242,242,242,0.96)",
         borderBottom: "1px solid #DDE2EC",
         boxShadow: scrolled ? "0 10px 30px rgba(14,27,61,.06)" : "none",
         transition: "box-shadow .3s",
@@ -97,7 +102,7 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
         </nav>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginLeft: "auto" }}>
           <div ref={regionBox} style={{ position: "relative" }}>
-            <button type="button" className="hm-rbtn" aria-haspopup="listbox" aria-expanded={regionOpen} aria-label={`Region: ${region.name}`} onClick={onRegionBtn}>
+            <button type="button" className="hm-rbtn" aria-haspopup="listbox" aria-expanded={regionOpen} aria-label={`${region.short} – change region (${region.name})`} onClick={onRegionBtn}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={region.flag} alt="" />
               <span>{region.short}</span>
@@ -176,7 +181,7 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
             ref={menuBtn}
             type="button"
             className="menubtn"
-            aria-label="Open menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
             style={{
@@ -199,7 +204,7 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
       </div>
 
       {/* Tablet nav (768–1180 px) */}
-      {menuOpen && (
+      {menuOpen && !drawer && (
         <nav
           aria-label="Mobile"
           className="vin hm-inav"
@@ -217,16 +222,16 @@ export function HomeHeader({ onBook, onRegion }: { onBook: () => void; onRegion:
       )}
 
       {/* Phone drawer (767 px and below) */}
-      {menuOpen && (
+      {menuOpen && drawer && (
         <div
-          className="hm-drawer-wrap"
+          className="hm-drawer-wrap sp-drawer-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeMenu();
           }}
-          style={{ position: "fixed", top: 0, left: 0, right: 0, height: "100vh", zIndex: 80, background: "rgba(14,27,61,.35)" }}
+          style={{ position: "fixed", top: 0, left: 0, right: 0, height: "100vh", zIndex: 80, background: "rgba(14,27,61,.45)" }}
         >
           <div
             className="hm-drawer"

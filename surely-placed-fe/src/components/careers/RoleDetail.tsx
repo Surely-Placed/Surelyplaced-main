@@ -108,6 +108,9 @@ export function RoleDetail({ role }: { role: Role }) {
               Openings: {role.open}
             </span>
           </div>
+          <a className="cr-apply btn btn-p btn-lg" href={applyUrl} target="_blank" rel="noopener">
+            Apply now
+          </a>
           <p className="lead" style={{ maxWidth: 820 }}>
             {role.intro}
           </p>

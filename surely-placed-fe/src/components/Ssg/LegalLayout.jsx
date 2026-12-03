@@ -40,9 +40,9 @@ const styles = {
   },
   body: {
     marginTop: 32,
-    fontSize: '0.875rem',
+    fontSize: 16,
     lineHeight: 1.7,
-    color: '#737373',
+    color: '#555',
   },
 };
 
@@ -52,7 +52,7 @@ export default function LegalLayout({ title, children }) {
       <header style={styles.header}>
         <div style={styles.headerInner}>
           <Link href={R.home} style={{ display: 'flex', alignItems: 'center' }}>
-            <Image src="/logo.svg" alt="Surely Placed — SSG Access" width={120} height={40} />
+            <Image src="/logo.svg" alt="Surely Placed — SSG Access" width={120} height={40} style={{ background: 'transparent', mixBlendMode: 'darken' }} />
           </Link>
           <Link href={R.home} style={styles.backLink}>
             Back to homepage
@@ -68,6 +68,8 @@ export default function LegalLayout({ title, children }) {
           .ssg-legal ul { margin-bottom: 0.75rem; padding-left: 1.25rem; list-style: disc; }
           .ssg-legal li { margin-bottom: 0.5rem; }
           .ssg-legal a { color: #2857C4; text-decoration: underline; }
+          .ssg-legal code { overflow-wrap: anywhere; }
+          .ssg-legal p, .ssg-legal li { color: #555; font-size: 16px; line-height: 1.5; }
         `}</style>
         <div className="ssg-legal" style={styles.body}>
           {children}

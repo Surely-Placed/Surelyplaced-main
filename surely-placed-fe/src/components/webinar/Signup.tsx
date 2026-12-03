@@ -73,10 +73,10 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Choice({ label, value, onChange, options, disabled }: { label: string; value: string; onChange: (v: string) => void; options: string[]; disabled: boolean }) {
+function Choice({ label, name, value, onChange, options, disabled, describedBy }: { label: string; name: string; value: string; onChange: (v: string) => void; options: string[]; disabled: boolean; describedBy?: string }) {
   return (
     <Field label={label}>
-      <select className="fin" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} style={inputBg}>
+      <select className="fin" name={name} required aria-required="true" aria-invalid={describedBy ? "true" : "false"} aria-describedby={describedBy} autoComplete={name === "country" ? "country-name" : undefined} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} style={inputBg}>
         <option value="" disabled>
           Select…
         </option>
@@ -120,8 +120,9 @@ export function WaitlistForm({ onDone }: { onDone: (message: string, email: stri
 
   return (
     <form noValidate onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14, margin: 0 }}>
+      <p style={{ margin: 0, fontSize: 13, color: "#D6DDEB" }}>* required</p>
       <Field label="Name *">
-        <input className="fin" type="text" name="name" autoComplete="name" placeholder="Your name" value={name} disabled={sending} onChange={(e) => setName(e.target.value)} style={inputBg} />
+        <input className="fin" type="text" name="name" required aria-required="true" autoComplete="name" placeholder="Your name" value={name} disabled={sending} onChange={(e) => setName(e.target.value)} aria-invalid={err ? "true" : "false"} aria-describedby={err ? "wb-wait-err" : undefined} style={inputBg} />
       </Field>
       <Field label="Email *">
         <input
@@ -133,12 +134,15 @@ export function WaitlistForm({ onDone }: { onDone: (message: string, email: stri
           value={email}
           disabled={sending}
           onChange={(e) => setEmail(e.target.value)}
+          required
+          aria-required="true"
           aria-invalid={err ? "true" : "false"}
+          aria-describedby={err ? "wb-wait-err" : undefined}
           style={inputBg}
         />
       </Field>
       {err && (
-        <span role="alert" style={errStyle}>
+        <span id="wb-wait-err" role="alert" style={errStyle}>
           {err}
         </span>
       )}
@@ -206,28 +210,29 @@ export function RegisterForm({ onDone }: { onDone: (message: string, email: stri
 
   return (
     <form noValidate onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14, margin: 0 }}>
+      <p style={{ margin: 0, fontSize: 13, color: "#D6DDEB" }}>* required</p>
       <Field label="Full name *">
-        <input className="fin" type="text" name="name" autoComplete="name" value={f.name} disabled={sending} onChange={(e) => set("name", e.target.value)} style={inputBg} />
+        <input className="fin" type="text" name="name" required aria-required="true" autoComplete="name" value={f.name} disabled={sending} onChange={(e) => set("name", e.target.value)} aria-invalid={err ? "true" : "false"} aria-describedby={err ? "wb-reg-err" : undefined} style={inputBg} />
       </Field>
       <Field label="Email *">
-        <input className="fin" type="email" name="email" autoComplete="email" value={f.email} disabled={sending} onChange={(e) => set("email", e.target.value)} style={inputBg} />
+        <input className="fin" type="email" name="email" required aria-required="true" autoComplete="email" value={f.email} disabled={sending} onChange={(e) => set("email", e.target.value)} aria-invalid={err ? "true" : "false"} aria-describedby={err ? "wb-reg-err" : undefined} style={inputBg} />
       </Field>
       <Field label="Phone (with country code) *">
-        <input className="fin" type="tel" inputMode="tel" name="phone" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} disabled={sending} onChange={(e) => set("phone", e.target.value)} style={inputBg} />
+        <input className="fin" type="tel" inputMode="tel" name="phone" required aria-required="true" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} disabled={sending} onChange={(e) => set("phone", e.target.value)} aria-invalid={err ? "true" : "false"} aria-describedby={err ? "wb-reg-err" : undefined} style={inputBg} />
       </Field>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12 }}>
-        <Choice label="Country *" value={f.country} onChange={(v) => set("country", v)} options={COUNTRY_OPTIONS} disabled={sending} />
-        <Choice label="Current status *" value={f.status} onChange={(v) => set("status", v)} options={STATUS_OPTIONS} disabled={sending} />
-        <Choice label="Visa status *" value={f.visa} onChange={(v) => set("visa", v)} options={VISA_OPTIONS} disabled={sending} />
-        <Choice label="Years of experience *" value={f.exp} onChange={(v) => set("exp", v)} options={EXP_OPTIONS} disabled={sending} />
+        <Choice label="Country *" name="country" value={f.country} onChange={(v) => set("country", v)} options={COUNTRY_OPTIONS} disabled={sending} describedBy={err ? "wb-reg-err" : undefined} />
+        <Choice label="Current status *" name="status" value={f.status} onChange={(v) => set("status", v)} options={STATUS_OPTIONS} disabled={sending} describedBy={err ? "wb-reg-err" : undefined} />
+        <Choice label="Visa status *" name="visa" value={f.visa} onChange={(v) => set("visa", v)} options={VISA_OPTIONS} disabled={sending} describedBy={err ? "wb-reg-err" : undefined} />
+        <Choice label="Years of experience *" name="experience" value={f.exp} onChange={(v) => set("exp", v)} options={EXP_OPTIONS} disabled={sending} describedBy={err ? "wb-reg-err" : undefined} />
       </div>
       <SmsConsentField checked={f.sms} onChange={(v) => set("sms", v)} disabled={sending} compact />
       {err && (
-        <span role="alert" style={errStyle}>
+        <span id="wb-reg-err" role="alert" style={errStyle}>
           {err}
         </span>
       )}
-      <button type="submit" className="btn btn-t btn-lg" style={{ width: "100%" }} disabled={sending}>
+      <button type="submit" className="btn btn-p btn-lg" style={{ width: "100%" }} disabled={sending}>
         {sending ? "Reserving…" : "Reserve my seat"}
       </button>
     </form>

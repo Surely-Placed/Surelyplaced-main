@@ -57,7 +57,7 @@ export function useChecker() {
       return;
     }
     if (f.size > 5 * 1048576) {
-      setFErr("That file is over 5 MB. Export a smaller PDF or DOCX.");
+      setFErr("That file is over 5\u00A0MB. Export a smaller PDF or DOCX.");
       return;
     }
     setFile({ file: f, name: f.name, size: f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB" });
@@ -190,6 +190,7 @@ export function Checker({ c }: { c: CheckerState }) {
             </span>
             {!c.paste && (
               <label
+                className="ats-drop"
                 onDragOver={(e: DragEvent<HTMLLabelElement>) => {
                   e.preventDefault();
                   if (!c.over) c.setOver(true);
@@ -234,13 +235,16 @@ export function Checker({ c }: { c: CheckerState }) {
                 </span>
                 <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   <span style={{ font: "600 16px var(--font-body)" }}>{c.file ? c.file.name : "Drop your resume or tap to upload"}</span>
-                  <span style={{ fontSize: 14, color: "#4A5675" }}>{c.file ? c.file.size + " · ready to score" : "PDF, DOCX or TXT · up to 5 MB"}</span>
+                  <span id="ats-file-hint" style={{ fontSize: 14, color: "#4A5675" }}>{c.file ? c.file.size + " · ready to score" : "PDF, DOCX or TXT · up to 5\u00A0MB"}</span>
                 </span>
                 <input
+                  id="ats-resume-file"
                   type="file"
                   accept=".pdf,.docx,.txt"
+                  aria-label="Upload your resume (PDF, DOCX or TXT, up to 5 MB)"
+                  aria-describedby="ats-file-hint"
                   onChange={(e: ChangeEvent<HTMLInputElement>) => c.takeFile(e.target.files?.[0])}
-                  style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
+                  style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}
                 />
               </label>
             )}
@@ -290,18 +294,18 @@ export function Checker({ c }: { c: CheckerState }) {
             </div>
             {isMatch && (
               <div className="vin" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div className="ats-pair" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                   <label className="fld">
-                    <span>Company</span>
-                    <input className="fin" value={c.co} onChange={(e) => c.setCo(e.target.value)} placeholder="e.g. Enterprise bank" />
+                    <span>Company (optional)</span>
+                    <input className="fin" name="company" value={c.co} onChange={(e) => c.setCo(e.target.value)} placeholder="e.g. JPMorgan" />
                   </label>
                   <label className="fld">
-                    <span>Target role</span>
-                    <input className="fin" value={c.role} onChange={(e) => c.setRole(e.target.value)} placeholder="e.g. Data Engineer" />
+                    <span>Target role (optional)</span>
+                    <input className="fin" name="role" value={c.role} onChange={(e) => c.setRole(e.target.value)} placeholder="e.g. Data Engineer" />
                   </label>
                 </div>
                 <label className="fld">
-                  <span>Job description</span>
+                  <span>Job description *</span>
                   <textarea className="fin" rows={4} value={c.jd} onChange={(e) => c.setJd(e.target.value)} placeholder="Paste the full job description" />
                 </label>
                 <span style={{ fontSize: 13, color: "#4A5675" }}>Every company and role screens for different keywords. The JD is how we know which ones.</span>

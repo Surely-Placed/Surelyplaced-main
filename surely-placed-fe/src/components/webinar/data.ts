@@ -23,7 +23,7 @@ export const wbFaqs: { q: string; a: string }[] = [
   },
   {
     q: "Is this useful for international students?",
-    a: "Yes. It is built with international candidates in mind: F-1, OPT, STEM OPT, H-1B, green card holders, and US citizens alike.",
+    a: "Yes. It is built with international candidates in mind: F\u20111, OPT, STEM OPT, H\u20111B, green card holders, and US citizens alike.",
   },
   {
     q: "Do I need AI experience?",

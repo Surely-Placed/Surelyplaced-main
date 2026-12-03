@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Badge, Button, Checkbox, Input, Select } from "@/components/ds";
 import { SmsConsentField } from "@/components/site/SmsConsentField";
 import { useAccordion, useScrollFrame } from "@/components/site/hooks";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { blob, contact, media, routes } from "@/lib/site";
 import { ccOpts, cohortSize, expOpts, faqs, fee, heardOpts, included, noticeOpts, roleOpts, selectionSteps, tracks } from "./data";
 import { AllIncluded, HeroFacts, Investment, RiskOnUs } from "./Investment";
@@ -167,22 +168,24 @@ export function DubaiDesktop({ app }: { app: Application }) {
 
   const step1Fields = (
     <>
-      <Input label="Full name" placeholder="Your full name" value={f.name} onChange={on.name} error={e1.name} />
-      <Input label="Email" type="email" placeholder="you@email.com" value={f.email} onChange={on.email} error={e1.email} />
+      <Input label="Full name" autoComplete="name" required placeholder="Your full name" value={f.name} onChange={on.name} error={e1.name} />
+      <Input label="Email" type="email" autoComplete="email" required placeholder="you@email.com" value={f.email} onChange={on.email} error={e1.email} />
       <div style={{ display: "grid", gridTemplateColumns: "124px minmax(0, 1fr)", gap: 8, alignItems: "end" }}>
-        <Select label="Code" value={f.cc} onChange={on.cc} options={ccOpts} />
-        <Input label="WhatsApp number" placeholder="98765 43210" value={f.phone} onChange={on.phone} error={e1.phone} />
+        <Select label="Code" autoComplete="tel-country-code" required value={f.cc} onChange={on.cc} options={ccOpts} />
+        <Input label="WhatsApp number" type="tel" inputMode="tel" autoComplete="tel-national" required placeholder="98765 43210" value={f.phone} onChange={on.phone} error={e1.phone} />
       </div>
     </>
   );
 
   return (
     <div className="db-desk">
+      <SiteHeader />
       {/* ============ HEADER ============ */}
       <header
+        className="sp-sticky-hdr"
         style={{
           position: "sticky",
-          top: 0,
+          top: 72,
           zIndex: 50,
           background: "rgba(242,242,242,0.96)",
           borderBottom: "1px solid #DDE2EC",
@@ -559,7 +562,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
               <h2 style={h2}>Six steps from here to Dubai.</h2>
             </div>
             <div ref={tlRef} style={{ position: "relative" }}>
-              <div aria-hidden="true" className="hide-sm" style={{ position: "absolute", left: 24, right: 24, top: 23, height: 3, borderRadius: 3, background: "#DDE2EC" }}>
+              <div aria-hidden="true" className="hide-sm" style={{ position: "absolute", left: 24, width: "calc(100% * 5 / 6)", top: 23, height: 3, borderRadius: 3, background: "#DDE2EC" }}>
                 <div style={{ height: "100%", width: tl * 100 + "%", borderRadius: 3, background: "#38BDB1", transition: "width .5s cubic-bezier(.7,0,.2,1)" }} />
               </div>
               <ol
@@ -694,7 +697,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
         {/* ============ FAQ ============ */}
         <section id="faq" ref={reg("faq")} data-rv="faq" className={rv("faq")} style={{ scrollMarginTop: 88, padding: "clamp(80px, 9vw, 140px) 0" }}>
           <div style={{ ...wrap, display: "flex", flexWrap: "wrap", gap: 56 }}>
-            <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 18, alignSelf: "flex-start", position: "sticky", top: 120 }}>
+            <div className="sp-stickytitle db-faqtitle" style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: 18, alignSelf: "flex-start" }}>
               <p style={eyebrow}>FAQ</p>
               <h2 style={h2}>Straight answers.</h2>
               <a className="tlink" href="#apply">
@@ -769,6 +772,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
                 boxShadow: "0 30px 80px rgba(14,27,61,.10)",
                 display: "flex",
                 flexWrap: "wrap",
+                alignItems: "center",
               }}
             >
               <div
@@ -854,7 +858,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
                       cv={cvField}
                       helpId="cv-help"
                       padding={20}
-                      help="Drag and drop, or browse. PDF or Word, up to 5 MB. Used only to assess your eligibility."
+                      help="Drag and drop, or browse. PDF or Word, up to 5\u00A0MB. Used only to assess your eligibility."
                     />
                     {e2.selects && (
                       <p role="alert" style={{ margin: 0, fontSize: 14, color: "#C42B2B" }}>

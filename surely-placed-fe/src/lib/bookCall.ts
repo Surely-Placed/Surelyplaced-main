@@ -100,6 +100,43 @@ export function detectTimezone(): string {
   return `UTC${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
 }
 
+/** Legacy IANA ids that name the same zone as a canonical one (so a dropdown doesn't list India twice). */
+const IANA_ALIAS: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Asia/Rangoon": "Asia/Yangon",
+  "America/Indianapolis": "America/Indiana/Indianapolis",
+  "US/Eastern": "America/New_York",
+  "US/Central": "America/Chicago",
+  "US/Mountain": "America/Denver",
+  "US/Pacific": "America/Los_Angeles",
+};
+
+/** Map a legacy zone id onto the canonical id when we know it. The original string is returned otherwise. */
+export function canonicalTimeZone(timeZone: string): string {
+  const trimmed = timeZone.trim();
+  return IANA_ALIAS[trimmed] || trimmed;
+}
+
+/**
+ * Human name for an IANA zone, e.g. "Asia/Calcutta" → "India Standard Time".
+ * Display only: keep sending the IANA id in form payloads.
+ */
+export function friendlyTimeZoneName(timeZone: string): string {
+  const zone = canonicalTimeZone(timeZone);
+  const read = (z: string) => {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: z, timeZoneName: "long" }).formatToParts(new Date());
+    return parts.find((p) => p.type === "timeZoneName")?.value || "";
+  };
+  try {
+    const name = read(zone) || (zone !== timeZone.trim() ? read(timeZone.trim()) : "");
+    if (name && !name.includes("/")) return name;
+  } catch {
+    /* Unknown zone: fall through to the raw id. */
+  }
+  return timeZone;
+}
+
 export function createIdempotencyKey(): string {
   const c = (globalThis as { crypto?: Crypto }).crypto;
   if (c && typeof c.randomUUID === "function") return `book-call-${c.randomUUID()}`;

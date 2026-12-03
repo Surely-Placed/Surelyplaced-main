@@ -2,11 +2,12 @@
 
 import "@/app/styles/home.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { useRegion } from "@/components/site/region";
 import type { RegionId } from "@/lib/site";
 import { BookDialog } from "./BookDialog";
 import { Dubai } from "./Dubai";
-import { Bookend, Faq, HomeFooter, MobileBar } from "./FaqContact";
+import { Bookend, Faq, MobileBar } from "./FaqContact";
 import { Global } from "./Global";
 import { Hero } from "./Hero";
 import { HomeHeader } from "./HomeHeader";
@@ -98,7 +99,7 @@ export function HomePage() {
         <Faq />
         <Bookend onBook={openBook} />
       </main>
-      <HomeFooter onRegion={pickRegion} />
+      <SiteFooter onRegion={pickRegion} />
       <MobileBar onBook={openBook} />
       <BookDialog open={book} onClose={closeBook} />
     </div>

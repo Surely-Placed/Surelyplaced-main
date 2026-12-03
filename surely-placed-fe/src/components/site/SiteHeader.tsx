@@ -14,9 +14,11 @@ export function SiteHeader() {
   const { region, setRegion } = useRegion();
   const [regionOpen, setRegionOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const regionBox = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
 
   useScrollFrame((y) => {
     const se = document.scrollingElement || document.documentElement;
@@ -24,6 +26,14 @@ export function SiteHeader() {
     if (bar.current) bar.current.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + "%";
     setScrolled(y > 24);
   });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width:767px)");
+    const sync = () => setIsPhone(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!regionOpen) return;
@@ -40,15 +50,52 @@ export function SiteHeader() {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  useEffect(() => {
+    document.body.classList.toggle("sp-menu-open", menuOpen);
+    return () => document.body.classList.remove("sp-menu-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen || !isPhone) return;
+    closeBtn.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", key);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen, isPhone]);
+
   const cur = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
+  const closeMenu = () => setMenuOpen(false);
+
+  const links = (
+    <>
+      {mainNav.map((n) => (
+        <Link key={n.href} className="navl" href={n.href} aria-current={cur(n.href)} style={{ borderBottom: "1px solid #EEF1F6", minHeight: 52 }}>
+          {n.label}
+        </Link>
+      ))}
+      <Link className="navl" href={routes.dubai} aria-current={cur(routes.dubai)} style={{ borderBottom: "1px solid #EEF1F6", minHeight: 52, fontWeight: 600 }}>
+        Dubai Programme
+      </Link>
+      <Link className="navl" href={routes.bookACall} style={{ minHeight: 52, fontWeight: 600, color: "#2857C4" }}>
+        Book A Call
+      </Link>
+    </>
+  );
 
   return (
     <header
+      className="sp-sticky-hdr"
       style={{
         position: "sticky",
         top: 0,
         zIndex: 50,
-        background: "rgba(242,242,242,0.96)",
         borderBottom: "1px solid #DDE2EC",
         boxShadow: scrolled ? "0 10px 30px rgba(14,27,61,.06)" : "none",
         transition: "box-shadow .3s",
@@ -75,7 +122,7 @@ export function SiteHeader() {
               type="button"
               aria-haspopup="listbox"
               aria-expanded={regionOpen}
-              aria-label={`Region: ${region.name}`}
+              aria-label={`${region.short} – change region (${region.name})`}
               onClick={() => setRegionOpen((o) => !o)}
               style={{
                 display: "inline-flex",
@@ -180,24 +227,47 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      <nav
-        id="mnav"
-        aria-label="Mobile"
-        className={`mnav ${menuOpen ? "open" : ""}`}
-        style={{ borderTop: "1px solid #DDE2EC", background: "#FFFFFF", padding: "12px clamp(20px, 4vw, 48px) 20px", flexDirection: "column" }}
-      >
-        {mainNav.map((n) => (
-          <Link key={n.href} className="navl" href={n.href} aria-current={cur(n.href)} style={{ borderBottom: "1px solid #EEF1F6", minHeight: 52 }}>
-            {n.label}
-          </Link>
-        ))}
-        <Link className="navl" href={routes.dubai} style={{ borderBottom: "1px solid #EEF1F6", minHeight: 52, fontWeight: 600 }}>
-          Dubai Programme
-        </Link>
-        <Link className="navl" href={routes.bookACall} style={{ minHeight: 52, fontWeight: 600, color: "#2857C4" }}>
-          Book A Call
-        </Link>
-      </nav>
+      {menuOpen && !isPhone && (
+        <nav id="mnav" aria-label="Mobile" className="mnav open" style={{ borderTop: "1px solid #DDE2EC", background: "#FFFFFF", padding: "12px clamp(20px, 4vw, 48px) 20px", flexDirection: "column" }}>
+          {links}
+        </nav>
+      )}
+      {menuOpen && isPhone && (
+        <div
+          className="sp-drawer-overlay"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeMenu();
+          }}
+        >
+          <div id="mnav" role="dialog" aria-modal="true" aria-label="Menu" className="sp-drawer">
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button
+                ref={closeBtn}
+                type="button"
+                aria-label="Close menu"
+                onClick={closeMenu}
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 14,
+                  border: "1px solid #DDE2EC",
+                  background: "#FFFFFF",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1B3D" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            {links}
+          </div>
+        </div>
+      )}
       <div ref={bar} aria-hidden="true" style={{ position: "absolute", left: 0, bottom: -1, height: 2, width: "0%", background: "#38BDB1" }} />
     </header>
   );

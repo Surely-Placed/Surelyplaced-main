@@ -1,2 +1,7 @@
 /* /our-story page-only rules (from OurStory.dc.html). */
+@media (max-width:767px){
+  .os-hero-visual{min-height:0 !important}
+  .os-hero-frame{position:relative !important;inset:auto !important}
+  .os-hero-visual .float{position:relative !important;left:auto !important;bottom:auto !important;margin-top:12px}
+}
 @media (max-width:980px){.os-locgrid{grid-template-columns:1fr !important}}

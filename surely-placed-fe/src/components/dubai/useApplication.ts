@@ -103,7 +103,7 @@ export function useApplication() {
       return;
     }
     if (file.size > 5 * 1048576) {
-      setCvErr("That file is over 5 MB. Please upload a smaller version.");
+      setCvErr("That file is over 5\u00A0MB. Please upload a smaller version.");
       setCvDrag(false);
       return;
     }

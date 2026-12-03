@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Dialog, Input, Select } from "@/components/ds";
 import { SmsConsentField } from "@/components/site/SmsConsentField";
 import { useRegion } from "@/components/site/region";
-import { callWindowOptions, detectTimezone, validateBookCall, type BookCallFieldErrors, type BookCallRequest, type CallWindow } from "@/lib/bookCall";
+import { callWindowOptions, detectTimezone, friendlyTimeZoneName, validateBookCall, type BookCallFieldErrors, type BookCallRequest, type CallWindow } from "@/lib/bookCall";
 import { routes } from "@/lib/site";
 import { confirmationNote, useBookCallSubmit } from "@/lib/useBookCallSubmit";
 import { phonePlaceholder } from "./data";
@@ -95,7 +95,7 @@ export function BookDialog({
   const firstName = name.trim().split(" ")[0] || "thanks";
 
   return (
-    <Dialog open={open} title="Book A Call" onClose={onClose}>
+    <Dialog open={open} title="Book A Call" onClose={onClose} sheet>
       {!sent && (
         <form
           noValidate
@@ -111,6 +111,7 @@ export function BookDialog({
             placeholder="Your name"
             name="name"
             autoComplete="name"
+            required
             value={name}
             disabled={sending}
             onChange={(e) => setName(e.target.value)}
@@ -122,6 +123,7 @@ export function BookDialog({
             placeholder="you@email.com"
             name="email"
             autoComplete="email"
+            required
             value={email}
             disabled={sending}
             onChange={(e) => setEmail(e.target.value)}
@@ -134,6 +136,7 @@ export function BookDialog({
             placeholder={ph}
             name="phone"
             autoComplete="tel"
+            required
             value={phone}
             disabled={sending}
             onChange={(e) => setPhone(e.target.value)}
@@ -143,13 +146,15 @@ export function BookDialog({
             label="Best time to call"
             placeholder="Choose a time"
             name="time"
+            required
             value={time}
             disabled={sending}
             onChange={(e) => setTime(e.target.value as CallWindow)}
             options={callWindowOptions}
             error={fieldErr.preferred_call_window || fieldErr.timezone || ""}
           />
-          {tz && <p style={{ margin: "-6px 0 0", fontSize: 12 }}>Times are in your local timezone ({tz}).</p>}
+          {tz && <p style={{ margin: "-6px 0 0", fontSize: 12 }}>Times are in your local timezone ({friendlyTimeZoneName(tz)}).</p>}
+          <p style={{ margin: "0 0 -6px", fontSize: 13, fontWeight: 500, color: "#4A5675" }}>(optional)</p>
           <SmsConsentField checked={sms} onChange={setSms} disabled={sending} compact />
           <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
             By requesting a call you agree to be contacted by Surely Placed about your request. See our <Link href={routes.privacy}>Privacy Policy</Link>.
@@ -159,7 +164,7 @@ export function BookDialog({
               {req.error}
             </p>
           )}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 6 }}>
+          <div className="sp-dialog-foot" style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 6 }}>
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>

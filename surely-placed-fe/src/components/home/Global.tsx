@@ -26,9 +26,6 @@ export function Global({ market, setMarket, onBook }: { market: RegionId; setMar
               Coaching, applications and interview prep for candidates in the US, UK, Canada, Australia and the UAE, run by one team across our offices.
             </p>
           </div>
-          <p className="hm-dk" style={{ margin: 0, fontSize: 14, color: "#4A5675" }}>
-            Select a market on the map
-          </p>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "stretch" }}>
           <div className="hm-gmap">
@@ -52,7 +49,7 @@ export function Global({ market, setMarket, onBook }: { market: RegionId; setMar
                     key={m.id}
                     type="button"
                     className={`hm-pin ${sel ? "sel" : ""}`}
-                    aria-label={m.name}
+                    aria-label={`${m.city} – ${m.name}`}
                     aria-pressed={sel}
                     onClick={() => setMarket(m.id)}
                     style={{ left: m.x + "%", top: m.y + "%" }}
@@ -135,6 +132,7 @@ export function Global({ market, setMarket, onBook }: { market: RegionId; setMar
             </div>
           </div>
         </div>
+        <p style={{ margin: 0, fontSize: 14, color: "#4A5675" }}>Select a market on the map</p>
         <div role="group" aria-label="Markets" className="hm-mchips">
           {markets.map((m) => {
             const sel = m.id === market;

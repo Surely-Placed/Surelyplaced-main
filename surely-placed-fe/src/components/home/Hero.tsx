@@ -182,7 +182,7 @@ export function Hero({ onBook, mobile }: { onBook: () => void; mobile: boolean }
                 <p className="hm-hlead">
                   Resume optimization, high-volume applications and expert interview prep for candidates in the US, UK, Canada, Australia and the UAE.
                 </p>
-                <div className="hm-dk" role="group" aria-label="Jump to a market in the film" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <div className="hm-hero-chips" role="group" aria-label="Jump to a market in the film" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {rail.map(([id, short, name, t]) => {
                     const sel = chap === id;
                     return (
@@ -190,7 +190,7 @@ export function Hero({ onBook, mobile }: { onBook: () => void; mobile: boolean }
                         key={id}
                         type="button"
                         aria-pressed={sel}
-                        aria-label={`Show ${name}`}
+                        aria-label={`${short} – show ${name}`}
                         onClick={() => seek(id, t)}
                         style={{
                           display: "inline-flex",

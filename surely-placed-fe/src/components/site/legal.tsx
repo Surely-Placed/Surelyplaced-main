@@ -54,6 +54,17 @@ export function LegalLayout({
       <section style={{ padding: "24px 0 clamp(72px, 8vw, 120px)" }}>
         <div className="wrap lgrid">
           <aside className="tocwrap" style={{ position: "sticky", top: 104, display: "flex", flexDirection: "column", gap: 16 }}>
+            <details className="toc-disclosure">
+              <summary>On this page ▾</summary>
+              <nav aria-label="On this page" className="toc" style={{ display: "flex", flexDirection: "column", gap: 2, paddingBottom: 10 }}>
+                {toc.map((t, i) => (
+                  <a key={t.id} href={`#${t.id}`} className={sec === i ? "cur" : ""} aria-current={sec === i ? "location" : undefined}>
+                    <span className="dot" aria-hidden="true" />
+                    {t.label}
+                  </a>
+                ))}
+              </nav>
+            </details>
             <nav aria-label="On this page" className="toc" style={{ background: "#EEF1F6", borderRadius: 24, padding: 14, display: "flex", flexDirection: "column", gap: 2 }}>
               <span style={{ padding: "6px 12px 10px", font: "600 12px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#4A5675" }}>
                 On this page
@@ -65,7 +76,7 @@ export function LegalLayout({
                 </a>
               ))}
             </nav>
-            <div style={{ background: "#0E1B3D", color: "#FFFFFF", borderRadius: 24, padding: 22, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="toc-q" style={{ background: "#0E1B3D", color: "#FFFFFF", borderRadius: 24, padding: 22, display: "flex", flexDirection: "column", gap: 10 }}>
               <span style={{ font: "600 18px var(--font-display)" }}>Questions?</span>
               <a href={`mailto:${contact.support}`} style={{ color: "#9FE3DC", textDecoration: "none", display: "inline-flex", gap: 8, alignItems: "center" }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

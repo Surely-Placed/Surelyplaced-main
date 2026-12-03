@@ -30,7 +30,7 @@ export const atsFaq: { q: string; a: string }[] = [
     a: "Your file is sent securely to our server only to extract text and calculate your score. We do not store, log or share your resume contents. We only see your resume if you separately book an expert review or revamp and send it to us.",
   },
   {
-    q: "Does this work for OPT, STEM OPT, H-1B and H-4 EAD candidates?",
+    q: "Does this work for OPT, STEM OPT, H\u20111B and H\u20114 EAD candidates?",
     a: "Yes. The ATS checks are the same for everyone. Our expert review and revamp add positioning for international candidates, including how to present work authorization so you clear knockout questions honestly.",
   },
 ];

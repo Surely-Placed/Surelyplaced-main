@@ -1,3 +1,19 @@
 /* /resume-ats page-only rules (from ResumeAts.dc.html). */
 .ats-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,4vw,64px);align-items:start}
 @media (max-width:1080px){.ats-grid{grid-template-columns:1fr}}
+.ats-copy{display:flex;flex-direction:column;gap:24px}
+.ats-drop:focus-within{outline:3px solid #2857C4;outline-offset:3px}
+.ats-bar{display:none}
+@media (max-width:767px){
+  .ats-page{padding-bottom:84px}
+  .ats-subnav .wrap{overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding-right:24px}
+  .ats-subnav a{scroll-snap-align:start;flex:none}
+  .ats-subnav .tlink{margin-left:0 !important;padding-right:8px}
+  .ats-grid{display:flex;flex-direction:column}
+  .ats-copy{display:contents}
+  .ats-checker{order:1}
+  .ats-points{order:2}
+  .ats-pair{grid-template-columns:1fr !important}
+  .ats-bar{display:flex;align-items:center;justify-content:center;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;min-height:48px;border:0;border-radius:14px;background:#2857C4;color:#FFFFFF;font:600 15px var(--font-body);cursor:pointer;transform:translateY(160%);transition:transform .25s}
+  .ats-bar.on{transform:none}
+}

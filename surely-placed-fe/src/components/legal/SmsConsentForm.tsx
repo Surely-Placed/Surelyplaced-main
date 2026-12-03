@@ -89,19 +89,25 @@ export function SmsConsentForm() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <p style={{ margin: 0, fontSize: 13, color: "#4A5675" }}>* required</p>
       <label className="fld">
         <span>Full Name *</span>
         <input
           className={`fin ${isBad("name") ? "err" : ""}`}
           type="text"
+          name="name"
+          required
+          aria-required="true"
+          autoComplete="name"
           placeholder="Full Name"
           value={f.name}
           disabled={sending}
           onChange={(e) => setF({ ...f, name: e.target.value })}
           aria-invalid={isBad("name") ? "true" : "false"}
+          aria-describedby={isBad("name") ? "sms-err-name" : undefined}
         />
         {isBad("name") && (
-          <span className="ferr" role="alert">
+          <span id="sms-err-name" className="ferr" role="alert">
             Please enter this field
           </span>
         )}
@@ -111,19 +117,25 @@ export function SmsConsentForm() {
         <input
           className={`fin ${isBad("phone") ? "err" : ""}`}
           type="tel"
-          placeholder="+1 332 234 0367"
+          name="phone"
+          required
+          aria-required="true"
+          autoComplete="tel"
+          inputMode="tel"
+          placeholder="+1 555 123 4567"
           value={f.phone}
           disabled={sending}
           onChange={(e) => setF({ ...f, phone: e.target.value })}
           aria-invalid={isBad("phone") ? "true" : "false"}
+          aria-describedby={isBad("phone") ? "sms-err-phone" : undefined}
         />
         {isBad("phone") && (
-          <span className="ferr" role="alert">
+          <span id="sms-err-phone" className="ferr" role="alert">
             Enter your mobile number with country code, e.g. +1 332 234 0367
           </span>
         )}
       </label>
-      <SmsConsentField checked={f.sms} onChange={(v) => setF({ ...f, sms: v })} disabled={sending} />
+      <SmsConsentField emphasize checked={f.sms} onChange={(v) => setF({ ...f, sms: v })} disabled={sending} />
       {error && (
         <span className="ferr" role="alert">
           {error}

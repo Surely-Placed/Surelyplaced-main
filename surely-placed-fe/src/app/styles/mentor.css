@@ -1,4 +1,8 @@
 /* /become-mentor and /coach-form page rules. */
+@media (max-width:767px){
+  .mt-hero-visual{min-height:0 !important}
+  .mt-hero-frame{position:relative !important;inset:auto !important;margin:0}
+}
 @media (max-width:980px){.mt-jgrid{grid-template-columns:1fr !important}}
 .mt-cfgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
 @media (max-width:980px){.mt-cfgrid{grid-template-columns:1fr}.mt-cfgrid aside{position:static !important}}

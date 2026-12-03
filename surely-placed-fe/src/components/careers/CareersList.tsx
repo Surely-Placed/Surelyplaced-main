@@ -67,10 +67,11 @@ export function CareersList() {
                   key={r.slug}
                   href={`${routes.careers}/${r.slug}`}
                   className="card lift"
+                  aria-label={`${r.title}, view role`}
                   style={{ textDecoration: "none", color: "#0E1B3D", padding: 28, display: "flex", flexDirection: "column", gap: 18, minHeight: 230 }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ font: "600 14px var(--font-body)", color: "#C9D1E0" }}>{String(i + 1).padStart(2, "0")}</span>
+                    <span aria-hidden="true" style={{ font: "600 14px var(--font-body)", color: "#5B6475" }}>{String(i + 1).padStart(2, "0")}</span>
                     <span
                       style={{
                         display: "inline-flex",
@@ -99,7 +100,7 @@ export function CareersList() {
                     </span>
                   </div>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 600, color: "#2857C4" }}>
-                    {r.title} <IcArrowRight />
+                    View role → <IcArrowRight />
                   </span>
                 </Link>
               ) : null,

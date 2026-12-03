@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { contact, mainNav, media, regions, routes } from "@/lib/site";
+import { contact, mainNav, media, regions, routes, type RegionId } from "@/lib/site";
 import { useRegion } from "./region";
 
 const label = { font: "600 12px var(--font-body)", letterSpacing: ".08em", textTransform: "uppercase", color: "#4A5675", marginBottom: 6 } as const;
 
 /** Shared footer: contacts, explore links, offices, region picker and legal links. */
-export function SiteFooter() {
+export function SiteFooter({ onRegion }: { onRegion?: (id: RegionId) => void } = {}) {
   const { region, setRegion } = useRegion();
+  const pick = (id: RegionId) => (onRegion ? onRegion(id) : setRegion(id));
   return (
     <footer style={{ background: "#FFFFFF", borderTop: "1px solid #DDE2EC", padding: "72px 0 96px" }}>
       <div className="wrap" style={{ display: "flex", flexDirection: "column", gap: 48 }}>
@@ -31,11 +32,10 @@ export function SiteFooter() {
                   {contact.phoneIn}
                 </a>
               </span>
-              <span>
+              <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <a href={`mailto:${contact.email}`} style={{ textDecoration: "none" }}>
                   {contact.email}
-                </a>{" "}
-                <span style={{ color: "#DDE2EC" }}>|</span>{" "}
+                </a>
                 <a href={`mailto:${contact.support}`} style={{ textDecoration: "none" }}>
                   {contact.support}
                 </a>
@@ -83,8 +83,8 @@ export function SiteFooter() {
                     key={g.id}
                     type="button"
                     aria-pressed={sel}
-                    aria-label={g.name}
-                    onClick={() => setRegion(g.id)}
+                    aria-label={`${g.short} – change region (${g.name})`}
+                    onClick={() => pick(g.id)}
                     style={{
                       display: "inline-flex",
                       alignItems: "center",

@@ -55,7 +55,7 @@ const edge: { icon: ReactNode; n: string; h: string; p: string }[] = [
       </>
     ),
     n: "02",
-    h: "Done-for-You Applications",
+    h: "Done\u2011for\u2011You Applications",
     p: "Our team applies, tracks, and maintains your interview funnel so you can focus on one thing: performing better every time.",
   },
   {
@@ -110,9 +110,9 @@ export function OurStoryPage() {
     <>
       {/* ============ STAT RIBBON ============ */}
       <div style={{ background: "#0E1B3D", color: "#FFFFFF" }}>
-        <div className="wrap" style={{ minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, textAlign: "center", fontSize: 15 }}>
-          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#38BDB1" }} />
+        <div className="wrap" style={{ minHeight: 52, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontSize: 15 }}>
           <p style={{ margin: 0 }}>
+            <span aria-hidden="true" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#38BDB1", marginRight: 8, verticalAlign: "middle" }} />
             Our learners have earned <strong style={{ color: "#9FE3DC" }}>$157M+</strong> in offers and secured <strong style={{ color: "#9FE3DC" }}>25,000+</strong> top-tier
             interviews.
           </p>
@@ -143,8 +143,8 @@ export function OurStoryPage() {
               </a>
             </div>
           </div>
-          <div style={{ position: "relative", minHeight: 460 }}>
-            <div style={{ position: "absolute", inset: "0 0 40px 40px", borderRadius: 34, overflow: "hidden", boxShadow: "0 30px 80px rgba(14,27,61,.16)" }}>
+          <div className="os-hero-visual" style={{ position: "relative", minHeight: 460 }}>
+            <div className="os-hero-frame" style={{ position: "absolute", inset: "0 0 40px 40px", borderRadius: 34, overflow: "hidden", boxShadow: "0 30px 80px rgba(14,27,61,.16)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={blob("fb65f7f9a6062ed1b718e6e96df70720")}
@@ -262,7 +262,8 @@ export function OurStoryPage() {
               }}
             >
               <Ico size={26}>
-                <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
               </Ico>
             </span>
             <h2 className="h2" style={{ position: "relative", color: "#FFFFFF", fontSize: "clamp(30px, 2.8vw, 40px)" }}>
@@ -303,7 +304,7 @@ export function OurStoryPage() {
                   >
                     <Ico size={24}>{e.icon}</Ico>
                   </span>
-                  <span aria-hidden="true" style={{ font: "600 14px var(--font-body)", color: "#C9D1E0" }}>
+                  <span aria-hidden="true" style={{ font: "600 14px var(--font-body)", color: "#8A94A8" }}>
                     {e.n}
                   </span>
                 </div>
@@ -424,7 +425,7 @@ export function OurStoryPage() {
       {/* ============ FAQ ============ */}
       <section id="faq" className="sec rv" style={{ scrollMarginTop: 88 }}>
         <div className="wrap" style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
-          <div style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start", position: "sticky", top: 110 }}>
+          <div className="sp-stickytitle" style={{ flex: "1 1 320px", maxWidth: 420, display: "flex", flexDirection: "column", gap: 16, alignSelf: "flex-start" }}>
             <p className="eyb">FAQ</p>
             <h2 className="h2">
               Frequently Asked <br />
