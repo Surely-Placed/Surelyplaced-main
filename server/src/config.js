@@ -90,6 +90,10 @@ export const config = {
     sheetName: optionalEnv('BOOKED_CALL_SHEET_NAME', 'Booked Calls'),
     webhookUrl: optionalEnv('BOOKED_CALL_SHEET_WEBHOOK_URL'),
   },
+  scholarship: {
+    // HMAC secret for Dubai scholarship payment links. Required before those emails can be signed.
+    tokenSecret: optionalEnv('SCHOLARSHIP_TOKEN_SECRET'),
+  },
   smsConsentCrm: {
     webhookUrl: optionalEnv('SMS_CONSENT_CRM_WEBHOOK_URL'),
   },

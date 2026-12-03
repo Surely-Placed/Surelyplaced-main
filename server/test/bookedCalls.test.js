@@ -189,6 +189,37 @@ describe('createBookedCall', () => {
     assert.equal(deps.calls.insert, 0);
   });
 
+  test('only a dubai application sends the scholarship payment email', async () => {
+    const paymentCalls = { dubai: 0, other: 0 };
+    const dubai = fakeDeps({
+      sendScholarshipPaymentEmail: async () => {
+        paymentCalls.dubai += 1;
+      },
+    });
+    await createBookedCall({ ...validPayload, source: '/dubai' }, {}, dubai);
+    assert.equal(paymentCalls.dubai, 1);
+
+    const other = fakeDeps({
+      sendScholarshipPaymentEmail: async () => {
+        paymentCalls.other += 1;
+      },
+    });
+    await createBookedCall(validPayload, {}, other);
+    assert.equal(paymentCalls.other, 0);
+  });
+
+  test('a failed dubai payment email still returns the saved request', async () => {
+    const deps = fakeDeps({
+      sendScholarshipPaymentEmail: async () => {
+        throw new Error('smtp down');
+      },
+    });
+    const { row, replayed } = await createBookedCall({ ...validPayload, source: '/dubai' }, {}, deps);
+    assert.equal(replayed, false);
+    assert.equal(row.metadata.source, '/dubai');
+    assert.equal(deps.calls.insert, 1);
+  });
+
   test('legacy exact-datetime payloads are still accepted', async () => {
     const deps = fakeDeps();
     const future = new Date(Date.now() + 86_400_000).toISOString();

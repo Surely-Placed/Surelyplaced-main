@@ -17,6 +17,7 @@ import smsConsentRouter from './routes/smsConsent.js';
 import mentorApplicationsRouter from './routes/mentorApplications.js';
 import affirmRouter, { redirectConfirmRouter as affirmRedirectConfirmRouter } from './routes/affirm.js';
 import adminAffirmRouter from './routes/adminAffirm.js';
+import scholarshipRouter from './routes/scholarship.js';
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -103,6 +104,7 @@ app.use('/book-call', bookCallRouter);
 app.use('/api/ats', atsRouter);
 app.use('/api/sms-consent', smsConsentRouter);
 app.use('/api/mentor-applications', mentorApplicationsRouter);
+app.use('/api/scholarship', scholarshipRouter);
 app.use('/api/affirm', affirmRouter);
 app.use('/api/admin/affirm', adminAffirmRouter);
 app.use('/api/admin', adminRouter);
