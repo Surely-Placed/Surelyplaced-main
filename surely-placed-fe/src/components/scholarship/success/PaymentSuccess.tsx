@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import "@/app/styles/sch-success.css";
+import { Dialog } from "@/components/ds";
 import { contact, routes } from "@/lib/site";
 import { fees, inr, schConfig, schRoutes } from "@/lib/scholarship/config";
-import { createScholarshipAccount } from "@/lib/scholarship/account";
+import {
+  accountEmailOk,
+  accountPhoneOk,
+  loginCustomerAccount,
+  signupCustomerAccount,
+  type AccountPrefill,
+} from "@/lib/customerAccounts";
 import { useScrollFrame } from "@/components/site/hooks";
 import { ArrowIcon, Icon, Lockup, Tbc } from "../ui";
 import { SchFooter } from "../SchFooter";
-
-export type ScholarshipApplicant = { firstName: string; email: string };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const confetti = ["#2857C4", "#38BDB1", "#8B5CF6", "#0E1B3D", "#38BDB1", "#2857C4", "#8B5CF6", "#38BDB1", "#2857C4", "#8B5CF6", "#0E1B3D", "#38BDB1"];
 
@@ -36,29 +39,54 @@ const Download = ({ size = 20 }: { size?: number }) => (
 );
 
 const inlineLink: CSSProperties = { minHeight: 0, display: "inline" };
+const textButton: CSSProperties = {
+  minHeight: 36,
+  padding: 0,
+  border: 0,
+  background: "none",
+  color: "#8A1C1F",
+  cursor: "pointer",
+  font: "inherit",
+  fontWeight: 600,
+  textDecoration: "underline",
+};
 
-export function PaymentSuccess({ token, applicant }: { token: string; applicant: ScholarshipApplicant | null }) {
-  const [email, setEmail] = useState(applicant?.email ?? "");
+type Mode = "create" | "login";
+type FormError = "none" | "generic" | "exists" | "credentials";
+
+export function PaymentSuccess({ token, prefill }: { token: string; prefill: AccountPrefill | null }) {
+  const [mode, setMode] = useState<Mode>("create");
+  const [fullName, setFullName] = useState(prefill?.fullName ?? "");
+  const [email, setEmail] = useState(prefill?.email ?? "");
+  const [phone, setPhone] = useState(prefill?.phone ?? "");
+  const [city, setCity] = useState(prefill?.city ?? "");
+  const [role, setRole] = useState(prefill?.role ?? "");
+  const [experience, setExperience] = useState(prefill?.experience ?? "");
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [show, setShow] = useState(false);
   const [terms, setTerms] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [tName, setTName] = useState(false);
   const [tEmail, setTEmail] = useState(false);
+  const [tPhone, setTPhone] = useState(false);
   const [tPw, setTPw] = useState(false);
   const [tPw2, setTPw2] = useState(false);
-  const [status, setStatus] = useState<"idle" | "loading" | "done">("idle");
-  const [formError, setFormError] = useState<"none" | "generic" | "exists" | "invalid">("none");
+  const [status, setStatus] = useState<"idle" | "loading">("idle");
+  const [formError, setFormError] = useState<FormError>("none");
+  const [notice, setNotice] = useState("");
   const [toast, setToast] = useState("");
   const toastT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const busy = useRef(false);
   const [scrolled, setScrolled] = useState(false);
-  // The design's header is transparent here; reuse the landing's glass-on-scroll so content never runs under the logo.
   useScrollFrame((y) => setScrolled(y > 8));
 
   useEffect(() => {
     return () => clearTimeout(toastT.current);
   }, []);
 
+  const creating = mode === "create";
+  const showProfile = creating && !!prefill;
   const r = rulesOf(pw);
   const n = (r.len ? 1 : 0) + (r.num ? 1 : 0) + (r.sym ? 1 : 0);
   const off = "#E3E7EF";
@@ -69,30 +97,59 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
     c: n >= 3 ? col : off,
     label: !pw ? "" : n >= 3 ? "Strong" : n === 2 ? "Fair" : "Weak",
   };
-  const emailOk = EMAIL_PATTERN.test(email.trim());
+  const nameOk = fullName.trim().length > 1 && fullName.trim().length <= 255;
+  const emailOk = accountEmailOk(email);
+  const phoneOk = accountPhoneOk(phone);
+  const pwOk = pw.length >= 8 && pw.length <= 128;
+  const nameErr = creating && (submitted || tName) && !nameOk ? (fullName.trim().length > 255 ? "Name is too long." : "Enter your full name.") : "";
   const emailErr = (submitted || tEmail) && !emailOk ? "Enter a valid email address." : "";
-  const pwOk = pw.length >= 8;
-  const pwErr = (submitted || tPw) && !pwOk;
+  const phoneErr = creating && (submitted || tPhone) && !phoneOk ? "Enter a valid WhatsApp number with your country code." : "";
+  const pwErr = (submitted || tPw) && !pwOk ? (pw.length > 128 ? "Use 128 characters or fewer." : "Use at least 8 characters.") : "";
   let pw2Err = "";
-  if ((submitted || tPw2) && pw2 && pw2 !== pw) pw2Err = "Passwords don't match.";
-  else if (submitted && !pw2) pw2Err = "Confirm your password.";
+  if (creating && (submitted || tPw2) && pw2 && pw2 !== pw) pw2Err = "Passwords don't match.";
+  else if (creating && submitted && !pw2) pw2Err = "Confirm your password.";
   const pw2Ok = !!pw2 && pw2 === pw && pwOk && !pw2Err;
-  const termsErr = submitted && !terms;
+  const termsErr = creating && submitted && !terms;
+  const firstName = (prefill?.fullName || "").trim().split(/\s+/)[0] || "";
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setFormError("none");
+    setSubmitted(false);
+  }
 
   async function submit(e?: FormEvent) {
     e?.preventDefault();
+    if (busy.current) return;
     setSubmitted(true);
     setFormError("none");
-    if (!emailOk || !pwOk || pw2 !== pw || !terms || status !== "idle" || !applicant) return;
+    const ready = creating ? nameOk && emailOk && phoneOk && pwOk && pw2 === pw && terms : emailOk && pwOk;
+    if (!ready) return;
+
+    busy.current = true;
     setStatus("loading");
-    const result = await createScholarshipAccount({ token, email: email.trim(), password: pw });
-    if (result === "created") {
-      setStatus("done");
+    const result = creating
+      ? await signupCustomerAccount({
+          token,
+          fullName,
+          email,
+          phone,
+          password: pw,
+          ...(prefill ? { city, role, experience } : {}),
+        })
+      : await loginCustomerAccount({ email, password: pw });
+    busy.current = false;
+    setStatus("idle");
+
+    if (result.ok) {
+      setNotice(result.message);
+      setPw("");
+      setPw2("");
+      setSubmitted(false);
       return;
     }
-    setStatus("idle");
-    if (result === "exists") setFormError("exists");
-    else if (result === "invalid") setFormError("invalid");
+    if (result.reason === "account_exists") setFormError("exists");
+    else if (result.reason === "invalid_credentials") setFormError("credentials");
     else setFormError("generic");
   }
 
@@ -103,29 +160,7 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
   }
 
   const pwType = show ? "text" : "password";
-
-  if (!applicant || formError === "invalid") {
-    return (
-      <div className="sch lw" style={{ minHeight: "100vh", overflowX: "clip", position: "relative" }}>
-        <a className="sr" href="#main">Skip to content</a>
-        <header className={`hdr ${scrolled ? "sc" : ""}`}>
-          <div className="wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24, minHeight: 76 }}>
-            <Lockup href={schRoutes.landing} />
-            <a className="navl hide-sm" href={`mailto:${contact.email}`}>Need help? {contact.email}</a>
-          </div>
-        </header>
-        <main id="main">
-          <div className="wrap" style={{ padding: "72px 0 96px", maxWidth: 640 }}>
-            <h1 className="h2">This payment link is missing or has expired.</h1>
-            <p className="lead" style={{ marginTop: 16 }}>
-              <Link className="tlink" href={routes.dubai}>Return to the Dubai programme</Link>
-            </p>
-          </div>
-        </main>
-        <SchFooter />
-      </div>
-    );
-  }
+  const loading = status === "loading";
 
   return (
     <div className="sch lw" style={{ minHeight: "100vh", overflowX: "clip", position: "relative" }}>
@@ -155,7 +190,7 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
               </svg>
             </div>
             <h1 id="h1" className="h1" style={{ fontSize: "clamp(34px, 4.4vw, 56px)", maxWidth: 820 }}>
-              Payment received. You&apos;re in, {applicant.firstName}.
+              {firstName ? <>Payment received. You&apos;re in, {firstName}.</> : <>Payment received. You&apos;re in.</>}
             </h1>
             <p className="lead" style={{ maxWidth: 620 }}>Your scholarship assessment is booked. Create your login to open your dashboard and start.</p>
           </section>
@@ -169,7 +204,7 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
               <div>
                 <div className="rrow"><span>Order ID</span><b className="mono" style={{ fontSize: 15 }}>—</b></div>
                 <div className="rrow"><span>Date</span><b>—</b></div>
-                <div className="rrow"><span>Billed to</span><b style={{ overflowWrap: "anywhere" }}>{email}</b></div>
+                <div className="rrow"><span>Billed to</span><b style={{ overflowWrap: "anywhere" }}>{email || "—"}</b></div>
                 <div className="rrow"><span>Scholarship assessment</span><b>{inr(fees.assessment)}</b></div>
                 <div className="rrow"><span>GST at 18%</span><b>{inr(fees.gst)}</b></div>
                 <div className="rrow" style={{ fontSize: 18 }}>
@@ -181,36 +216,66 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
               <button type="button" className="pb pb-ghost" onClick={invoice} style={{ alignSelf: "flex-start" }}><Download /> Download invoice</button>
               <p className="info">
                 <span style={{ flex: "none", color: "#2857C4" }}><Icon name="mail" size={20} /></span>
-                <span>A copy of this receipt and your GST invoice has been emailed to {email}.</span>
+                <span>A copy of this receipt and your GST invoice has been emailed to {email || "you"}.</span>
               </p>
             </section>
 
             <section className="card formc" aria-labelledby="cl-h" style={{ padding: "clamp(22px, 3vw, 40px)" }}>
               <form onSubmit={submit} noValidate style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <h2 id="cl-h" className="h2" style={{ fontSize: "clamp(26px, 2.6vw, 34px)" }}>Create your login</h2>
-                  <p className="p">You&apos;ll use this to sign in before every round.</p>
+                <div role="tablist" aria-label="Account" style={{ display: "flex", gap: 8 }}>
+                  <button type="button" role="tab" aria-selected={creating} onClick={() => switchMode("create")} style={tabStyle(creating)}>Create account</button>
+                  <button type="button" role="tab" aria-selected={!creating} onClick={() => switchMode("login")} style={tabStyle(!creating)}>Log in</button>
                 </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <h2 id="cl-h" className="h2" style={{ fontSize: "clamp(26px, 2.6vw, 34px)" }}>{creating ? "Create your login" : "Log in"}</h2>
+                  <p className="p">{creating ? "You'll use this to sign in before every round." : "Use the email and password for your account."}</p>
+                </div>
+
+                {token && !prefill && (
+                  <p className="info">This link could not be matched to an application. You can still create an account or log in.</p>
+                )}
 
                 {formError === "exists" && (
                   <div className="alert" role="alert">
                     <span style={{ flex: "none" }}><Icon name="mail" size={20} /></span>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
                       <b>An account with this email already exists.</b>
-                      <Link className="tlink" href={schRoutes.login} style={{ minHeight: 36, color: "#8A1C1F" }}>Log in</Link>
+                      <button type="button" className="tlink" style={textButton} onClick={() => switchMode("login")}>Log in</button>
                     </div>
+                  </div>
+                )}
+                {formError === "credentials" && (
+                  <div className="alert" role="alert">
+                    <span style={{ flex: "none" }}><Icon name="lock" size={20} /></span>
+                    <b>Incorrect email or password.</b>
                   </div>
                 )}
                 {formError === "generic" && (
                   <div className="alert" role="alert">
                     <span style={{ flex: "none" }}><Icon name="wifi" size={20} /></span>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
-                      <b>We couldn&apos;t create your login.</b>
-                      <span>Check your connection and try again.</span>
-                      <button type="button" className="tlink" style={{ minHeight: 36, padding: 0, border: 0, background: "none", color: "#8A1C1F", cursor: "pointer", font: "inherit", fontWeight: 600, textDecoration: "underline" }} onClick={() => submit()}>
-                        Try again
-                      </button>
+                      <b>Something went wrong. Please try again.</b>
+                      <button type="button" className="tlink" style={textButton} onClick={() => submit()}>Try again</button>
                     </div>
+                  </div>
+                )}
+
+                {creating && (
+                  <div className="fld">
+                    <label htmlFor="full-name" style={{ fontSize: 14, fontWeight: 600 }}>Full name</label>
+                    <input
+                      id="full-name"
+                      className={`inp ${nameErr ? "err" : ""}`}
+                      type="text"
+                      autoComplete="name"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      onBlur={() => setTName(true)}
+                      aria-invalid={!!nameErr}
+                      aria-describedby={nameErr ? "name-err" : undefined}
+                    />
+                    {nameErr && <p id="name-err" className="ferr" role="alert">{nameErr}</p>}
                   </div>
                 )}
 
@@ -227,15 +292,45 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
                       onChange={(e) => setEmail(e.target.value)}
                       onBlur={() => setTEmail(true)}
                       aria-invalid={!!emailErr}
-                      aria-describedby={emailErr ? "uid-err" : "uid-h"}
+                      aria-describedby={emailErr ? "uid-err" : creating ? "uid-h" : undefined}
                       style={{ paddingLeft: 42 }}
                     />
                   </div>
                   {emailErr && <p id="uid-err" className="ferr" role="alert">{emailErr}</p>}
                 </label>
-                <p id="uid-h" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: -14, fontSize: 14, color: "#4A5675" }}>
-                  <Icon name="lock" size={16} /> This email is your user ID. You can change it before creating the login.
-                </p>
+                {creating && (
+                  <p id="uid-h" style={{ display: "flex", gap: 8, alignItems: "center", marginTop: -14, fontSize: 14, color: "#4A5675" }}>
+                    <Icon name="lock" size={16} /> This email is your user ID. You can change it before creating the login.
+                  </p>
+                )}
+
+                {creating && (
+                  <div className="fld">
+                    <label htmlFor="phone" style={{ fontSize: 14, fontWeight: 600 }}>Phone</label>
+                    <input
+                      id="phone"
+                      className={`inp ${phoneErr ? "err" : ""}`}
+                      type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      onBlur={() => setTPhone(true)}
+                      aria-invalid={!!phoneErr}
+                      aria-describedby={phoneErr ? "phone-err" : "phone-h"}
+                    />
+                    <p id="phone-h" style={{ fontSize: 14, color: "#4A5675" }}>Include your country code, for example +91 98765 43210.</p>
+                    {phoneErr && <p id="phone-err" className="ferr" role="alert">{phoneErr}</p>}
+                  </div>
+                )}
+
+                {showProfile && (
+                  <>
+                    <ProfileField id="city" label="City" value={city} onChange={setCity} />
+                    <ProfileField id="role" label="Role" value={role} onChange={setRole} />
+                    <ProfileField id="experience" label="Experience" value={experience} onChange={setExperience} />
+                  </>
+                )}
 
                 <div className="fld">
                   <label htmlFor="pw" style={{ fontSize: 14, fontWeight: 600 }}>Password</label>
@@ -244,14 +339,14 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
                       id="pw"
                       className={`inp ${pwErr ? "err" : ""}`}
                       type={pwType}
-                      autoComplete="new-password"
+                      autoComplete={creating ? "new-password" : "current-password"}
                       value={pw}
                       onChange={(e) => { setPw(e.target.value); }}
                       onBlur={() => pw && setTPw(true)}
-                      aria-invalid={pwErr}
-                      aria-describedby={pwErr ? "pw-rules pw-err" : "pw-rules"}
+                      aria-invalid={!!pwErr}
+                      aria-describedby={pwErr ? "pw-err" : creating ? "pw-rules" : undefined}
                     />
-                    <button type="button" className="eye" aria-label="Show password" aria-pressed={show} onClick={() => setShow((v) => !v)}>
+                    <button type="button" className="eye" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow((v) => !v)}>
                       {show ? (
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M3 3l18 18" />
@@ -266,83 +361,78 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
                       )}
                     </button>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
-                    <div className="seg" style={{ flex: 1 }} aria-hidden="true">
-                      <i style={{ background: seg.a }} /><i style={{ background: seg.b }} /><i style={{ background: seg.c }} />
+                  {creating && (
+                    <>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
+                        <div className="seg" style={{ flex: 1 }} aria-hidden="true">
+                          <i style={{ background: seg.a }} /><i style={{ background: seg.b }} /><i style={{ background: seg.c }} />
+                        </div>
+                        <span aria-live="polite" style={{ minWidth: 56, textAlign: "right", fontSize: 14, fontWeight: 600, color: col }}>{seg.label}</span>
+                      </div>
+                      <div id="pw-rules" style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
+                        {([["len", "8+ characters"], ["num", "1 number"], ["sym", "1 symbol"]] as const).map(([k, label]) => (
+                          <span key={k} className={`rule ${r[k] ? "met" : ""}`}>{r[k] ? <Check /> : <Ring />}{label}</span>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {pwErr && <p id="pw-err" className="ferr" role="alert">{pwErr}</p>}
+                </div>
+
+                {creating && (
+                  <div className="fld">
+                    <label htmlFor="pw2" style={{ fontSize: 14, fontWeight: 600 }}>Confirm password</label>
+                    <div className="pwwrap">
+                      <input
+                        id="pw2"
+                        className={`inp ${pw2Err ? "err" : ""}`}
+                        type={pwType}
+                        autoComplete="new-password"
+                        value={pw2}
+                        onChange={(e) => setPw2(e.target.value)}
+                        onBlur={() => pw2 && setTPw2(true)}
+                        aria-invalid={!!pw2Err}
+                        aria-describedby={pw2Err ? "pw2-err" : undefined}
+                      />
                     </div>
-                    <span aria-live="polite" style={{ minWidth: 56, textAlign: "right", fontSize: 14, fontWeight: 600, color: col }}>{seg.label}</span>
+                    {pw2Err && <p id="pw2-err" className="ferr" role="alert">{pw2Err}</p>}
+                    {pw2Ok && <p className="ok" style={{ fontSize: 14, fontWeight: 500, display: "flex", gap: 6, alignItems: "center" }}><Check stroke={2} /> Passwords match</p>}
                   </div>
-                  <div id="pw-rules" style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
-                    {([["len", "8+ characters"], ["num", "1 number"], ["sym", "1 symbol"]] as const).map(([k, label]) => (
-                      <span key={k} className={`rule ${r[k] ? "met" : ""}`}>{r[k] ? <Check /> : <Ring />}{label}</span>
-                    ))}
+                )}
+
+                {creating && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <label className="cbx">
+                      <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-describedby={termsErr ? "terms-err" : undefined} aria-invalid={termsErr} />
+                      <span>
+                        I agree to the <Link className="tlink" style={inlineLink} href={routes.terms}>Terms of Service</Link> and{" "}
+                        <Link className="tlink" style={inlineLink} href={routes.privacy}>Privacy Policy</Link>.
+                      </span>
+                    </label>
+                    {termsErr && <p id="terms-err" className="ferr" role="alert" style={{ paddingLeft: 34 }}>Please accept the terms to continue.</p>}
                   </div>
-                  {pwErr && <p id="pw-err" className="ferr" role="alert">Use at least 8 characters.</p>}
-                </div>
+                )}
 
-                <div className="fld">
-                  <label htmlFor="pw2" style={{ fontSize: 14, fontWeight: 600 }}>Confirm password</label>
-                  <div className="pwwrap">
-                    <input
-                      id="pw2"
-                      className={`inp ${pw2Err ? "err" : ""}`}
-                      type={pwType}
-                      autoComplete="new-password"
-                      value={pw2}
-                      onChange={(e) => setPw2(e.target.value)}
-                      onBlur={() => pw2 && setTPw2(true)}
-                      aria-invalid={!!pw2Err}
-                      aria-describedby={pw2Err ? "pw2-err" : undefined}
-                    />
-                  </div>
-                  {pw2Err && <p id="pw2-err" className="ferr" role="alert">{pw2Err}</p>}
-                  {pw2Ok && <p className="ok" style={{ fontSize: 14, fontWeight: 500, display: "flex", gap: 6, alignItems: "center" }}><Check stroke={2} /> Passwords match</p>}
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label className="cbx">
-                    <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-describedby={termsErr ? "terms-err" : undefined} aria-invalid={termsErr} />
-                    <span>
-                      I agree to the <Link className="tlink" style={inlineLink} href={routes.terms}>Terms of Service</Link> and{" "}
-                      <Link className="tlink" style={inlineLink} href={routes.privacy}>Privacy Policy</Link>.
-                    </span>
-                  </label>
-                  {termsErr && <p id="terms-err" className="ferr" role="alert" style={{ paddingLeft: 34 }}>Please accept the terms to continue.</p>}
-                </div>
-
-                {schConfig.emailVerificationRequired !== false && (
+                {creating && schConfig.emailVerificationRequired !== false && (
                   <p className="info">
                     <span style={{ flex: "none", color: "#2857C4" }}><Icon name="mail" size={20} /></span>
                     <span>
-                      We&apos;ll send a verification link to {email}.{" "}
+                      We&apos;ll send a verification link to {email || "you"}.{" "}
                       <Tbc value={schConfig.emailVerificationRequired === null ? null : ""} label="confirm if verification is required" />
                     </span>
                   </p>
                 )}
 
-                {status === "idle" && (
-                  <button type="submit" className="pb pb-blue" style={{ width: "100%", minHeight: 56, fontSize: 17 }}>
-                    Create login &amp; continue <ArrowIcon />
-                  </button>
-                )}
-                {status === "loading" && (
-                  <button type="button" className="pb pb-blue" disabled aria-busy="true" style={{ width: "100%", minHeight: 56, fontSize: 17 }}>
-                    <span className="spin" aria-hidden="true" />
-                    Creating your login…
-                  </button>
-                )}
-                {status === "done" && (
-                  <div role="status" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                    <div className="pb" style={{ width: "100%", minHeight: 56, fontSize: 17, background: "#17766E", color: "#FFFFFF" }}>
-                      <Check size={20} stroke={2.4} /> Your account is ready.
-                    </div>
-                    <Link className="pb pb-blue" href={schRoutes.login} style={{ width: "100%", minHeight: 56, fontSize: 17 }}>
-                      Log in to Surely Placed <ArrowIcon />
-                    </Link>
-                  </div>
-                )}
+                <button type="submit" className="pb pb-blue" disabled={loading} aria-busy={loading} style={{ width: "100%", minHeight: 56, fontSize: 17, opacity: loading ? 0.7 : 1 }}>
+                  {loading ? <span className="spin" aria-hidden="true" /> : null}
+                  {loading ? (creating ? "Creating your account…" : "Logging in…") : creating ? <>Create account <ArrowIcon /></> : <>Log in <ArrowIcon /></>}
+                </button>
                 <p style={{ textAlign: "center", fontSize: 15, color: "#4A5675" }}>
-                  Already created your login? <Link className="tlink" style={inlineLink} href={schRoutes.login}>Log in</Link>
+                  {creating ? (
+                    <>Already created your login? <button type="button" className="tlink" style={{ ...inlineLink, ...textButton, color: "#2857C4" }} onClick={() => switchMode("login")}>Log in</button></>
+                  ) : (
+                    <>New here? <button type="button" className="tlink" style={{ ...inlineLink, ...textButton, color: "#2857C4" }} onClick={() => switchMode("create")}>Create account</button></>
+                  )}
                 </p>
               </form>
             </section>
@@ -357,6 +447,39 @@ export function PaymentSuccess({ token, applicant }: { token: string; applicant:
           <Download size={18} /> {toast}
         </div>
       )}
+
+      <Dialog
+        open={!!notice}
+        title="Signed in"
+        onClose={() => setNotice("")}
+        footer={<button type="button" className="pb pb-blue" onClick={() => setNotice("")}>Close</button>}
+      >
+        {notice}
+      </Dialog>
+    </div>
+  );
+}
+
+function tabStyle(selected: boolean): CSSProperties {
+  return {
+    minHeight: 40,
+    padding: "0 16px",
+    borderRadius: 999,
+    border: selected ? "1px solid #2857C4" : "1px solid #D5DCEC",
+    background: selected ? "#2857C4" : "#FFFFFF",
+    color: selected ? "#FFFFFF" : "#0E1B3D",
+    font: "inherit",
+    fontWeight: 600,
+    fontSize: 14,
+    cursor: "pointer",
+  };
+}
+
+function ProfileField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <div className="fld">
+      <label htmlFor={id} style={{ fontSize: 14, fontWeight: 600 }}>{label}</label>
+      <input id={id} className="inp" type="text" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
