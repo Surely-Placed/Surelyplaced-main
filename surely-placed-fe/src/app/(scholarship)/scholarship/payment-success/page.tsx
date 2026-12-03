@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PaymentSuccess } from "@/components/scholarship/success/PaymentSuccess";
-import { loadScholarshipApplicant } from "@/lib/scholarship/applicant";
+import { loadAccountPrefill } from "@/lib/customerAccounts";
 
 export const metadata: Metadata = {
   title: { absolute: "Payment received | Surely Placed × Prepn.ai" },
@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   const params = await searchParams;
   const token = typeof params.token === "string" ? params.token : "";
-  const applicant = await loadScholarshipApplicant(token);
-  return <PaymentSuccess token={token} applicant={applicant} />;
+  const prefill = await loadAccountPrefill(token);
+  return <PaymentSuccess token={token} prefill={prefill} />;
 }
