@@ -103,7 +103,7 @@ export function useApplication() {
   const valid1 = v1.name && v1.email && v1.phone;
   const v2 = {
     city: f.city.trim().length > 1,
-    linkedin: /linkedin\.com\//i.test(f.linkedin),
+    linkedin: !f.linkedin.trim() || /linkedin\.com\//i.test(f.linkedin),
     selects: !!(f.role && f.exp && f.notice && f.heard),
     consent: !!f.consent,
     feeAck: !!f.feeAck,
@@ -185,7 +185,7 @@ export function useApplication() {
     },
     e2: {
       city: err2 && !v2.city ? "Enter your city and country" : "",
-      linkedin: err2 && !v2.linkedin ? "Paste your LinkedIn profile URL" : "",
+      linkedin: err2 && !v2.linkedin ? "Enter a valid LinkedIn URL, or leave it blank" : "",
       selects: err2 && !v2.selects,
       consent: err2 && !v2.consent,
       feeAck: err2 && !v2.feeAck,

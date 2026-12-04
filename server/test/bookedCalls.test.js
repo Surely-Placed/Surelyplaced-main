@@ -68,6 +68,17 @@ describe('Book A Call callback validation', () => {
     assert.equal(v.timezone, 'Asia/Dubai');
   });
 
+  test('Dubai application with a blank LinkedIn (optional) still validates', () => {
+    const v = validateCallbackRequest({
+      ...validPayload,
+      source: '/dubai',
+      details: { City: 'Dubai', LinkedIn: '', Role: 'Software engineer' },
+    });
+    assert.deepEqual(v.errors, {});
+    assert.equal('LinkedIn' in v.details, false);
+    assert.equal(v.details.City, 'Dubai');
+  });
+
   test('accepts 00 international prefix', () => {
     const v = validateCallbackRequest({ ...validPayload, mobile: '0044 7911 123456' });
     assert.equal(v.mobile, '+447911123456');
