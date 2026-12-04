@@ -28,14 +28,20 @@ const textKeys: TextKey[] = ["name", "email", "cc", "phone", "city", "role", "ex
 const fmtSize = (b: number) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 const labelOf = (opts: { label: string; value: string }[], v: string) => opts.find((o) => o.value === v)?.label || v;
 
-/** Saves a step of the eligibility form to dubai_eligibility_leads. Never throws; resolves to the lead id or null. */
-async function saveLead(step: "step1" | "step2", body: Record<string, unknown>): Promise<string | null> {
+/**
+ * Saves a step of the eligibility form to dubai_eligibility_leads. Never throws; resolves to the lead id or null.
+ * With a resume, the step is sent as multipart and the server uploads the file to Google Drive.
+ */
+async function saveLead(step: "step1" | "step2", body: Record<string, unknown>, resume?: File): Promise<string | null> {
   try {
-    const res = await fetch(`${apiBaseUrl()}/api/dubai-eligibility-leads/${step}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    let init: RequestInit = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    if (resume) {
+      const form = new FormData();
+      for (const [k, v] of Object.entries(body)) if (v !== null && v !== undefined) form.append(k, String(v));
+      form.append("resume", resume, resume.name);
+      init = { method: "POST", body: form };
+    }
+    const res = await fetch(`${apiBaseUrl()}/api/dubai-eligibility-leads/${step}`, init);
     if (!res.ok) return null;
     const data = (await res.json()) as { id?: string };
     return data.id || null;
@@ -226,7 +232,7 @@ export function useApplication() {
           feeAck: f.feeAck,
           sms: f.sms,
           resumeFilename: cv.name,
-        })
+        }, cv)
       );
       const payload: BookCallRequest = {
         name: f.name,

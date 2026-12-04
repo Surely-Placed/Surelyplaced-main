@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import db, { table } from '../db.js';
+import { detectResumeType, RESUME_TYPES } from '../utils/resumeFile.js';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +40,54 @@ export function syncDubaiLeadToSheet(row) {
     .catch((err) => console.error(`[dubaiLeads] Sheet webhook failed for lead ${row.id}:`, err?.message || err));
 }
 
+/** Drive file name: <name>_<phone>.<ext>, letters/digits only in the name and digits only in the phone. */
+function resumeDriveFileName(lead, type) {
+  const name = String(lead.name || '').replace(/[^A-Za-z0-9]+/g, '') || 'resume';
+  const phone = String(lead.mobile || lead.phone || '').replace(/\D+/g, '');
+  return `${phone ? `${name}_${phone}` : name}.${RESUME_TYPES[type].ext}`;
+}
+
+/**
+ * Uploads the resume to the Dubai Drive folder through the Apps Script ("uploadResume").
+ * Resolves to the Drive file URL, or null on any failure (logged, never thrown).
+ */
+async function uploadResumeToDrive(lead, file) {
+  const { webhookUrl } = config.dubaiLeadsSheet;
+  if (!webhookUrl || !file?.buffer) return null;
+  const type = detectResumeType(file.buffer);
+  if (!type) {
+    console.error(`[dubaiLeads] Resume for lead ${lead.id} is not a valid pdf/doc/docx; skipped Drive upload`);
+    return null;
+  }
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(60000),
+      body: JSON.stringify({
+        action: 'uploadResume',
+        fileName: resumeDriveFileName(lead, type),
+        mimeType: RESUME_TYPES[type].mime,
+        content: file.buffer.toString('base64'),
+      }),
+    });
+    const text = await res.text().catch(() => '');
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {}
+    if (!res.ok || !data?.ok || !data.url) {
+      console.error(`[dubaiLeads] Drive resume upload failed for lead ${lead.id}: HTTP ${res.status} ${text.slice(0, 200)}`);
+      return null;
+    }
+    return String(data.url).slice(0, 500);
+  } catch (err) {
+    console.error(`[dubaiLeads] Drive resume upload failed for lead ${lead.id}:`, err?.message || err);
+    return null;
+  }
+}
+
 export async function saveDubaiLeadStep1(body = {}) {
   const name = str(body.name, 255);
   const email = String(body.email || '').trim().toLowerCase();
@@ -59,7 +108,7 @@ export async function saveDubaiLeadStep1(body = {}) {
   return row;
 }
 
-export async function saveDubaiLeadStep2(body = {}) {
+export async function saveDubaiLeadStep2(body = {}, file = null) {
   const id = typeof body.id === 'string' && UUID_PATTERN.test(body.id) ? body.id : null;
   const email = String(body.email || '').trim().toLowerCase();
   if (!id && !EMAIL_PATTERN.test(email)) throw httpError(400, 'invalid_input');
@@ -84,6 +133,8 @@ export async function saveDubaiLeadStep2(body = {}) {
     target = await table('dubai_eligibility_leads').where({ email }).orderBy('created_at', 'desc').first();
   }
   if (!target) throw httpError(404, 'not_found');
+
+  if (file) update.resume_url = (await uploadResumeToDrive(target, file)) || '';
 
   const [row] = await table('dubai_eligibility_leads').where({ id: target.id }).update(update).returning('*');
   syncDubaiLeadToSheet(row);

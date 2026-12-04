@@ -2,38 +2,66 @@
  * Google Apps Script (Code.gs) for the "Surelyplaced Dubai Programme Leads" sheet, tab "Leads".
  * Paste into Extensions > Apps Script, then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *
- * The server POSTs { lead } after each /dubai eligibility step. Rows are upserted by lead id,
- * so step 2 updates the row written by step 1.
+ * Every POST carries { action }:
+ * - action "uploadResume" { fileName, mimeType, content (base64) }: saves the resume to the Dubai Drive folder,
+ *   shares it as "anyone with the link can view" and returns { ok, url }.
+ * - otherwise { lead }: rows are upserted by lead id, so step 2 updates the row written by step 1.
  */
 var SHEET_NAME = 'Leads';
+var RESUME_FOLDER_ID = '1i938bR-lLP4RlmtOoPtWQpYNIIb01gqE';
 var HEADERS = [
   'lead id', 'timestamp', 'step',
   'name', 'email', 'country_code', 'phone', 'mobile',
   'city', 'role', 'experience', 'linkedin_url', 'notice_period', 'heard_from',
   'contact_consent', 'fee_ack', 'sms_consent', 'resume_filename',
   'source', 'created_at', 'updated_at',
+  'Resume Link',
 ];
+var HEADER_FIELDS = { 'Resume Link': 'resume_url' };
 
 function doPost(e) {
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'uploadResume') return uploadResume(body);
+    return syncLead(body.lead || {});
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  }
+}
+
+function uploadResume(body) {
+  if (!body.content || !body.fileName) return json({ ok: false, error: 'missing_file' });
+  var blob = Utilities.newBlob(
+    Utilities.base64Decode(body.content),
+    body.mimeType || 'application/octet-stream',
+    String(body.fileName)
+  );
+  var file = DriveApp.getFolderById(RESUME_FOLDER_ID).createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return json({ ok: true, url: file.getUrl(), id: file.getId() });
+}
+
+function syncLead(lead) {
+  if (!lead.id) return json({ ok: false, error: 'missing_id' });
+
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    var lead = body.lead || {};
-    if (!lead.id) return json({ ok: false, error: 'missing_id' });
-
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(HEADERS);
       sheet.setFrozenRows(1);
+    } else if (sheet.getLastColumn() < HEADERS.length) {
+      // Existing sheet: add any new header (e.g. "Resume Link") without touching existing columns.
+      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     }
 
     var row = HEADERS.map(function (h) {
       if (h === 'lead id') return lead.id;
       if (h === 'timestamp') return new Date();
       if (h === 'step') return lead.step_completed;
-      var v = lead[h];
+      var v = lead[HEADER_FIELDS[h] || h];
       return v === null || v === undefined ? '' : v;
     });
 
@@ -49,8 +77,6 @@ function doPost(e) {
     else sheet.appendRow(row);
 
     return json({ ok: true, row: found || sheet.getLastRow() });
-  } catch (err) {
-    return json({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
