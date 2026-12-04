@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { detectTimezone, normalizeWhatsApp, type BookCallRequest } from "@/lib/bookCall";
+import { apiBaseUrl, detectTimezone, normalizeWhatsApp, type BookCallRequest } from "@/lib/bookCall";
 import { routes } from "@/lib/site";
 import { useBookCallSubmit } from "@/lib/useBookCallSubmit";
 import { closeAt, expOpts, heardOpts, noticeOpts, roleOpts } from "./data";
@@ -27,6 +27,22 @@ const textKeys: TextKey[] = ["name", "email", "cc", "phone", "city", "role", "ex
 
 const fmtSize = (b: number) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 const labelOf = (opts: { label: string; value: string }[], v: string) => opts.find((o) => o.value === v)?.label || v;
+
+/** Saves a step of the eligibility form to dubai_eligibility_leads. Never throws; resolves to the lead id or null. */
+async function saveLead(step: "step1" | "step2", body: Record<string, unknown>): Promise<string | null> {
+  try {
+    const res = await fetch(`${apiBaseUrl()}/api/dubai-eligibility-leads/${step}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id?: string };
+    return data.id || null;
+  } catch {
+    return null;
+  }
+}
 
 /** sessionStorage key used to prefill the Book A Call dialog on /dubai/thank-you. */
 export const APPLICANT_KEY = "sp_dubai_applicant";
@@ -62,6 +78,7 @@ export function useApplication() {
   const request = useBookCallSubmit();
   const done = request.status === "success";
   const goTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lead = useRef<{ key: string; id: Promise<string | null> } | null>(null);
 
   useEffect(() => {
     setNow(Date.now());
@@ -179,6 +196,10 @@ export function useApplication() {
         setErr1(true);
         return false;
       }
+      const key = [f.name.trim(), f.email.trim().toLowerCase(), mobile].join("|");
+      if (lead.current?.key !== key) {
+        lead.current = { key, id: saveLead("step1", { name: f.name.trim(), email: f.email.trim(), cc: f.cc, phone: f.phone.trim(), mobile, source: routes.dubai }) };
+      }
       setErr1(false);
       setStep(2);
       return true;
@@ -190,6 +211,23 @@ export function useApplication() {
         return;
       }
       setErr2(false);
+      const leadId = lead.current?.id ?? Promise.resolve(null);
+      void leadId.then((id) =>
+        saveLead("step2", {
+          id,
+          email: f.email.trim(),
+          city: f.city.trim(),
+          role: labelOf(roleOpts, f.role),
+          exp: labelOf(expOpts, f.exp),
+          linkedin: f.linkedin.trim(),
+          notice: labelOf(noticeOpts, f.notice),
+          heard: labelOf(heardOpts, f.heard),
+          consent: f.consent,
+          feeAck: f.feeAck,
+          sms: f.sms,
+          resumeFilename: cv.name,
+        })
+      );
       const payload: BookCallRequest = {
         name: f.name,
         email: f.email,
