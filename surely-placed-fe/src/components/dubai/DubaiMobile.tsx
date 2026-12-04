@@ -155,7 +155,7 @@ export function DubaiMobile({ app }: { app: Application }) {
                 <Input label="Current city and country" placeholder="e.g. Pune, India" value={f.city} onChange={on.city} error={e2.city} />
                 <Select label="Current role" placeholder="Choose your track" value={f.role} onChange={on.role} options={roleOpts} />
                 <Select label="Years of experience" placeholder="Choose one" value={f.exp} onChange={on.exp} options={expOpts} />
-                <Input label="LinkedIn profile URL" placeholder="linkedin.com/in/your-name" value={f.linkedin} onChange={on.linkedin} error={e2.linkedin} />
+                <Input label="LinkedIn profile URL (optional)" placeholder="linkedin.com/in/your-name" value={f.linkedin} onChange={on.linkedin} error={e2.linkedin} />
                 <Select label="Notice period" placeholder="Choose one" value={f.notice} onChange={on.notice} options={noticeOpts} />
                 <Select label="How did you hear about us?" placeholder="Choose one" value={f.heard} onChange={on.heard} options={heardOpts} />
                 <CvField cv={cvField} helpId="m-cv-help" padding={16} help="Tap to choose a file. PDF or Word, up to 5\u00A0MB." />
