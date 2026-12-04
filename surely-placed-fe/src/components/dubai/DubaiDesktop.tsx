@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Badge, Button, Checkbox, Input, Select } from "@/components/ds";
 import { SmsConsentField } from "@/components/site/SmsConsentField";
 import { useAccordion, useScrollFrame } from "@/components/site/hooks";
-import { SiteHeader } from "@/components/site/SiteHeader";
 import { blob, contact, media, routes } from "@/lib/site";
 import { ccOpts, cohortSize, expOpts, faqs, fee, heardOpts, included, noticeOpts, roleOpts, selectionSteps, tracks } from "./data";
 import { AllIncluded, HeroFacts, Investment, RiskOnUs } from "./Investment";
@@ -179,13 +178,12 @@ export function DubaiDesktop({ app }: { app: Application }) {
 
   return (
     <div className="db-desk">
-      <SiteHeader />
       {/* ============ HEADER ============ */}
       <header
         className="sp-sticky-hdr"
         style={{
           position: "sticky",
-          top: 72,
+          top: 0,
           zIndex: 50,
           background: "rgba(242,242,242,0.96)",
           borderBottom: "1px solid #DDE2EC",

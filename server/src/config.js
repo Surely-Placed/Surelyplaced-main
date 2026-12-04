@@ -94,6 +94,13 @@ export const config = {
     // HMAC secret for Dubai scholarship payment links. Required before those emails can be signed.
     tokenSecret: optionalEnv('SCHOLARSHIP_TOKEN_SECRET'),
   },
+  dubai: {
+    // Where the Dubai payment email button points: 'thankyou' (default) or 'payment' (signed /scholarship link).
+    step1EmailLinkMode: optionalEnv('DUBAI_STEP1_EMAIL_LINK_MODE', 'thankyou'),
+  },
+  dubaiLeadsSheet: {
+    webhookUrl: optionalEnv('GSHEET_WEBHOOK_URL'),
+  },
   smsConsentCrm: {
     webhookUrl: optionalEnv('SMS_CONSENT_CRM_WEBHOOK_URL'),
   },

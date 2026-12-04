@@ -174,7 +174,7 @@ export function buildBookCallPayload(req: BookCallRequest) {
   };
 }
 
-function apiBaseUrl(): string {
+export function apiBaseUrl(): string {
   const url = process.env.NEXT_PUBLIC_PAYMENTS_API_URL || "http://localhost:8080";
   return url.replace(/\/$/, "");
 }
