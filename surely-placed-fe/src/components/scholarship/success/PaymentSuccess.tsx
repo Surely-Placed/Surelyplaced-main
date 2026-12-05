@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import "@/app/styles/sch-success.css";
 import { Dialog } from "@/components/ds";
 import { contact, routes } from "@/lib/site";
-import { fees, inr, schConfig, schRoutes } from "@/lib/scholarship/config";
+import { inrExact, schConfig, schRoutes } from "@/lib/scholarship/config";
+import type { AssessmentPrice } from "@/components/scholarship/landing/data";
 import {
   accountEmailOk,
   accountPhoneOk,
@@ -54,7 +55,17 @@ const textButton: CSSProperties = {
 type Mode = "create" | "login";
 type FormError = "none" | "generic" | "exists" | "credentials";
 
-export function PaymentSuccess({ token, prefill }: { token: string; prefill: AccountPrefill | null }) {
+export function PaymentSuccess({
+  token,
+  prefill,
+  price,
+  orderId,
+}: {
+  token: string;
+  prefill: AccountPrefill | null;
+  price: Pick<AssessmentPrice, "base" | "gst" | "total"> | null;
+  orderId?: string;
+}) {
   const [mode, setMode] = useState<Mode>("create");
   const [fullName, setFullName] = useState(prefill?.fullName ?? "");
   const [email, setEmail] = useState(prefill?.email ?? "");
@@ -161,6 +172,9 @@ export function PaymentSuccess({ token, prefill }: { token: string; prefill: Acc
 
   const pwType = show ? "text" : "password";
   const loading = status === "loading";
+  const baseLabel = price ? inrExact(price.base) : "—";
+  const gstLabel = price ? inrExact(price.gst) : "—";
+  const totalLabel = price ? inrExact(price.total) : "—";
 
   return (
     <div className="sch lw" style={{ minHeight: "100vh", overflowX: "clip", position: "relative" }}>
@@ -202,14 +216,14 @@ export function PaymentSuccess({ token, prefill }: { token: string; prefill: Acc
                 <span className="pill-st" style={{ background: "rgba(56,189,177,.14)", color: "#0F766E" }}><Check size={14} stroke={2.4} /> Paid</span>
               </div>
               <div>
-                <div className="rrow"><span>Order ID</span><b className="mono" style={{ fontSize: 15 }}>—</b></div>
+                <div className="rrow"><span>Order ID</span><b className="mono" style={{ fontSize: 15 }}>{orderId || "—"}</b></div>
                 <div className="rrow"><span>Date</span><b>—</b></div>
                 <div className="rrow"><span>Billed to</span><b style={{ overflowWrap: "anywhere" }}>{email || "—"}</b></div>
-                <div className="rrow"><span>Scholarship assessment</span><b>{inr(fees.assessment)}</b></div>
-                <div className="rrow"><span>GST at 18%</span><b>{inr(fees.gst)}</b></div>
+                <div className="rrow"><span>Scholarship assessment</span><b>{baseLabel}</b></div>
+                <div className="rrow"><span>GST at 18%</span><b>{gstLabel}</b></div>
                 <div className="rrow" style={{ fontSize: 18 }}>
                   <span style={{ color: "#0E1B3D", fontWeight: 600 }}>Total paid</span>
-                  <b style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{inr(fees.total)}</b>
+                  <b style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{totalLabel}</b>
                 </div>
                 <div className="rrow"><span>GSTIN</span><b><Tbc value={schConfig.gstin} label="GSTIN" /></b></div>
               </div>

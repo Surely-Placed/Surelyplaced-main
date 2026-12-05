@@ -5,30 +5,32 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import "@/app/styles/sch-landing.css";
 import { routes } from "@/lib/site";
-import { fees, inr, schConfig, schRoutes, tbcHints } from "@/lib/scholarship/config";
+import { fees, inr, inrExact, schConfig, schRoutes, tbcHints } from "@/lib/scholarship/config";
+import { accountEmailOk, accountPhoneOk, type AccountPrefill } from "@/lib/customerAccounts";
 import { scrollToId, useAccordion, useReducedMotion, useReveal, useScrollFrame } from "@/components/site/hooks";
+import { useRazorpayCheckout } from "@/lib/scholarship/useRazorpayCheckout";
+import type { RazorpayQuote } from "@/lib/scholarship/razorpay";
 import { ArrowIcon, Icon, Lockup, Tbc, schMedia, type IconName } from "../ui";
 import { SchFooter } from "../SchFooter";
-import { visibleFaqs } from "./data";
+import { PaymentSuccess } from "../success/PaymentSuccess";
+import { applyAssessmentPrice, visibleFaqs } from "./data";
 
-const startLabel = `Start Now · ${inr(fees.assessment)} + GST`;
 const showSch = schConfig.showScholarshipContent;
 
 export type ScholarshipApplicant = { firstName: string; email: string };
 
-function PayCta({ className, children, successHref }: { className: string; children: React.ReactNode; successHref: string }) {
-  // TODO: integrate payment gateway
+function PayCta({ className, children, onPay, disabled }: { className: string; children: React.ReactNode; onPay: () => void; disabled: boolean }) {
   return (
-    <button type="button" className={className} disabled data-success-href={successHref}>
+    <button type="button" className={className} onClick={onPay} disabled={disabled} style={{ opacity: disabled ? 0.6 : 1 }}>
       {children}
     </button>
   );
 }
 
-function StartNow({ successHref }: { successHref: string }) {
+function StartNow({ onPay, disabled, label }: { onPay: () => void; disabled: boolean; label: string }) {
   return (
-    <PayCta className="pb pb-bridge" successHref={successHref}>
-      {startLabel} <ArrowIcon />
+    <PayCta className="pb pb-bridge" onPay={onPay} disabled={disabled}>
+      {label} <ArrowIcon />
     </PayCta>
   );
 }
@@ -73,9 +75,18 @@ const steps: { title: React.ReactNode; body: string }[] = [
 const chipStyle = { minHeight: 32, fontSize: 13 };
 const allRoundsSet = Object.values(schConfig.rounds).every((r) => r.duration !== null);
 
-export function Landing({ token, applicant }: { token: string; applicant: ScholarshipApplicant | null }) {
+export function Landing({
+  token,
+  applicant,
+  quote,
+  prefill,
+}: {
+  token: string;
+  applicant: ScholarshipApplicant | null;
+  quote: RazorpayQuote | null;
+  prefill: AccountPrefill | null;
+}) {
   const root = useRef<HTMLDivElement>(null);
-  const successHref = `${schRoutes.paymentSuccess}?token=${encodeURIComponent(token)}`;
   const tl = useRef<HTMLDivElement>(null);
   const tlFill = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
@@ -83,6 +94,14 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
   const [score, setScore] = useState(92);
   const [stepOn, setStepOn] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [payEmail, setPayEmail] = useState("");
+  const [payPhone, setPayPhone] = useState("");
+  const checkout = useRazorpayCheckout({
+    token,
+    initialPaid: Boolean(quote?.paid),
+    initialPrefill: prefill,
+    initialOrderId: quote?.gatewayOrderId || "",
+  });
   useReveal(root);
 
   useEffect(() => {
@@ -112,6 +131,20 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
   };
 
   const c = calc(score);
+  const price = quote?.price ?? null;
+  const lead = quote?.lead ?? null;
+  const baseLabel = price ? inrExact(price.base) : "—";
+  const gstLabel = price ? inrExact(price.gst) : "—";
+  const totalLabel = price ? inrExact(price.total) : "—";
+  const gstPercent = price ? Math.round(price.gstRate * 100) : 18;
+  const startLabel = price ? `Start Now · ${baseLabel} + GST` : "Start Now";
+  const faqs = applyAssessmentPrice(visibleFaqs, price);
+  const visitor = lead?.email
+    ? { firstName: (lead.name || applicant?.firstName || "").trim().split(/\s+/)[0], email: lead.email }
+    : applicant;
+  const manualOk = accountEmailOk(payEmail) && accountPhoneOk(payPhone);
+  const canPay = Boolean(price) && (Boolean(lead) || manualOk) && !checkout.busy;
+  const pay = () => checkout.pay(lead ? undefined : { email: payEmail, phone: payPhone });
   const navItems: [string, string][] = [
     ["how", "How it works"],
     ["rounds", "Rounds"],
@@ -119,6 +152,10 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
     ["fees", "Fees"],
     ["faq", "FAQ"],
   ];
+
+  if (checkout.paid) {
+    return <PaymentSuccess token={token} prefill={checkout.prefill} price={price} orderId={checkout.orderId || undefined} />;
+  }
 
   return (
     <div ref={root} className="sch lw" style={{ minHeight: "100vh", overflowX: "clip", position: "relative" }}>
@@ -133,7 +170,7 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
           </nav>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Link className="navl" href={schRoutes.login}>Log in</Link>
-            <PayCta className="pb pb-ink pb-sm hide-sm" successHref={successHref}>Start Now</PayCta>
+            <PayCta className="pb pb-ink pb-sm hide-sm" onPay={pay} disabled={!canPay}>Start Now</PayCta>
           </div>
         </div>
       </header>
@@ -144,9 +181,9 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
           <div aria-hidden="true" style={{ position: "absolute", right: "-10%", top: "-10%", width: "60%", height: "90%", background: "radial-gradient(closest-side, rgba(139,92,246,.12), rgba(139,92,246,0))", pointerEvents: "none" }} />
           <div className="wrap hgrid" style={{ position: "relative" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-              {applicant ? (
+              {visitor ? (
                 <p className="vin" style={{ font: "600 18px var(--font-poppins), sans-serif", color: "#0E1B3D" }}>
-                  Welcome, {applicant.firstName}. Continue as {applicant.email}.
+                  Welcome, {visitor.firstName}. Continue as {visitor.email}.
                 </p>
               ) : (
                 <p role="alert" style={{ font: "600 16px var(--font-jost), sans-serif", color: "#8A1C1F", lineHeight: 1.5 }}>
@@ -156,6 +193,33 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
                   </Link>
                 </p>
               )}
+              {!lead && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
+                  <p style={{ fontSize: 15, color: "#4A5675", lineHeight: 1.5 }}>Pay with the email and phone you used on your application.</p>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
+                    Email
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      value={payEmail}
+                      onChange={(e) => setPayEmail(e.target.value)}
+                      style={{ minHeight: 48, borderRadius: 12, border: "1px solid #D5DCEC", padding: "0 14px", font: "inherit", fontWeight: 400 }}
+                    />
+                  </label>
+                  <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
+                    Phone
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      placeholder="+91 98765 43210"
+                      value={payPhone}
+                      onChange={(e) => setPayPhone(e.target.value)}
+                      style={{ minHeight: 48, borderRadius: 12, border: "1px solid #D5DCEC", padding: "0 14px", font: "inherit", fontWeight: 400 }}
+                    />
+                  </label>
+                </div>
+              )}
               <p className="eyb" style={{ lineHeight: 1.6, maxWidth: 560 }}>Dubai Residency Job Migration Programme · Scholarship Assessment</p>
               <h1 id="h1" className="h1">
                 Your score decides your <span className="hl">scholarship</span>.
@@ -164,11 +228,17 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
                 One assessment, three interview rounds, a detailed report and a mentor mock interview. Your final score unlocks scholarships of up to 100% on the programme&apos;s upfront fee.
               </p>
               <div className="hero-ctas" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, marginTop: 6 }}>
-                <StartNow successHref={successHref} />
+                <StartNow onPay={pay} disabled={!canPay} label={startLabel} />
                 <a className="pb pb-ghost" style={{ minHeight: 58 }} href="#how" onClick={nav("how")}>See how it works</a>
               </div>
+              {checkout.error && (
+                <p role="alert" style={{ font: "600 15px var(--font-jost), sans-serif", color: "#8A1C1F" }}>{checkout.error}</p>
+              )}
+              {!price && (
+                <p role="alert" style={{ font: "600 15px var(--font-jost), sans-serif", color: "#8A1C1F" }}>The fee is unavailable right now. Refresh the page to try again.</p>
+              )}
               <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 18px", fontSize: 14, color: "#4A5675" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="shield" size={18} /> {inr(fees.total)} incl. 18% GST</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="shield" size={18} /> {totalLabel} incl. {gstPercent}% GST</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="doc" size={18} /> GST invoice by email</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <Icon name="lock" size={18} /> Secure payment <Tbc value={schConfig.paymentUrl ? "" : null} label="gateway" />
@@ -419,15 +489,15 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
             <div className="card fees rv" style={{ boxShadow: "none", border: "1px solid #E3E7EF" }}>
               <div style={{ padding: "clamp(24px, 4vw, 48px)", display: "flex", flexDirection: "column", gap: 18, background: "#F6F7FA" }}>
                 <p className="eyb">Assessment fee</p>
-                <p style={{ font: "600 clamp(48px, 5vw, 64px)/1 var(--font-poppins), sans-serif", letterSpacing: "-.03em" }}>{inr(fees.total)}</p>
-                <p className="p" style={{ marginTop: -6 }}>including 18% GST</p>
+                <p style={{ font: "600 clamp(48px, 5vw, 64px)/1 var(--font-poppins), sans-serif", letterSpacing: "-.03em" }}>{totalLabel}</p>
+                <p className="p" style={{ marginTop: -6 }}>including {gstPercent}% GST</p>
                 <div style={{ marginTop: 8 }}>
-                  <div className="frow"><span>Assessment fee</span><b>{inr(fees.assessment)}</b></div>
-                  <div className="frow"><span>GST at 18%</span><b>{inr(fees.gst)}</b></div>
-                  <div className="frow" style={{ fontWeight: 600 }}><span>Total</span><b style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{inr(fees.total)}</b></div>
+                  <div className="frow"><span>Assessment fee</span><b>{baseLabel}</b></div>
+                  <div className="frow"><span>GST at {gstPercent}%</span><b>{gstLabel}</b></div>
+                  <div className="frow" style={{ fontWeight: 600 }}><span>Total</span><b style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{totalLabel}</b></div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
-                  <StartNow successHref={successHref} />
+                  <StartNow onPay={pay} disabled={!canPay} label={startLabel} />
                   <p style={{ fontSize: 14, color: "#4A5675" }}>A GST invoice is emailed to you after payment.</p>
                 </div>
               </div>
@@ -498,7 +568,7 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
               </p>
             </div>
             <div style={{ borderTop: "1px solid var(--line)" }}>
-              {visibleFaqs.map((f, i) => (
+              {faqs.map((f, i) => (
                 <div key={f.q} className={`acc ${faq.isOpen(i) ? "open" : ""}`} style={{ borderBottom: "1px solid var(--line)" }}>
                   <h3 style={{ margin: 0, fontSize: "inherit" }}>
                     <button
@@ -532,9 +602,9 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
               <div className="orb" aria-hidden="true" style={{ width: 72, height: 72 }} />
               <h2 id="end-h" className="h2" style={{ position: "relative", maxWidth: 720 }}>Ready when you are.</h2>
               <p className="lead" style={{ position: "relative", maxWidth: 620 }}>
-                One payment of {inr(fees.total)} covers the assessment, three rounds, your report and a mentor mock interview.
+                One payment of {totalLabel} covers the assessment, three rounds, your report and a mentor mock interview.
               </p>
-              <div style={{ position: "relative" }}><StartNow successHref={successHref} /></div>
+              <div style={{ position: "relative" }}><StartNow onPay={pay} disabled={!canPay} label={startLabel} /></div>
             </div>
           </div>
         </section>
@@ -545,11 +615,11 @@ export function Landing({ token, applicant }: { token: string; applicant: Schola
       <div className="sbar" role="region" aria-label="Start the assessment">
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <b style={{ font: "600 18px var(--font-poppins), sans-serif" }}>
-            {inr(fees.total)} <span style={{ font: "500 13px var(--font-jost), sans-serif", color: "#4A5675" }}>incl. GST</span>
+            {totalLabel} <span style={{ font: "500 13px var(--font-jost), sans-serif", color: "#4A5675" }}>incl. GST</span>
           </b>
           <span style={{ fontSize: 13, color: "#4A5675" }}>Scholarship assessment</span>
         </div>
-        <PayCta className="pb pb-ink" successHref={successHref}>Start Now</PayCta>
+        <PayCta className="pb pb-ink" onPay={pay} disabled={!canPay}>Start Now</PayCta>
       </div>
     </div>
   );

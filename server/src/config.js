@@ -9,6 +9,8 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 const envFile = nodeEnv === 'production' ? '.env.production' : '.env.development';
 
 dotenv.config({ path: path.join(rootDir, envFile) });
+// Local secrets (Razorpay, sheet). Gitignored. Does not override variables already set.
+dotenv.config({ path: path.join(rootDir, '.env') });
 
 function requireEnv(name, fallback) {
   const value = process.env[name] ?? fallback;
@@ -43,6 +45,11 @@ export const config = {
     clientSecret: optionalEnv('PAYPAL_CLIENT_SECRET'),
     mode: optionalEnv('PAYPAL_MODE', 'sandbox'), // sandbox | live
     webhookId: optionalEnv('PAYPAL_WEBHOOK_ID'),
+  },
+  razorpay: {
+    keyId: optionalEnv('RAZORPAY_KEY_ID'),
+    keySecret: optionalEnv('RAZORPAY_KEY_SECRET'),
+    webhookSecret: optionalEnv('RAZORPAY_WEBHOOK_SECRET'),
   },
   smtp: {
     host: optionalEnv('SMTP_HOST'),
@@ -100,6 +107,10 @@ export const config = {
   },
   dubaiLeadsSheet: {
     webhookUrl: optionalEnv('DUBAI_LEADS_SHEET_WEBHOOK_URL') || optionalEnv('GSHEET_WEBHOOK_URL'),
+  },
+  paymentsSheet: {
+    // New Apps Script on the Payments spreadsheet only. Not the Dubai leads web app.
+    webhookUrl: optionalEnv('PAYMENTS_SHEET_WEBHOOK_URL'),
   },
   smsConsentCrm: {
     webhookUrl: optionalEnv('SMS_CONSENT_CRM_WEBHOOK_URL'),

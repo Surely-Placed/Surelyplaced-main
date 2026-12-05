@@ -19,7 +19,7 @@ export const schRoutes = {
   result: "/scholarship/dashboard/result",
 } as const;
 
-/** Fixed amounts from the hand-off. Indian rupees. */
+/** Programme amounts from the hand-off. The assessment fee on /scholarship comes from the payments API. */
 export const fees = {
   assessment: 6000,
   gstRate: 0.18,
@@ -36,6 +36,18 @@ export const fees = {
 /** ₹ in the Indian grouping format: ₹6,000 · ₹7,00,000 · ₹20,00,000. */
 export function inr(n: number): string {
   return "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(n);
+}
+
+/** Keeps paise when the backend price is not a whole rupee (₹1.18) and drops them for ₹6,000. */
+export function inrExact(n: number): string {
+  const fraction = Math.round(Math.abs(n) * 100) % 100 !== 0;
+  return (
+    "₹" +
+    new Intl.NumberFormat("en-IN", {
+      minimumFractionDigits: fraction ? 2 : 0,
+      maximumFractionDigits: 2,
+    }).format(n)
+  );
 }
 
 export const schConfig = {
