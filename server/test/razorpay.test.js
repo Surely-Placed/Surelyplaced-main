@@ -31,8 +31,14 @@ test('restoring 6000 charges 708000 paise', () => {
   assert.equal(price.amount, 708000);
 });
 
-test('an unset base price stays on the temporary 1 INR fee', () => {
-  assert.equal(scholarshipPrice({}).amount, 118);
+test('an unset base price is 6000 INR plus 18% GST', () => {
+  for (const env of [{}, { SCHOLARSHIP_BASE_PRICE_INR: '' }, { SCHOLARSHIP_BASE_PRICE_INR: '   ' }]) {
+    const price = scholarshipPrice(env);
+    assert.equal(price.base_inr, 6000);
+    assert.equal(price.gst_inr, 1080);
+    assert.equal(price.total_inr, 7080);
+    assert.equal(price.amount, 708000);
+  }
 });
 
 test('checkout signature is HMAC SHA256 of order_id|payment_id', () => {
