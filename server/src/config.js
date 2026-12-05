@@ -99,7 +99,7 @@ export const config = {
     step1EmailLinkMode: optionalEnv('DUBAI_STEP1_EMAIL_LINK_MODE', 'thankyou'),
   },
   dubaiLeadsSheet: {
-    webhookUrl: optionalEnv('GSHEET_WEBHOOK_URL'),
+    webhookUrl: optionalEnv('DUBAI_LEADS_SHEET_WEBHOOK_URL') || optionalEnv('GSHEET_WEBHOOK_URL'),
   },
   smsConsentCrm: {
     webhookUrl: optionalEnv('SMS_CONSENT_CRM_WEBHOOK_URL'),

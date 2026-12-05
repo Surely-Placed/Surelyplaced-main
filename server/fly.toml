@@ -8,6 +8,8 @@ primary_region = "lhr"
 [env]
   NODE_ENV = "production"
   PORT = "8080"
+  # Dubai leads Apps Script (sheet sync + resume upload to Drive). Takes precedence over the GSHEET_WEBHOOK_URL secret.
+  DUBAI_LEADS_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyAzrw64jaSCja7atunmVFyzGZO3XtoNwWUpZN3BDwqyoMqfOiSmsLfF9Ebkzs2qr61mQ/exec"
 
 [http_service]
   internal_port = 8080
