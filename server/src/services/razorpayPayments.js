@@ -263,16 +263,26 @@ export async function applyPaymentEvent({ gatewayOrderId, gatewayPaymentId, next
     }
     if (nextStatus !== 'captured') return { found: true, firstCapture: false };
     const lead = await trxTable(trx, 'dubai_eligibility_leads').where({ id: row.lead_id }).first();
+    const view = leadView(lead);
     return {
       found: true,
       firstCapture: true,
-      leadName: lead?.name || '',
+      leadName: view.name,
+      leadEmail: view.email,
+      leadPhone: view.phone,
+      transactionId: String(gatewayPaymentId || row.gateway_payment_id || '').slice(0, 64),
       amountInr: Number(row.amount) / 100,
     };
   });
 
   if (outcome.firstCapture) {
-    recordScholarshipPayment({ name: outcome.leadName, amountInr: outcome.amountInr });
+    recordScholarshipPayment({
+      name: outcome.leadName,
+      email: outcome.leadEmail,
+      phone: outcome.leadPhone,
+      transactionId: outcome.transactionId,
+      amountInr: outcome.amountInr,
+    });
   }
   return outcome;
 }

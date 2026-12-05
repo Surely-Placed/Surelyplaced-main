@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import "@/app/styles/sch-landing.css";
 import { routes } from "@/lib/site";
 import { fees, inr, inrExact, schConfig, schRoutes, tbcHints } from "@/lib/scholarship/config";
-import { accountEmailOk, accountPhoneOk, type AccountPrefill } from "@/lib/customerAccounts";
+import type { AccountPrefill } from "@/lib/customerAccounts";
 import { scrollToId, useAccordion, useReducedMotion, useReveal, useScrollFrame } from "@/components/site/hooks";
 import { useRazorpayCheckout } from "@/lib/scholarship/useRazorpayCheckout";
 import type { RazorpayQuote } from "@/lib/scholarship/razorpay";
@@ -96,9 +96,6 @@ export function Landing({
   const [score, setScore] = useState(92);
   const [stepOn, setStepOn] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const [payEmail, setPayEmail] = useState("");
-  const [payPhone, setPayPhone] = useState("");
-  const [attempted, setAttempted] = useState(false);
   const checkout = useRazorpayCheckout({
     token,
     initialPaid: Boolean(quote?.paid),
@@ -145,17 +142,13 @@ export function Landing({
   const shortLabel = busy ? "Starting…" : "Start Now";
   const faqs = applyAssessmentPrice(visibleFaqs, price);
   const visitor = lead?.email
-    ? { firstName: (lead.name || applicant?.firstName || "").trim().split(/\s+/)[0], email: lead.email }
-    : applicant;
-  const emailErr = !lead && attempted && !accountEmailOk(payEmail) ? "Enter a valid email address." : "";
-  const phoneErr = !lead && attempted && !accountPhoneOk(payPhone) ? "Enter a valid phone number with +91 or your country code." : "";
+    ? { firstName: (lead.name || applicant?.firstName || "").trim().split(/\s+/)[0], email: lead.email, phone: lead.phone }
+    : applicant
+      ? { firstName: applicant.firstName, email: applicant.email, phone: "" }
+      : null;
   const pay = () => {
-    if (busy) return;
-    if (!lead) {
-      setAttempted(true);
-      if (!accountEmailOk(payEmail) || !accountPhoneOk(payPhone)) return;
-    }
-    void checkout.pay(lead ? undefined : { email: payEmail, phone: payPhone });
+    if (busy || !token) return;
+    void checkout.pay();
   };
   const navItems: [string, string][] = [
     ["how", "How it works"],
@@ -182,7 +175,7 @@ export function Landing({
           </nav>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Link className="navl" href={schRoutes.login}>Log in</Link>
-            <PayCta className="pb pb-ink pb-sm hide-sm" onPay={pay} disabled={busy}>{shortLabel}</PayCta>
+            <PayCta className="pb pb-ink pb-sm hide-sm" onPay={pay} disabled={busy || !token}>{shortLabel}</PayCta>
           </div>
         </div>
       </header>
@@ -195,54 +188,24 @@ export function Landing({
             <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
               {visitor ? (
                 <p className="vin" style={{ font: "600 18px var(--font-poppins), sans-serif", color: "#0E1B3D" }}>
-                  Welcome, {visitor.firstName}. Continue as {visitor.email}.
+                  Welcome, {visitor.firstName}. Continue as {visitor.email}
+                  {visitor.phone ? ` · ${visitor.phone}` : ""}.
                 </p>
-              ) : tokenInvalid ? (
+              ) : !token || tokenInvalid ? (
                 <p role="alert" style={{ font: "600 16px var(--font-jost), sans-serif", color: "#8A1C1F", lineHeight: 1.5 }}>
                   This payment link is missing or has expired.{" "}
                   <Link className="tlink" href={routes.dubai} style={{ minHeight: 0, display: "inline" }}>
                     Return to the Dubai programme
                   </Link>
                 </p>
-              ) : null}
-              {!lead && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
-                  <p style={{ fontSize: 15, color: "#4A5675", lineHeight: 1.5 }}>Pay with the email and phone you used on your application.</p>
-                  <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
-                    Email
-                    <input
-                      id="pay-email"
-                      type="email"
-                      autoComplete="email"
-                      value={payEmail}
-                      onChange={(e) => setPayEmail(e.target.value)}
-                      aria-invalid={emailErr ? true : undefined}
-                      aria-describedby={emailErr ? "pay-email-err" : undefined}
-                      style={{ minHeight: 48, borderRadius: 12, border: `1px solid ${emailErr ? "#E5484D" : "#D5DCEC"}`, padding: "0 14px", font: "inherit", fontWeight: 400 }}
-                    />
-                    {emailErr && <p id="pay-email-err" className="ferr" role="alert">{emailErr}</p>}
-                  </label>
-                  <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
-                    Phone
-                    <input
-                      id="pay-phone"
-                      type="tel"
-                      autoComplete="tel"
-                      inputMode="tel"
-                      placeholder="+91 98765 43210"
-                      value={payPhone}
-                      onChange={(e) => setPayPhone(e.target.value)}
-                      aria-invalid={phoneErr ? true : undefined}
-                      aria-describedby={phoneErr ? "pay-phone-err" : undefined}
-                      style={{ minHeight: 48, borderRadius: 12, border: `1px solid ${phoneErr ? "#E5484D" : "#D5DCEC"}`, padding: "0 14px", font: "inherit", fontWeight: 400 }}
-                    />
-                    {phoneErr && <p id="pay-phone-err" className="ferr" role="alert">{phoneErr}</p>}
-                  </label>
-                </div>
+              ) : (
+                <p role="alert" style={{ font: "600 16px var(--font-jost), sans-serif", color: "#8A1C1F", lineHeight: 1.5 }}>
+                  We couldn&apos;t load your application details. Refresh the page to try again.
+                </p>
               )}
               {checkout.notFound && (
                 <p role="alert" style={{ font: "600 15px var(--font-jost), sans-serif", color: "#8A1C1F", lineHeight: 1.5, maxWidth: 560 }}>
-                  We couldn&apos;t find an application with this email and phone. Please use the details from your application, or apply on the{" "}
+                  We couldn&apos;t find an application for this payment link. Apply on the{" "}
                   <Link className="tlink" href={routes.dubai} style={{ minHeight: 0, display: "inline" }}>Dubai programme page</Link>
                 </p>
               )}
@@ -254,7 +217,7 @@ export function Landing({
                 One assessment, three interview rounds, a detailed report and a mentor mock interview. Your final score unlocks scholarships of up to 100% on the programme&apos;s upfront fee.
               </p>
               <div className="hero-ctas" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, marginTop: 6 }}>
-                <StartNow onPay={pay} disabled={busy} label={startLabel} />
+                <StartNow onPay={pay} disabled={busy || !token} label={startLabel} />
                 <a className="pb pb-ghost" style={{ minHeight: 58 }} href="#how" onClick={nav("how")}>See how it works</a>
               </div>
               {checkout.error && (
@@ -523,7 +486,7 @@ export function Landing({
                   <div className="frow" style={{ fontWeight: 600 }}><span>Total</span><b style={{ fontFamily: "var(--font-poppins), sans-serif" }}>{totalLabel}</b></div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }}>
-                  <StartNow onPay={pay} disabled={busy} label={startLabel} />
+                  <StartNow onPay={pay} disabled={busy || !token} label={startLabel} />
                   <p style={{ fontSize: 14, color: "#4A5675" }}>A GST invoice is emailed to you after payment.</p>
                 </div>
               </div>
@@ -630,7 +593,7 @@ export function Landing({
               <p className="lead" style={{ position: "relative", maxWidth: 620 }}>
                 One payment of {totalLabel} covers the assessment, three rounds, your report and a mentor mock interview.
               </p>
-              <div style={{ position: "relative" }}><StartNow onPay={pay} disabled={busy} label={startLabel} /></div>
+              <div style={{ position: "relative" }}><StartNow onPay={pay} disabled={busy || !token} label={startLabel} /></div>
             </div>
           </div>
         </section>
@@ -645,7 +608,7 @@ export function Landing({
           </b>
           <span style={{ fontSize: 13, color: "#4A5675" }}>Scholarship assessment</span>
         </div>
-        <PayCta className="pb pb-ink" onPay={pay} disabled={busy}>{shortLabel}</PayCta>
+        <PayCta className="pb pb-ink" onPay={pay} disabled={busy || !token}>{shortLabel}</PayCta>
       </div>
     </div>
   );
