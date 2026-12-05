@@ -12,26 +12,32 @@ function readApplicant(body: unknown): ScholarshipApplicant | null {
   return { firstName, email };
 }
 
+export type ScholarshipApplicantLookup = {
+  applicant: ScholarshipApplicant | null;
+  /** True only when a token was sent and the payments API rejected it. */
+  tokenInvalid: boolean;
+};
+
 /** Server-side lookup. The token is checked by the payments API, not in the browser. */
-export async function loadScholarshipApplicant(token: string | undefined): Promise<ScholarshipApplicant | null> {
+export async function loadScholarshipApplicant(token: string | undefined): Promise<ScholarshipApplicantLookup> {
   const value = token?.trim();
-  if (!value) return null;
+  if (!value) return { applicant: null, tokenInvalid: false };
   let response: Response;
   try {
     response = await fetch(`${apiBase()}/api/scholarship/applicant?token=${encodeURIComponent(value)}`, { cache: "no-store" });
   } catch {
     console.error("Scholarship applicant lookup failed");
-    return null;
+    return { applicant: null, tokenInvalid: false };
   }
-  if (response.status === 401) return null;
+  if (response.status === 401) return { applicant: null, tokenInvalid: true };
   if (!response.ok) {
     console.error(`Scholarship applicant lookup failed with status ${response.status}`);
-    return null;
+    return { applicant: null, tokenInvalid: false };
   }
   try {
-    return readApplicant(await response.json());
+    return { applicant: readApplicant(await response.json()), tokenInvalid: false };
   } catch {
     console.error("Scholarship applicant lookup returned invalid JSON");
-    return null;
+    return { applicant: null, tokenInvalid: false };
   }
 }

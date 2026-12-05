@@ -35,8 +35,25 @@ export function leadView(lead) {
   };
 }
 
-function phoneDigits(lead) {
-  return `${lead?.mobile || ''}${lead?.phone || ''}`.replace(/\D/g, '');
+/** Digits only, dropping a leading +91 / 0091 and a leading trunk 0. */
+function canonicalPhone(raw) {
+  const text = String(raw || '').trim();
+  let digits = text.replace(/\D/g, '');
+  const marked91 = /^\+91/.test(text) || /^0091/.test(text);
+  if (marked91 || (digits.startsWith('91') && (digits.length === 12 || (digits.length === 13 && digits[2] === '0')))) {
+    if (digits.startsWith('91')) digits = digits.slice(2);
+  }
+  return digits.replace(/^0+/, '');
+}
+
+function leadMatchesPhone(lead, phone) {
+  const want = canonicalPhone(phone);
+  if (!want) return false;
+  const values = [lead?.mobile, lead?.phone, leadPhone(lead)];
+  const cc = String(lead?.country_code || '').replace(/\D/g, '');
+  const local = String(lead?.phone || lead?.mobile || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (cc && local) values.push(`${cc}${local}`);
+  return values.some((value) => canonicalPhone(value) === want);
 }
 
 function razorpayKeys() {
@@ -79,15 +96,9 @@ export async function resolveScholarshipLead({ token, email, phone }) {
 
   const normalized = String(email || '').trim().toLowerCase();
   if (!EMAIL_PATTERN.test(normalized) || normalized.length > 255) throw httpError(400, 'invalid_input');
+  if (!canonicalPhone(phone)) throw httpError(400, 'invalid_input');
   const rows = await leadByEmail(normalized);
-  if (!rows.length) throw httpError(404, 'lead_not_found');
-  const digits = String(phone || '').replace(/\D/g, '');
-  if (!digits) return rows[0];
-  const tail = digits.slice(-10);
-  const matched = rows.find((row) => {
-    const rowDigits = phoneDigits(row);
-    return rowDigits && (rowDigits.endsWith(tail) || digits.endsWith(rowDigits.slice(-10)));
-  });
+  const matched = rows.find((row) => leadMatchesPhone(row, phone));
   if (!matched) throw httpError(404, 'lead_not_found');
   return matched;
 }

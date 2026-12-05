@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function Page({ searchParams }: { searchParams: Promise<ScholarshipSearch> }) {
   const token = await tokenFrom(searchParams);
-  const [quote, applicant, accountPrefill] = await Promise.all([
+  const [quote, applicantLookup, accountPrefill] = await Promise.all([
     loadRazorpayQuote(token),
     loadScholarshipApplicant(token),
     loadAccountPrefill(token),
@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sch
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
-      <Landing token={token} applicant={applicant} quote={quote} prefill={mergeLeadPrefill(quote?.lead ?? null, accountPrefill)} />
+      <Landing token={token} applicant={applicantLookup.applicant} tokenInvalid={applicantLookup.tokenInvalid} quote={quote} prefill={mergeLeadPrefill(quote?.lead ?? null, accountPrefill)} />
     </>
   );
 }
