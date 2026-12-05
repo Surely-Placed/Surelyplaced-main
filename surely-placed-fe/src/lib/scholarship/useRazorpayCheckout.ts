@@ -21,6 +21,7 @@ export function useRazorpayCheckout({
   const [prefill, setPrefill] = useState<AccountPrefill | null>(initialPrefill);
   const [orderId, setOrderId] = useState(initialOrderId);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const settled = useRef(false);
@@ -33,6 +34,7 @@ export function useRazorpayCheckout({
   async function pay(manual?: ManualIdentity) {
     if (lock.current || paid) return;
     setError("");
+    setNotFound(false);
     lock.current = true;
     setBusy(true);
     let opened = false;
@@ -48,12 +50,14 @@ export function useRazorpayCheckout({
           setPaid(true);
           return;
         }
+        if (order.reason === "lead_not_found") {
+          setNotFound(true);
+          return;
+        }
         setError(
-          order.reason === "lead_not_found"
-            ? "We couldn't match those details to an application. Use the email and phone you applied with."
-            : order.reason === "invalid_token"
-              ? "This payment link is missing or has expired."
-              : "Payment couldn't be started. You can try again.",
+          order.reason === "invalid_token"
+            ? "This payment link is missing or has expired."
+            : "Payment couldn't be started. You can try again.",
         );
         return;
       }
@@ -116,5 +120,5 @@ export function useRazorpayCheckout({
     }
   }
 
-  return { paid, prefill, orderId, error, busy, pay };
+  return { paid, prefill, orderId, error, notFound, busy, pay };
 }
