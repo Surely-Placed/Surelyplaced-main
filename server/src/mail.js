@@ -621,8 +621,6 @@ export async function sendMentorApplicationEmail(application, { attachment }) {
   return { messageId: info.messageId || null };
 }
 
-const DUBAI_THANK_YOU_URL = 'https://www.surelyplaced.com/dubai/thank-you';
-
 /** Payment link for a Dubai programme application. Sent only after the booked_calls row exists. */
 export async function sendDubaiScholarshipPaymentEmail(bookedCall) {
   const transport = getContactTransporter();
@@ -641,12 +639,9 @@ export async function sendDubaiScholarshipPaymentEmail(bookedCall) {
     throw new Error('SITE_URL is not configured');
   }
 
-  // DUBAI_STEP1_EMAIL_LINK_MODE=payment restores the signed scholarship payment link below.
-  let href = DUBAI_THANK_YOU_URL;
-  if (config.dubai?.step1EmailLinkMode === 'payment') {
-    const token = signScholarshipToken(bookedCall.id);
-    href = `${siteUrl}/scholarship?token=${encodeURIComponent(token)}`;
-  }
+  // The token is the booked_calls id. /scholarship resolves full name, email and phone from that application.
+  const token = signScholarshipToken(bookedCall.id);
+  const href = `${siteUrl}/scholarship?token=${encodeURIComponent(token)}`;
   const firstName = String(bookedCall.name || '').trim().split(/\s+/)[0] || 'there';
   const html = buildEmailHtml({
     title: 'Complete your payment',

@@ -4,8 +4,6 @@ import { useRef, useState } from "react";
 import type { AccountPrefill } from "@/lib/customerAccounts";
 import { createRazorpayOrder, loadRazorpayCheckout, mergeLeadPrefill, verifyRazorpayPayment, type RazorpayLead } from "./razorpay";
 
-type ManualIdentity = { email: string; phone: string };
-
 export function useRazorpayCheckout({
   token,
   initialPaid,
@@ -31,19 +29,15 @@ export function useRazorpayCheckout({
     if (gatewayOrderId) setOrderId(gatewayOrderId);
   }
 
-  async function pay(manual?: ManualIdentity) {
-    if (lock.current || paid) return;
+  async function pay() {
+    if (lock.current || paid || !token) return;
     setError("");
     setNotFound(false);
     lock.current = true;
     setBusy(true);
     let opened = false;
     try {
-      const order = await createRazorpayOrder({
-        token: token || undefined,
-        email: manual?.email,
-        phone: manual?.phone,
-      });
+      const order = await createRazorpayOrder({ token });
       if (!order.ok) {
         if (order.reason === "already_paid") {
           remember(order.lead, order.gatewayOrderId);
