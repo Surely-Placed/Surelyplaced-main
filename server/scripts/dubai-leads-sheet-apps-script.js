@@ -2,6 +2,12 @@
  * Google Apps Script (Code.gs) for the "Surelyplaced Dubai Programme Leads" sheet, tab "Leads".
  * Paste into Extensions > Apps Script, then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  *
+ * Drive access must be granted once by the script owner, or every resume upload fails with
+ * "You do not have permission to call DriveApp.getFolderById":
+ *   1. In the Apps Script editor, pick the function "authorizeDrive" and click Run; approve the Drive permission.
+ *   2. Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy (keeps the same /exec URL).
+ * The owner must be able to add files to the Drive folder RESUME_FOLDER_ID.
+ *
  * Every POST carries { action }:
  * - action "uploadResume" { fileName, mimeType, content (base64) }: saves the resume to the Dubai Drive folder,
  *   shares it as "anyone with the link can view" and returns { ok, url }.
@@ -37,8 +43,23 @@ function uploadResume(body) {
     String(body.fileName)
   );
   var file = DriveApp.getFolderById(RESUME_FOLDER_ID).createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (err) {
+    // Link sharing can be blocked by Drive policy; the file is still saved and its link works for folder members.
+  }
   return json({ ok: true, url: file.getUrl(), id: file.getId() });
+}
+
+/**
+ * Run once from the editor to grant full Drive access (see the header). It writes and trashes a test file,
+ * so Google asks for the write permission uploads need, not just read access.
+ */
+function authorizeDrive() {
+  var folder = DriveApp.getFolderById(RESUME_FOLDER_ID);
+  var probe = folder.createFile('drive-access-check.txt', 'ok');
+  probe.setTrashed(true);
+  Logger.log('Drive write access OK. Resume folder: ' + folder.getName());
 }
 
 function syncLead(lead) {
