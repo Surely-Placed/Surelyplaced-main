@@ -20,6 +20,7 @@ import adminAffirmRouter from './routes/adminAffirm.js';
 import scholarshipRouter from './routes/scholarship.js';
 import customerAccountsRouter from './routes/customerAccounts.js';
 import dubaiEligibilityLeadsRouter from './routes/dubaiEligibilityLeads.js';
+import razorpayRouter, { razorpayWebhookRouter } from './routes/razorpay.js';
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -98,6 +99,17 @@ app.use(
   webhooksRouter
 );
 
+// Razorpay signs the raw body. This mount stays ahead of express.json so the parser cannot consume it.
+app.use(
+  '/api/razorpay/webhook',
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  (req, _res, next) => {
+    req.rawBody = req.body;
+    next();
+  },
+  razorpayWebhookRouter
+);
+
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/payments', paymentsRouter);
 app.use('/api/webinars', webinarsRouter);
@@ -107,6 +119,7 @@ app.use('/api/ats', atsRouter);
 app.use('/api/sms-consent', smsConsentRouter);
 app.use('/api/mentor-applications', mentorApplicationsRouter);
 app.use('/api/scholarship', scholarshipRouter);
+app.use('/api/razorpay', razorpayRouter);
 app.use('/api/customer-accounts', customerAccountsRouter);
 app.use('/api/dubai-eligibility-leads', dubaiEligibilityLeadsRouter);
 app.use('/api/affirm', affirmRouter);

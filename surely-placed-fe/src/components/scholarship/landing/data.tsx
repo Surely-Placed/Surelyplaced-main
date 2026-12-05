@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { routes, contact } from "@/lib/site";
-import { fees, inr, schConfig } from "@/lib/scholarship/config";
+import { fees, inr, inrExact, schConfig } from "@/lib/scholarship/config";
 import { Tbc } from "../ui";
 
 export type Faq = {
@@ -23,9 +23,9 @@ export const faqs: Faq[] = [
     text: "No. It's a paid assessment that decides your scholarship for a coaching and upskilling programme. Employers make hiring decisions.",
   },
   {
-    q: `What does the ${inr(fees.total)} cover?`,
-    a: `The ${inr(fees.assessment)} assessment fee plus 18% GST (${inr(fees.gst)}). It covers the assessment, three interview rounds, your detailed report and a mentor mock interview. A GST invoice is emailed to you after payment.`,
-    text: `The ${inr(fees.assessment)} assessment fee plus 18% GST (${inr(fees.gst)}). It covers the assessment, three interview rounds, your detailed report and a mentor mock interview. A GST invoice is emailed to you after payment.`,
+    q: "What does the assessment fee cover?",
+    a: "The assessment fee plus 18% GST. It covers the assessment, three interview rounds, your detailed report and a mentor mock interview. A GST invoice is emailed to you after payment.",
+    text: "The assessment fee plus 18% GST. It covers the assessment, three interview rounds, your detailed report and a mentor mock interview. A GST invoice is emailed to you after payment.",
   },
   {
     q: "How is my scholarship decided?",
@@ -64,5 +64,18 @@ export const faqs: Faq[] = [
 ];
 
 export const visibleFaqs = faqs.filter((f) => schConfig.showScholarshipContent || !f.scholarship);
+
+export type AssessmentPrice = { base: number; gst: number; total: number; gstRate: number };
+
+/** Fills the assessment-fee FAQ from the price the payments API returned. */
+export function applyAssessmentPrice(items: Faq[], price: AssessmentPrice | null): Faq[] {
+  if (!price) return items;
+  const base = inrExact(price.base);
+  const gst = inrExact(price.gst);
+  const total = inrExact(price.total);
+  const percent = Math.round(price.gstRate * 100);
+  const text = `The ${base} assessment fee plus ${percent}% GST (${gst}). It covers the assessment, three interview rounds, your detailed report and a mentor mock interview. A GST invoice is emailed to you after payment.`;
+  return items.map((item) => (item.q === "What does the assessment fee cover?" ? { ...item, q: `What does the ${total} cover?`, a: text, text } : item));
+}
 
 export const supportEmail = contact.email;

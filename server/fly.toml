@@ -5,11 +5,17 @@ primary_region = "lhr"
 [build]
   dockerfile = "Dockerfile"
 
+[deploy]
+  # Same migrate path the image already runs on boot. Release runs it before traffic switches.
+  release_command = "node scripts/ensure-schema.js && npx knex migrate:latest"
+
 [env]
   NODE_ENV = "production"
   PORT = "8080"
   # Dubai leads Apps Script (sheet sync + resume upload to Drive). Takes precedence over the GSHEET_WEBHOOK_URL secret.
   DUBAI_LEADS_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxok2PSweA87Wsy0YqRMlLdjW9vuGUzZRom7HYGSRZgFu-Fo860NGpm3pmX_bOC0SJF-w/exec"
+  # Payments spreadsheet Apps Script. Applied on deploy; no Fly secret and no server/.env edit.
+  PAYMENTS_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby2ARMLW-8K3FrgOV9lasYuUrbDscU6HbkqDF2Yu6hs5exSG9qo-8KTORCU2SWTc-qlcg/exec"
 
 [http_service]
   internal_port = 8080
