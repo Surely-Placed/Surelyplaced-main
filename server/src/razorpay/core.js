@@ -41,6 +41,36 @@ export function formatPaymentDate(date = new Date()) {
   return `${formatted} IST`;
 }
 
+/**
+ * Second-level IST time with an explicit offset. India has no daylight saving,
+ * so +05:30 is the clock time. The sheet stores this as text.
+ */
+export function formatPaymentTimestamp(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value || '00';
+  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}:${part('second')} +05:30`;
+}
+
+/** Razorpay created_at is unix seconds. Anything else uses the capture time. */
+export function paymentInstant(paidAt, now = new Date()) {
+  const raw = Number(paidAt);
+  if (!Number.isFinite(raw) || raw <= 0) return now;
+  const ms = raw < 1e12 ? raw * 1000 : raw;
+  const date = new Date(ms);
+  const year = date.getUTCFullYear();
+  if (Number.isNaN(date.getTime()) || year < 2020 || year > 2100) return now;
+  return date;
+}
+
 function safeEqual(left, right) {
   const a = Buffer.from(String(left || '').toLowerCase());
   const b = Buffer.from(String(right || '').toLowerCase());

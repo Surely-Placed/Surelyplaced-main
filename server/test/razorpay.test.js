@@ -5,6 +5,8 @@ import crypto from 'crypto';
 const {
   scholarshipPrice,
   formatPaymentDate,
+  formatPaymentTimestamp,
+  paymentInstant,
   verifyCheckoutSignature,
   verifyWebhookSignature,
   nextStatusFor,
@@ -74,4 +76,17 @@ test('payment dates are formatted in IST', () => {
   assert.match(text, /2026/);
   assert.match(text, /21:31/);
   assert.match(text, /IST$/);
+});
+
+test('payment timestamps keep seconds and the IST offset', () => {
+  assert.equal(formatPaymentTimestamp(new Date('2026-12-05T16:01:07.000Z')), '2026-12-05 21:31:07 +05:30');
+  assert.equal(formatPaymentTimestamp(new Date('2026-12-05T18:30:00.000Z')), '2026-12-06 00:00:00 +05:30');
+});
+
+test('a Razorpay created_at is used as the payment instant', () => {
+  const createdAt = 1764954067;
+  assert.equal(paymentInstant(createdAt).toISOString(), new Date(createdAt * 1000).toISOString());
+  const now = new Date('2026-12-06T00:00:00.000Z');
+  assert.equal(paymentInstant(null, now), now);
+  assert.equal(paymentInstant('nope', now), now);
 });
