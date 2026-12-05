@@ -1,21 +1,25 @@
 import { config } from '../config.js';
-import { formatPaymentDate } from './core.js';
+import { formatPaymentDate, formatPaymentTimestamp, paymentInstant } from './core.js';
 
 /**
  * Appends the payment to the Payments spreadsheet through its own Apps Script.
  * Fire-and-forget: a sheet failure is logged and never fails the payment.
  */
-export function recordScholarshipPayment({ name, amountInr }) {
+export function recordScholarshipPayment({ name, amountInr, orderId, transactionId, paidAt }) {
   const url = config.paymentsSheet.webhookUrl;
   if (!url) {
     console.error('[razorpay] PAYMENTS_SHEET_WEBHOOK_URL is not set; captured payment was not written to the sheet');
     return;
   }
+  const when = paymentInstant(paidAt);
   const body = JSON.stringify({
     action: 'recordPayment',
     name: String(name || '').slice(0, 255),
     amount: Number(Number(amountInr).toFixed(2)),
-    date: formatPaymentDate(new Date()),
+    date: formatPaymentDate(when),
+    orderId: String(orderId || '').slice(0, 64),
+    transactionId: String(transactionId || '').slice(0, 64),
+    timestamp: formatPaymentTimestamp(when),
   });
   fetch(url, {
     method: 'POST',

@@ -17,11 +17,16 @@
  * Later edits: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
  * That keeps the same /exec URL.
  *
- * POST JSON { action: "recordPayment", name, amount, date }.
- * The first row written is Name, Amount, Date when the sheet is empty.
+ * POST JSON { action: "recordPayment", name, amount, date, orderId, transactionId, timestamp }.
+ * orderId is the Razorpay order id shown on the receipt (order_…).
+ * transactionId is the Razorpay payment id (pay_…).
+ * timestamp is IST to the second, with offset, for example 2026-12-06 02:48:13 +05:30.
+ * Columns: Name, Amount, Date, Order ID, Transaction ID, Timestamp.
+ * An older header is extended in place. Existing payment rows are left as they are.
+ * Timestamp is written as plain text so Sheets cannot shift the clock time.
  */
 var SPREADSHEET_ID = '1ud82UUxVkMq_u2OGJFs6QeAfa-W9L-14Jp0O7zwCsAQ';
-var HEADERS = ['Name', 'Amount', 'Date'];
+var HEADERS = ['Name', 'Amount', 'Date', 'Order ID', 'Transaction ID', 'Timestamp'];
 
 function doPost(e) {
   try {
@@ -39,18 +44,44 @@ function recordPayment(body) {
   try {
     var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     var sheet = ss.getSheets()[0];
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(HEADERS);
-      sheet.setFrozenRows(1);
-    }
-    sheet.appendRow([
+    ensureHeaders(sheet);
+    appendPayment(sheet, [
       body.name || '',
       body.amount === undefined || body.amount === null ? '' : body.amount,
       body.date || '',
+      body.orderId || '',
+      body.transactionId || '',
+      body.timestamp || '',
     ]);
     return json({ ok: true, row: sheet.getLastRow() });
   } finally {
     lock.releaseLock();
+  }
+}
+
+function appendPayment(sheet, values) {
+  var row = sheet.getLastRow() + 1;
+  var range = sheet.getRange(row, 1, 1, values.length);
+  var formats = [];
+  for (var i = 0; i < values.length; i++) formats.push(i === 1 ? 'General' : '@');
+  range.setNumberFormats([formats]);
+  range.setValues([values]);
+}
+
+function ensureHeaders(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+    return;
+  }
+  var current = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  var same = true;
+  for (var i = 0; i < HEADERS.length; i++) {
+    if (String(current[i] || '') !== HEADERS[i]) same = false;
+  }
+  if (!same) {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.setFrozenRows(1);
   }
 }
 

@@ -239,7 +239,7 @@ export async function createScholarshipOrder(body = {}) {
  * Moves a payment to captured or failed. The first transition to captured returns
  * firstCapture so the sheet row is written once, whether verify or the webhook wins.
  */
-export async function applyPaymentEvent({ gatewayOrderId, gatewayPaymentId, nextStatus, event, payload, amount, currency }) {
+export async function applyPaymentEvent({ gatewayOrderId, gatewayPaymentId, nextStatus, event, payload, amount, currency, paidAt }) {
   const outcome = await db.transaction(async (trx) => {
     const row = await trxTable(trx, 'razorpay_payments').where({ gateway_order_id: gatewayOrderId }).forUpdate().first();
     if (!row) return { found: false, firstCapture: false };
@@ -268,11 +268,20 @@ export async function applyPaymentEvent({ gatewayOrderId, gatewayPaymentId, next
       firstCapture: true,
       leadName: lead?.name || '',
       amountInr: Number(row.amount) / 100,
+      orderId: row.gateway_order_id || gatewayOrderId || '',
+      transactionId: gatewayPaymentId || row.gateway_payment_id || '',
+      paidAt: paidAt ?? null,
     };
   });
 
   if (outcome.firstCapture) {
-    recordScholarshipPayment({ name: outcome.leadName, amountInr: outcome.amountInr });
+    recordScholarshipPayment({
+      name: outcome.leadName,
+      amountInr: outcome.amountInr,
+      orderId: outcome.orderId,
+      transactionId: outcome.transactionId,
+      paidAt: outcome.paidAt,
+    });
   }
   return outcome;
 }
@@ -326,6 +335,7 @@ export async function handleRazorpayWebhook(rawBody, signature) {
     payload: event,
     amount: entity.amount == null ? null : Number(entity.amount),
     currency: entity.currency || null,
+    paidAt: entity.created_at,
   });
   return { ok: true };
 }

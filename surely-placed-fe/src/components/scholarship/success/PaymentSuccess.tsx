@@ -55,6 +55,8 @@ const textButton: CSSProperties = {
 type Mode = "create" | "login";
 type FormError = "none" | "generic" | "exists" | "credentials";
 
+const REGISTERED_NOTICE = "registered";
+
 export function PaymentSuccess({
   token,
   prefill,
@@ -153,7 +155,7 @@ export function PaymentSuccess({
     setStatus("idle");
 
     if (result.ok) {
-      setNotice(result.message);
+      setNotice(REGISTERED_NOTICE);
       setPw("");
       setPw2("");
       setSubmitted(false);
@@ -464,11 +466,11 @@ export function PaymentSuccess({
 
       <Dialog
         open={!!notice}
-        title="Signed in"
+        title="You're registered"
         onClose={() => setNotice("")}
         footer={<button type="button" className="pb pb-blue" onClick={() => setNotice("")}>Close</button>}
       >
-        {notice}
+        Our team will contact you shortly.
       </Dialog>
     </div>
   );
