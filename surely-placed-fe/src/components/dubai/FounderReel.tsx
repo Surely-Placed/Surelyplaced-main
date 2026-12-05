@@ -17,6 +17,36 @@ export function FounderReel({ compact = false, onApply }: { compact?: boolean; o
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const has = !!founderVideo.src;
+  const yt = founderVideo.youtubeId;
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // YouTube embed: loads and autoplays (muted) the first time it scrolls into view,
+  // then pauses when it leaves the screen and resumes when it comes back.
+  useEffect(() => {
+    const f = frame.current;
+    if (!yt || !f) return;
+    const base = `https://www.youtube.com/embed/${yt}?enablejsapi=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${yt}`;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      f.src = base;
+      return;
+    }
+    let loaded = false;
+    const cmd = (func: string) =>
+      f.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube.com");
+    const io = new IntersectionObserver(
+      ([en]) => {
+        if (en.isIntersecting) {
+          if (!loaded) {
+            loaded = true;
+            f.src = `${base}&autoplay=1&mute=1`;
+          } else cmd("playVideo");
+        } else if (loaded) cmd("pauseVideo");
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(f);
+    return () => io.disconnect();
+  }, [yt]);
 
   useEffect(() => {
     const v = vid.current;
@@ -50,7 +80,14 @@ export function FounderReel({ compact = false, onApply }: { compact?: boolean; o
     <div className={`db-reel${compact ? " db-reel-c" : ""}`}>
       {compact && <p className="db-reel-eyb">Hear it from our founder</p>}
       <figure className="db-reel-frame">
-        {has ? (
+        {yt ? (
+          <iframe
+            ref={frame}
+            title={`A message from ${founderVideo.name}, ${founderVideo.role}`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        ) : has ? (
           <>
             <video
               ref={vid}
