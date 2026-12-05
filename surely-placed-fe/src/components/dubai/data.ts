@@ -128,10 +128,12 @@ export const closeAt = Date.UTC(2026, 11, 15, 19, 59);
 /**
  * Founder reel (9:16). Leave `src` empty to show the placeholder; when the video is ready,
  * put it in public/media/ and set `src` (and `poster`, a 9:16 still) to its path.
+ * `youtubeId` (when set) embeds that YouTube video instead and takes precedence over `src`.
  */
 export const founderVideo = {
+  youtubeId: "sOs8ewGiPfU",
   src: "",
   poster: "",
-  name: "[Founder name]",
+  name: "Gaurav Harsh",
   role: "Founder, Surely Placed",
 };
