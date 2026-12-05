@@ -3,6 +3,8 @@ import { formatPaymentDate, formatPaymentTimestamp, paymentInstant } from './cor
 
 /**
  * Appends the payment to the Payments spreadsheet through its own Apps Script.
+ * orderId is the Order ID on the customer's receipt (order_…).
+ * transactionId is the Razorpay payment id (pay_…) and stays in the transaction column.
  * Fire-and-forget: a sheet failure is logged and never fails the payment.
  */
 export function recordScholarshipPayment({ name, amountInr, orderId, transactionId, paidAt }) {
@@ -12,12 +14,16 @@ export function recordScholarshipPayment({ name, amountInr, orderId, transaction
     return;
   }
   const when = paymentInstant(paidAt);
+  const receiptOrderId = String(orderId || '').slice(0, 64);
+  if (!receiptOrderId) {
+    console.error('[razorpay] captured payment is missing the receipt order id; the sheet row will not have it');
+  }
   const body = JSON.stringify({
     action: 'recordPayment',
     name: String(name || '').slice(0, 255),
     amount: Number(Number(amountInr).toFixed(2)),
     date: formatPaymentDate(when),
-    orderId: String(orderId || '').slice(0, 64),
+    orderId: receiptOrderId,
     transactionId: String(transactionId || '').slice(0, 64),
     timestamp: formatPaymentTimestamp(when),
   });
