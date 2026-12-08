@@ -21,7 +21,7 @@ export const schRoutes = {
 
 /** Programme amounts from the hand-off. The assessment fee on /scholarship comes from the payments API. */
 export const fees = {
-  assessment: 1,
+  assessment: 6000,
   gstRate: 0.18,
   get gst() {
     return Math.round(this.assessment * this.gstRate);
