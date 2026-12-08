@@ -47,7 +47,7 @@ export function prepnSettings(source = config.prepn) {
     base,
     username,
     password,
-    testPage: safeTestPage(source?.testPage),
+    testPage: safeTestPage(source?.testPage || `${String(source?.site || 'https://prepn.ai').trim().replace(/\/+$/, '')}/tests`),
   };
 }
 
