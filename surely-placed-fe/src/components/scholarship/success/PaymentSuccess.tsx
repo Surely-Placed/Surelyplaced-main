@@ -14,6 +14,7 @@ import {
   signupCustomerAccount,
   type AccountPrefill,
 } from "@/lib/customerAccounts";
+import { openPrepnTest, type PrepnHandoffResult } from "@/lib/prepnTests";
 import { useScrollFrame } from "@/components/site/hooks";
 import { ArrowIcon, Icon, Lockup, Tbc } from "../ui";
 import { SchFooter } from "../SchFooter";
@@ -54,6 +55,14 @@ const textButton: CSSProperties = {
 
 type Mode = "create" | "login";
 type FormError = "none" | "generic" | "exists" | "credentials";
+type HandoffError = Extract<PrepnHandoffResult, { kind: "failed" }>["reason"] | "none";
+
+const HANDOFF_COPY: Record<Exclude<HandoffError, "none">, string> = {
+  payment_pending: "Your account is ready. We're still confirming your payment. Try again in a moment.",
+  busy: "Your account is ready. Your test is being set up. Try again in a moment.",
+  review: "Your account is ready. We're finishing your test setup by hand and will email you when it's ready.",
+  generic: "Your account is ready, but we couldn't open your test yet. Please try again.",
+};
 
 const REGISTERED_NOTICE = "registered";
 
@@ -85,7 +94,8 @@ export function PaymentSuccess({
   const [tPhone, setTPhone] = useState(false);
   const [tPw, setTPw] = useState(false);
   const [tPw2, setTPw2] = useState(false);
-  const [status, setStatus] = useState<"idle" | "loading">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "opening">("idle");
+  const [handoffError, setHandoffError] = useState<HandoffError>("none");
   const [formError, setFormError] = useState<FormError>("none");
   const [notice, setNotice] = useState("");
   const [toast, setToast] = useState("");
@@ -131,9 +141,35 @@ export function PaymentSuccess({
     setSubmitted(false);
   }
 
+  // After the account exists: the server sets up the paid Prepn test, then the browser goes to Prepn.
+  async function openTest() {
+    if (!token) {
+      setNotice(REGISTERED_NOTICE);
+      return;
+    }
+    busy.current = true;
+    setStatus("opening");
+    setHandoffError("none");
+    const result = await openPrepnTest({ token, orderId });
+    if (result.kind === "redirect") {
+      window.location.assign(result.url);
+      return;
+    }
+    busy.current = false;
+    setStatus("idle");
+    if (result.kind === "skipped") setNotice(REGISTERED_NOTICE);
+    else setHandoffError(result.reason);
+  }
+
+  async function retryOpenTest() {
+    if (busy.current) return;
+    await openTest();
+  }
+
   async function submit(e?: FormEvent) {
     e?.preventDefault();
     if (busy.current) return;
+    if (handoffError !== "none") return retryOpenTest();
     setSubmitted(true);
     setFormError("none");
     const ready = creating ? nameOk && emailOk && phoneOk && pwOk && pw2 === pw && terms : emailOk && pwOk;
@@ -155,10 +191,10 @@ export function PaymentSuccess({
     setStatus("idle");
 
     if (result.ok) {
-      setNotice(REGISTERED_NOTICE);
       setPw("");
       setPw2("");
       setSubmitted(false);
+      await openTest();
       return;
     }
     if (result.reason === "account_exists") setFormError("exists");
@@ -173,7 +209,8 @@ export function PaymentSuccess({
   }
 
   const pwType = show ? "text" : "password";
-  const loading = status === "loading";
+  const loading = status !== "idle";
+  const opening = status === "opening";
   const baseLabel = price ? inrExact(price.base) : "—";
   const gstLabel = price ? inrExact(price.gst) : "—";
   const totalLabel = price ? inrExact(price.total) : "—";
@@ -265,6 +302,17 @@ export function PaymentSuccess({
                   <div className="alert" role="alert">
                     <span style={{ flex: "none" }}><Icon name="lock" size={20} /></span>
                     <b>Incorrect email or password.</b>
+                  </div>
+                )}
+                {handoffError !== "none" && (
+                  <div className="alert" role="alert">
+                    <span style={{ flex: "none" }}><Icon name="wifi" size={20} /></span>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
+                      <b>{HANDOFF_COPY[handoffError]}</b>
+                      {handoffError !== "review" && (
+                        <button type="button" className="tlink" style={textButton} onClick={() => retryOpenTest()}>Try again</button>
+                      )}
+                    </div>
                   </div>
                 )}
                 {formError === "generic" && (
@@ -441,7 +489,7 @@ export function PaymentSuccess({
 
                 <button type="submit" className="pb pb-blue" disabled={loading} aria-busy={loading} style={{ width: "100%", minHeight: 56, fontSize: 17, opacity: loading ? 0.7 : 1 }}>
                   {loading ? <span className="spin" aria-hidden="true" /> : null}
-                  {loading ? (creating ? "Creating your account…" : "Logging in…") : creating ? <>Create account <ArrowIcon /></> : <>Log in <ArrowIcon /></>}
+                  {opening ? "Opening your test…" : loading ? (creating ? "Creating your account…" : "Logging in…") : creating ? <>Create account <ArrowIcon /></> : <>Log in <ArrowIcon /></>}
                 </button>
                 <p style={{ textAlign: "center", fontSize: 15, color: "#4A5675" }}>
                   {creating ? (

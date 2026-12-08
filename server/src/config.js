@@ -81,6 +81,14 @@ export const config = {
     password: optionalEnv('WEBINAR_ADMIN_PASSWORD', 'webinarSSG@123'),
     tokenSecret: optionalEnv('WEBINAR_ADMIN_TOKEN_SECRET', 'sp-webinar-ops-token-v1'),
   },
+  // Prepn admin session, used on this server only after a scholarship payment is captured.
+  // Every value has a default. An empty username or password skips the Prepn call instead of failing boot.
+  prepn: {
+    adminBase: optionalEnv('PREPN_ADMIN_BASE', 'https://api.prepn.ai/admin'),
+    adminUsername: optionalEnv('PREPN_ADMIN_USERNAME', ''),
+    adminPassword: optionalEnv('PREPN_ADMIN_PASSWORD', ''),
+    testPage: optionalEnv('PREPN_TEST_PAGE', 'https://prepn.ai/tests'),
+  },
   googleSheets: {
     // Google Apps Script web app URL (POST JSON). Sheet can be public/shared.
     webhookUrl: optionalEnv('GOOGLE_SHEETS_WEBHOOK_URL'),
