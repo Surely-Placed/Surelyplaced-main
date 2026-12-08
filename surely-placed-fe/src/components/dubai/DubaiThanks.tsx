@@ -10,7 +10,7 @@ import { APPLICANT_KEY } from "./useApplication";
 
 const steps: { title: string; body: string; status: string; tone: BadgeTone }[] = [
   { title: "A WhatsApp message from us", body: "Our team messages you within 24 hours to confirm your details.", status: "Next up", tone: "teal" },
-  { title: "Your eligibility test link", body: "Take the test online via prepn.ai. The test fee is ₹6,000, and your score sets your scholarship.", status: "Then", tone: "neutral" },
+  { title: "Your eligibility test link", body: "Take the test online via prepn.ai. The test fee is ₹1, and your score sets your scholarship.", status: "Then", tone: "neutral" },
   {
     title: "Your score and scholarship",
     body: "You see your score and your scholarship (up to 100% off the ₹7,00,000 + GST upfront fee) in writing before you pay anything.",

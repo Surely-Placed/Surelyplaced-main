@@ -5,11 +5,11 @@ export const SCHOLARSHIP_GST_RATE = 0.18;
 
 /**
  * Server-side scholarship price. SCHOLARSHIP_BASE_PRICE_INR is the only price setting.
- * Amount is paise and includes 18% GST. 6000 INR is ₹7,080 (708000 paise).
+ * Amount is paise and includes 18% GST. 1 INR is ₹1.18 (118 paise); 6000 INR is ₹7,080.
  */
 export function scholarshipPrice(env = process.env) {
   const raw = env.SCHOLARSHIP_BASE_PRICE_INR;
-  const base = raw === undefined || String(raw).trim() === '' ? 6000 : Number(raw);
+  const base = raw === undefined || String(raw).trim() === '' ? 1 : Number(raw);
   if (!Number.isFinite(base) || base <= 0 || base > 100000) {
     const error = new Error('invalid_price');
     error.statusCode = 500;

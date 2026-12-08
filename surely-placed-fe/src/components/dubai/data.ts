@@ -10,7 +10,7 @@ export const tracks = [
 
 export const selectionSteps = [
   { title: "Apply on this page.", note: "Free. Takes about two minutes." },
-  { title: "Take the eligibility test.", note: "₹6,000, via prepn.ai. Your score sets your scholarship." },
+  { title: "Take the eligibility test.", note: "₹1, via prepn.ai. Your score sets your scholarship." },
   { title: "Get your results and scholarship.", note: "Up to 100% off the upfront fee." },
   { title: "Reserve your seat.", note: "₹7,00,000 + GST, less your scholarship." },
   { title: "Mentor session.", note: "Find your best-fit role." },
@@ -22,7 +22,7 @@ export const cohortSize = 20;
 
 /** Programme fee, shown in full on the page so every applicant knows it before they apply. */
 export const fee = {
-  test: "₹6,000",
+  test: "₹1",
   upfront: "₹7,00,000",
   upfrontShort: "₹7 lakh",
   success: "₹20,00,000",
@@ -46,11 +46,11 @@ export const included = [
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How much does the programme cost?",
-    a: "₹7,00,000 + GST upfront when you reserve your seat, and a ₹20,00,000 + GST success fee only after you are placed. The success fee can be paid from your Dubai salary in up to 8 instalments of ₹2,50,000. Nothing is due before your offer. The eligibility test is ₹6,000, via prepn.ai.",
+    a: "₹7,00,000 + GST upfront when you reserve your seat, and a ₹20,00,000 + GST success fee only after you are placed. The success fee can be paid from your Dubai salary in up to 8 instalments of ₹2,50,000. Nothing is due before your offer. The eligibility test is ₹1, via prepn.ai.",
   },
   {
     q: "How does the scholarship work?",
-    a: "Your score on the ₹6,000 eligibility test decides your scholarship on the ₹7,00,000 upfront fee. Top scorers can get up to 100% off it. You see your score and your scholarship in writing before you pay anything.",
+    a: "Your score on the ₹1 eligibility test decides your scholarship on the ₹7,00,000 upfront fee. Top scorers can get up to 100% off it. You see your score and your scholarship in writing before you pay anything.",
   },
   {
     q: "What if I’m not placed within 3 months?",
