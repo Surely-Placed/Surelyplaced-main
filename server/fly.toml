@@ -16,6 +16,9 @@ primary_region = "lhr"
   DUBAI_LEADS_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxok2PSweA87Wsy0YqRMlLdjW9vuGUzZRom7HYGSRZgFu-Fo860NGpm3pmX_bOC0SJF-w/exec"
   # Payments spreadsheet Apps Script. Applied on deploy; no Fly secret and no server/.env edit.
   PAYMENTS_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzKEtAw2_4OcLjWLrIUy7AL7DBJRyb-1_GEkHdP8yQCyEU2T40Rduos9vef7kkIV61TCQ/exec"
+  # Scholarship assessment base price in INR, before 18% GST (1 => ₹1.18 charged). Set it here only:
+  # server/.env.production is excluded by .dockerignore, and a Fly secret of the same name would override this.
+  SCHOLARSHIP_BASE_PRICE_INR = "1"
 
 [http_service]
   internal_port = 8080

@@ -1,6 +1,8 @@
 import { table } from '../db.js';
 import { resolveScholarshipLead } from '../services/razorpayPayments.js';
+import { config } from '../config.js';
 import { openPrepnTest } from './grant.js';
+import { withLoginHint } from './loginHint.js';
 
 function httpError(statusCode, message) {
   const error = new Error(message);
@@ -19,6 +21,7 @@ const productionIo = {
   resolveLead: (token) => resolveScholarshipLead({ token }),
   capturedForLead: (leadId) => table('razorpay_payments').where({ lead_id: leadId, status: 'captured' }),
   open: (gatewayOrderId) => openPrepnTest(gatewayOrderId),
+  hintSecret: config.prepn?.handoffSecret || '',
 };
 
 /**
@@ -37,7 +40,8 @@ export async function scholarshipHandoff(body = {}, io = productionIo) {
   const result = await io.open(payment.gateway_order_id);
   switch (result.state) {
     case 'granted':
-      return { status: 200, body: { redirectUrl: result.redirectUrl } };
+      // The grant went to the lead's email, so Prepn's sign-in is prefilled with that one.
+      return { status: 200, body: { redirectUrl: withLoginHint(result.redirectUrl, lead?.email, io.hintSecret) } };
     case 'disabled':
       return { status: 200, body: { redirectUrl: null, skipped: true } };
     case 'not_found':
