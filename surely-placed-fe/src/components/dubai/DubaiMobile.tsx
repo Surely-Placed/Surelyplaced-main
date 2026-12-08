@@ -239,7 +239,7 @@ export function DubaiMobile({ app }: { app: Application }) {
           <ol aria-label="What happens next" style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
             {[
               "We message you on WhatsApp within 24 hours.",
-              "You get your eligibility test link (₹6,000, via prepn.ai).",
+              "You get your eligibility test link (₹1, via prepn.ai).",
               "You receive your score and your scholarship, in writing.",
               `You reserve one of the ${cohortSize} seats and move to Dubai on 21 January 2027.`,
             ].map((s, i) => (
