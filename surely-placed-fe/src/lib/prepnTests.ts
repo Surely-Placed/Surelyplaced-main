@@ -1,9 +1,27 @@
-/** Prepn's test list. A redirect is accepted only when it is exactly this URL. */
+/** Prepn's test list. A redirect is accepted only when it is this page. */
 export const PREPN_TESTS_URL = "https://prepn.ai/tests";
 
+// Query params the server may add: the one-time sign-in id, or the signed email prefill.
+const SESSION_ID = /^[A-Za-z0-9_-]{20,128}$/;
+const PREFILL_PARAMS = new Set(["ref", "login_hint", "sp_ts", "sp_sig"]);
+
+/** The redirect when it is Prepn's test page, bare or with only the params above. Else "". */
 export function prepnTestsRedirect(body: unknown): string {
   if (!body || typeof body !== "object" || !("redirectUrl" in body)) return "";
-  return (body as { redirectUrl?: unknown }).redirectUrl === PREPN_TESTS_URL ? PREPN_TESTS_URL : "";
+  const raw = (body as { redirectUrl?: unknown }).redirectUrl;
+  if (typeof raw !== "string") return "";
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "";
+  }
+  if (`${url.origin}${url.pathname}` !== PREPN_TESTS_URL || url.hash || url.username || url.password) return "";
+  for (const [key, value] of url.searchParams) {
+    if (key === "session_id" ? !SESSION_ID.test(value) : !PREFILL_PARAMS.has(key)) return "";
+  }
+  if (url.searchParams.getAll("session_id").length > 1) return "";
+  return url.toString();
 }
 
 export type PrepnHandoffResult =

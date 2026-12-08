@@ -87,9 +87,16 @@ export const config = {
     adminBase: optionalEnv('PREPN_ADMIN_BASE', 'https://api.prepn.ai/admin'),
     adminUsername: optionalEnv('PREPN_ADMIN_USERNAME', ''),
     adminPassword: optionalEnv('PREPN_ADMIN_PASSWORD', ''),
-    testPage: optionalEnv('PREPN_TEST_PAGE', 'https://prepn.ai/tests'),
+    // Empty: <PREPN_SITE>/tests.
+    testPage: optionalEnv('PREPN_TEST_PAGE', ''),
     // Shared with Prepn. Signs the email prefill on the handoff redirect. Empty: no prefill.
     handoffSecret: optionalEnv('PREPN_HANDOFF_SECRET', ''),
+    // One-time session handoff (no OTP). Uses the admin login above unless both of these are set.
+    // No staff login at all: no session, the user signs in on Prepn with email OTP.
+    apiBase: optionalEnv('PREPN_API_BASE', 'https://api.prepn.ai/api/v1'),
+    site: optionalEnv('PREPN_SITE', 'https://prepn.ai'),
+    handoffUsername: optionalEnv('PREPN_HANDOFF_USERNAME', ''),
+    handoffPassword: optionalEnv('PREPN_HANDOFF_PASSWORD', ''),
   },
   googleSheets: {
     // Google Apps Script web app URL (POST JSON). Sheet can be public/shared.

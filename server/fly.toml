@@ -19,6 +19,10 @@ primary_region = "lhr"
   # Scholarship assessment base price in INR, before 18% GST (1 => ₹1.18 charged). Set it here only:
   # server/.env.production is excluded by .dockerignore, and a Fly secret of the same name would override this.
   SCHOLARSHIP_BASE_PRICE_INR = "1"
+  # Prepn hosts for the "Login to Prepn" session handoff. Not secret. It signs in with the
+  # PREPN_ADMIN_USERNAME / PREPN_ADMIN_PASSWORD Fly secrets.
+  PREPN_API_BASE = "https://api.prepn.ai/api/v1"
+  PREPN_SITE = "https://prepn.ai"
 
 [http_service]
   internal_port = 8080

@@ -3,7 +3,20 @@ import { describe, it } from "node:test";
 import { PREPN_TESTS_URL, prepnTestsRedirect, readHandoff } from "./prepnTests.ts";
 
 describe("Prepn tests redirect", () => {
-  it("accepts only the tests page with no query or token", () => {
+  it("accepts the tests page with a session id or the signed prefill", () => {
+    const id = "A".repeat(43);
+    const withSession = `${PREPN_TESTS_URL}?session_id=${id}`;
+    assert.equal(prepnTestsRedirect({ redirectUrl: withSession }), withSession);
+    const prefill = `${PREPN_TESTS_URL}?ref=surelyplaced&login_hint=a%40b.co&sp_ts=1&sp_sig=ab`;
+    assert.equal(prepnTestsRedirect({ redirectUrl: prefill }), prefill);
+    assert.equal(prepnTestsRedirect({ redirectUrl: `${PREPN_TESTS_URL}?session_id=short` }), "");
+    assert.equal(prepnTestsRedirect({ redirectUrl: `${PREPN_TESTS_URL}?session_id=${id}&session_id=${id}` }), "");
+    assert.equal(prepnTestsRedirect({ redirectUrl: `${PREPN_TESTS_URL}?session_id=${id}#x` }), "");
+    assert.equal(prepnTestsRedirect({ redirectUrl: `https://evil.example/tests?session_id=${id}` }), "");
+    assert.equal(prepnTestsRedirect({ redirectUrl: `https://prepn.ai/app?session_id=${id}` }), "");
+  });
+
+  it("accepts only the tests page with no other query or token", () => {
     assert.equal(prepnTestsRedirect({ redirectUrl: PREPN_TESTS_URL }), "https://prepn.ai/tests");
     assert.equal(prepnTestsRedirect({ redirectUrl: "https://prepn.ai/tests?token=secret" }), "");
     assert.equal(prepnTestsRedirect({ redirectUrl: "https://prepn.ai/tests#access" }), "");
