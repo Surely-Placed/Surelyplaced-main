@@ -343,6 +343,23 @@ test('handoff maps grant states to responses', async () => {
   await assert.rejects(scholarshipHandoff({}, io('granted')), (e) => e.statusCode === 401);
 });
 
+test('handoff prefills the granted email on Prepn, signed', async () => {
+  const { signLoginHint } = await import('../src/prepn/loginHint.js');
+  const io = (hintSecret) => ({
+    resolveLead: async () => ({ id: 'lead-1', email: ' Asha.Rao@Example.com ' }),
+    capturedForLead: async () => [{ status: 'captured', gateway_order_id: 'order_ABC' }],
+    open: async () => ({ state: 'granted', redirectUrl: 'https://prepn.ai/tests' }),
+    hintSecret,
+  });
+  const plain = await scholarshipHandoff({ token: 't' }, io(''));
+  assert.equal(plain.body.redirectUrl, 'https://prepn.ai/tests');
+  const url = new URL((await scholarshipHandoff({ token: 't' }, io('s3cret'))).body.redirectUrl);
+  assert.equal(url.searchParams.get('ref'), 'surelyplaced');
+  assert.equal(url.searchParams.get('login_hint'), 'asha.rao@example.com');
+  const ts = url.searchParams.get('sp_ts');
+  assert.equal(url.searchParams.get('sp_sig'), signLoginHint('asha.rao@example.com', ts, 's3cret'));
+});
+
 test('an order id from another lead is not used', () => {
   const payments = [{ status: 'captured', gateway_order_id: 'order_A' }];
   assert.equal(pickCapturedPayment(payments, 'order_B'), null);

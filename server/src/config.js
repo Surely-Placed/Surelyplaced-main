@@ -88,6 +88,8 @@ export const config = {
     adminUsername: optionalEnv('PREPN_ADMIN_USERNAME', ''),
     adminPassword: optionalEnv('PREPN_ADMIN_PASSWORD', ''),
     testPage: optionalEnv('PREPN_TEST_PAGE', 'https://prepn.ai/tests'),
+    // Shared with Prepn. Signs the email prefill on the handoff redirect. Empty: no prefill.
+    handoffSecret: optionalEnv('PREPN_HANDOFF_SECRET', ''),
   },
   googleSheets: {
     // Google Apps Script web app URL (POST JSON). Sheet can be public/shared.
