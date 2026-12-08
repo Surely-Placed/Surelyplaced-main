@@ -194,17 +194,21 @@ describe('POST /api/customer-accounts', () => {
     return { status: response.status, json: await response.json() };
   }
 
-  test('signup and login return only the working message', async () => {
+  test('signup and login return the working message and a proof of the account email', async () => {
+    const { verifyAccountProof } = await import('../src/customerAccounts/accountProof.js');
     const deps = fakeDeps();
     await withServer(deps, async (url) => {
       const created = await post(url, '/signup', signupBody);
       assert.equal(created.status, 201);
-      assert.deepEqual(created.json, { message: 'Working ! Will provide dashboard later' });
+      assert.deepEqual(Object.keys(created.json).sort(), ['accountProof', 'message']);
+      assert.equal(created.json.message, 'Working ! Will provide dashboard later');
+      assert.equal(verifyAccountProof(created.json.accountProof), 'asha@example.com');
       assert.equal(JSON.stringify(created.json).includes('password'), false);
 
       const loggedIn = await post(url, '/login', { email: 'asha@example.com', password: 'correct-horse' });
       assert.equal(loggedIn.status, 200);
-      assert.deepEqual(loggedIn.json, { message: 'Working ! Will provide dashboard later' });
+      assert.equal(loggedIn.json.message, 'Working ! Will provide dashboard later');
+      assert.equal(verifyAccountProof(loggedIn.json.accountProof), 'asha@example.com');
 
       const rejected = await post(url, '/login', { email: 'asha@example.com', password: 'wrong-horse' });
       assert.equal(rejected.status, 401);

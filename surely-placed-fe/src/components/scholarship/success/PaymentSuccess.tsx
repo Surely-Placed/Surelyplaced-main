@@ -61,6 +61,7 @@ const HANDOFF_COPY: Record<Exclude<HandoffError, "none">, string> = {
   payment_pending: "Your account is ready. We're still confirming your payment. Try again in a moment.",
   busy: "Your account is ready. Your test is being set up. Try again in a moment.",
   review: "Your account is ready. We're finishing your test setup by hand and will email you when it's ready.",
+  login: "Your sign-in has expired. Log in again to open your test.",
   generic: "Your account is ready, but we couldn't open your test yet. Please try again.",
 };
 
@@ -101,6 +102,8 @@ export function PaymentSuccess({
   const [toast, setToast] = useState("");
   const toastT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const busy = useRef(false);
+  // Proof of the account email from the last signup or login: the test goes to that email on Prepn.
+  const accountProof = useRef("");
   const [scrolled, setScrolled] = useState(false);
   useScrollFrame((y) => setScrolled(y > 8));
 
@@ -150,7 +153,7 @@ export function PaymentSuccess({
     busy.current = true;
     setStatus("opening");
     setHandoffError("none");
-    const result = await openPrepnTest({ token, orderId });
+    const result = await openPrepnTest({ token, orderId, accountProof: accountProof.current });
     if (result.kind === "redirect") {
       window.location.assign(result.url);
       return;
@@ -158,7 +161,12 @@ export function PaymentSuccess({
     busy.current = false;
     setStatus("idle");
     if (result.kind === "skipped") setNotice(REGISTERED_NOTICE);
-    else setHandoffError(result.reason);
+    else if (result.reason === "login") {
+      // The proof expired. A fresh login issues a new one; retrying with the old one cannot work.
+      accountProof.current = "";
+      setMode("login");
+      setHandoffError("login");
+    } else setHandoffError(result.reason);
   }
 
   async function retryOpenTest() {
@@ -169,7 +177,7 @@ export function PaymentSuccess({
   async function submit(e?: FormEvent) {
     e?.preventDefault();
     if (busy.current) return;
-    if (handoffError !== "none") return retryOpenTest();
+    if (handoffError !== "none" && handoffError !== "login") return retryOpenTest();
     setSubmitted(true);
     setFormError("none");
     const ready = creating ? nameOk && emailOk && phoneOk && pwOk && pw2 === pw && terms : emailOk && pwOk;
@@ -191,6 +199,8 @@ export function PaymentSuccess({
     setStatus("idle");
 
     if (result.ok) {
+      accountProof.current = result.accountProof;
+      setHandoffError("none");
       setPw("");
       setPw2("");
       setSubmitted(false);
@@ -309,7 +319,7 @@ export function PaymentSuccess({
                     <span style={{ flex: "none" }}><Icon name="wifi" size={20} /></span>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
                       <b>{HANDOFF_COPY[handoffError]}</b>
-                      {handoffError !== "review" && (
+                      {handoffError !== "review" && handoffError !== "login" && (
                         <button type="button" className="tlink" style={textButton} onClick={() => retryOpenTest()}>Try again</button>
                       )}
                     </div>

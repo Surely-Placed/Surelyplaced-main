@@ -27,7 +27,7 @@ export function prepnTestsRedirect(body: unknown): string {
 export type PrepnHandoffResult =
   | { kind: "redirect"; url: string }
   | { kind: "skipped" }
-  | { kind: "failed"; reason: "payment_pending" | "busy" | "review" | "generic" };
+  | { kind: "failed"; reason: "payment_pending" | "busy" | "review" | "login" | "generic" };
 
 function apiBase(): string {
   return (process.env.NEXT_PUBLIC_PAYMENTS_API_URL || "http://localhost:8080").replace(/\/$/, "");
@@ -44,16 +44,19 @@ export function readHandoff(status: number, body: unknown): PrepnHandoffResult {
   if (status === 409 && error === "payment_pending") return { kind: "failed", reason: "payment_pending" };
   if (status === 503 && error === "prepn_busy") return { kind: "failed", reason: "busy" };
   if (status === 502 && error === "prepn_review") return { kind: "failed", reason: "review" };
+  if (status === 401 && error === "login_required") return { kind: "failed", reason: "login" };
   return { kind: "failed", reason: "generic" };
 }
 
 /**
  * Asks the SurelyPlaced server to set up the paid Prepn test. The browser never calls Prepn.
- * The server answers with Prepn's test page once the test exists.
+ * The server answers with Prepn's test page once the test exists. accountProof (from signup or
+ * login) makes the server grant the test to, and sign in, the account email.
  */
-export async function openPrepnTest(input: { token: string; orderId?: string }): Promise<PrepnHandoffResult> {
-  const payload: { token: string; orderId?: string } = { token: input.token.trim() };
+export async function openPrepnTest(input: { token: string; orderId?: string; accountProof?: string }): Promise<PrepnHandoffResult> {
+  const payload: { token: string; orderId?: string; accountProof?: string } = { token: input.token.trim() };
   if (input.orderId) payload.orderId = input.orderId;
+  if (input.accountProof) payload.accountProof = input.accountProof;
   let response: Response;
   try {
     response = await fetch(`${apiBase()}/api/scholarship/prepn-handoff`, {

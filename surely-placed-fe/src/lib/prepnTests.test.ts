@@ -32,6 +32,7 @@ describe("Prepn tests redirect", () => {
     assert.deepEqual(readHandoff(409, { error: "payment_pending" }), { kind: "failed", reason: "payment_pending" });
     assert.deepEqual(readHandoff(503, { error: "prepn_busy" }), { kind: "failed", reason: "busy" });
     assert.deepEqual(readHandoff(502, { error: "prepn_review" }), { kind: "failed", reason: "review" });
+    assert.deepEqual(readHandoff(401, { error: "login_required" }), { kind: "failed", reason: "login" });
     assert.deepEqual(readHandoff(500, null), { kind: "failed", reason: "generic" });
   });
 });

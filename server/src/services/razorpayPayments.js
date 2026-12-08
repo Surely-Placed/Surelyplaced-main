@@ -4,7 +4,6 @@ import db, { table, trxTable } from '../db.js';
 import { verifyScholarshipToken } from '../scholarship/token.js';
 import { amountMatches, nextStatusFor, scholarshipPrice, shouldApply, verifyCheckoutSignature, verifyWebhookSignature } from '../razorpay/core.js';
 import { recordScholarshipPayment } from '../razorpay/sheet.js';
-import { startPrepnGrant } from '../prepn/grant.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -284,9 +283,8 @@ export async function applyPaymentEvent({ gatewayOrderId, gatewayPaymentId, next
       paidAt: outcome.paidAt,
     });
   }
-  // Every captured delivery asks for the grant. It runs at most once per payment (see prepn/grant.js),
-  // so a redelivery heals an earlier failed attempt and never grants a second test.
-  if (outcome.found && nextStatus === 'captured') startPrepnGrant(gatewayOrderId);
+  // The Prepn test is granted from the success page after the account step (see prepn/handoff.js),
+  // not here: granting now would bind it to the Dubai form email before the user picks an account email.
   return outcome;
 }
 

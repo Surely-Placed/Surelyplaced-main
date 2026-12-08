@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { signAccountProof } from '../customerAccounts/accountProof.js';
 import { loginCustomerAccount, prefillCustomerAccount, signupCustomerAccount } from '../customerAccounts/accounts.js';
 
 const SUCCESS_MESSAGE = 'Working ! Will provide dashboard later';
@@ -35,8 +36,8 @@ export function createCustomerAccountsRouter(deps) {
     // TODO: issue session + redirect to dashboard
     // TODO: rate limiting
     try {
-      await signupCustomerAccount(req.body, deps);
-      return res.status(201).json({ message: SUCCESS_MESSAGE });
+      const account = await signupCustomerAccount(req.body, deps);
+      return res.status(201).json({ message: SUCCESS_MESSAGE, accountProof: signAccountProof(account?.email) });
     } catch (error) {
       return sendKnownOrServerError(error, res, 'signup');
     }
@@ -46,8 +47,8 @@ export function createCustomerAccountsRouter(deps) {
     // TODO: issue session + redirect to dashboard
     // TODO: rate limiting
     try {
-      await loginCustomerAccount(req.body, deps);
-      return res.status(200).json({ message: SUCCESS_MESSAGE });
+      const account = await loginCustomerAccount(req.body, deps);
+      return res.status(200).json({ message: SUCCESS_MESSAGE, accountProof: signAccountProof(account?.email) });
     } catch (error) {
       return sendKnownOrServerError(error, res, 'login');
     }

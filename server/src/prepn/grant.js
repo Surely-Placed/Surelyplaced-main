@@ -12,7 +12,11 @@
  *   granted   → done. prepn_granted_at is set.
  *
  * A failure before grant-test, or a grant-test that Prepn clearly refused, clears the claim
- * so the success page or the next webhook delivery can try again.
+ * so the success page can try again.
+ *
+ * The grant runs only from the success page, after the customer account step, so the test goes
+ * to the account email (proven by that step) rather than the email typed on the Dubai form.
+ * The email used is kept in prepn_email, and the handoff signs that same email in on Prepn.
  */
 import crypto from 'crypto';
 import { config } from '../config.js';
@@ -65,15 +69,21 @@ function errorCode(error) {
 }
 
 /**
- * Runs the grant for one captured payment at most once. Returns { state, code? } where
- * state is granted | disabled | not_found | not_captured | in_progress | review | failed.
+ * Runs the grant for one captured payment at most once, for `email` when given (the proven
+ * account email), else the lead's email. Returns { state, code?, email? } where state is
+ * granted | disabled | not_found | not_captured | in_progress | review | failed, and email is
+ * the address the test was granted to, when known.
  */
-export async function runPrepnGrant(gatewayOrderId, deps) {
+export async function runPrepnGrant(gatewayOrderId, deps, { email: preferredEmail = '' } = {}) {
   const { store, settings, openAdmin, log = () => {} } = deps;
   if (!settings.enabled) return { state: 'disabled' };
 
-  const claim = await store.claim(String(gatewayOrderId || ''));
-  if (claim.state !== 'claimed') return { state: claim.state };
+  const preferred = String(preferredEmail || '').trim().toLowerCase();
+  const claim = await store.claim(String(gatewayOrderId || ''), { email: EMAIL_PATTERN.test(preferred) ? preferred : '' });
+  if (claim.state !== 'claimed') {
+    const granted = claim.state === 'granted' && claim.email ? { email: String(claim.email).trim().toLowerCase() } : {};
+    return { state: claim.state, ...granted };
+  }
 
   const { payment } = claim;
   const email = String(claim.email || '').trim().toLowerCase();
@@ -88,7 +98,10 @@ export async function runPrepnGrant(gatewayOrderId, deps) {
     const admin = openAdmin(settings);
     await admin.login();
 
-    let userId = payment.prepn_user_id ? String(payment.prepn_user_id) : '';
+    // A Prepn user saved by an earlier try belongs to that try's email. Reuse it only for the same email.
+    const previousEmail = String(payment.prepn_email || '').trim().toLowerCase();
+    const sameEmail = !previousEmail || previousEmail === email;
+    let userId = sameEmail && payment.prepn_user_id ? String(payment.prepn_user_id) : '';
     let fresh = Boolean(userId && payment.prepn_user_created);
     if (!userId) {
       userId = await admin.findUserIdByEmail(email);
@@ -99,7 +112,7 @@ export async function runPrepnGrant(gatewayOrderId, deps) {
       userId = (await admin.findUserIdByUsername(username)) || (await admin.createUser(username));
       fresh = true;
     }
-    if (String(payment.prepn_user_id || '') !== userId) await store.saveUser(payment.id, userId, fresh);
+    if (String(payment.prepn_user_id || '') !== userId || !sameEmail) await store.saveUser(payment.id, userId, fresh);
 
     const userPage = await admin.ensureProfile(userId, { email, name: claim.name, fresh });
 
@@ -109,7 +122,7 @@ export async function runPrepnGrant(gatewayOrderId, deps) {
     submitted = true;
     await store.markGranted(payment.id);
     log('info', `[prepn] granted test for order ${payment.gateway_order_id}`);
-    return { state: 'granted' };
+    return { state: 'granted', email };
   } catch (error) {
     const code = errorCode(error);
     if (submitted || (submitting && error?.ambiguous)) {
@@ -138,19 +151,22 @@ function stateOf(row, now) {
 export { stateOf as grantStateOf };
 
 export const databaseGrantStore = {
-  async claim(gatewayOrderId) {
+  /** Claims the payment for `email` (the account email) when given, else the lead email. */
+  async claim(gatewayOrderId, { email: preferred = '' } = {}) {
     return db.transaction(async (trx) => {
       const row = await trxTable(trx, 'razorpay_payments').where({ gateway_order_id: gatewayOrderId }).forUpdate().first();
       const state = stateOf(row, Date.now());
-      if (state !== 'claimable') return { state };
+      if (state !== 'claimable') return { state, email: row?.prepn_email || '' };
+      const lead = await trxTable(trx, 'dubai_eligibility_leads').where({ id: row.lead_id }).first();
+      const email = String(preferred || lead?.email || '').trim().toLowerCase().slice(0, 255);
       await trxTable(trx, 'razorpay_payments').where({ id: row.id }).update({
         prepn_grant_status: 'pending',
         prepn_grant_claimed_at: db.fn.now(),
         prepn_grant_error: null,
+        prepn_email: email || null,
         updated_at: db.fn.now(),
       });
-      const lead = await trxTable(trx, 'dubai_eligibility_leads').where({ id: row.lead_id }).first();
-      return { state: 'claimed', payment: row, email: lead?.email || '', name: lead?.name || '' };
+      return { state: 'claimed', payment: row, email, name: lead?.name || '' };
     });
   },
   saveUser(id, userId, created) {
@@ -214,28 +230,19 @@ export function grantPrepnTest(gatewayOrderId, deps = productionDeps()) {
   return runPrepnGrant(gatewayOrderId, deps);
 }
 
-/** Fire-and-forget after a captured payment. Does nothing when Prepn is not configured. */
-export function startPrepnGrant(gatewayOrderId, deps) {
-  const resolved = deps || productionDeps();
-  if (!resolved.settings.enabled || !gatewayOrderId) return;
-  runPrepnGrant(gatewayOrderId, resolved).catch((error) => {
-    console.error(`[prepn] grant for order ${gatewayOrderId} crashed: ${errorCode(error)}`);
-  });
-}
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * The success page's handoff. Waits for a grant another worker is running.
- * Returns { state, redirectUrl? }.
+ * The success page's handoff. Grants to `email` (the proven account email) when given.
+ * Waits for a grant another request is running. Returns { state, redirectUrl?, email? }.
  */
-export async function openPrepnTest(gatewayOrderId, { deps = productionDeps(), waitMs = 25000, pollMs = 1500 } = {}) {
+export async function openPrepnTest(gatewayOrderId, { email = '', deps = productionDeps(), waitMs = 25000, pollMs = 1500 } = {}) {
   const deadline = Date.now() + waitMs;
-  let result = await runPrepnGrant(gatewayOrderId, deps);
+  let result = await runPrepnGrant(gatewayOrderId, deps, { email });
   while (result.state === 'in_progress' && Date.now() < deadline) {
     await sleep(pollMs);
-    result = await runPrepnGrant(gatewayOrderId, deps);
+    result = await runPrepnGrant(gatewayOrderId, deps, { email });
   }
-  if (result.state === 'granted') return { state: 'granted', redirectUrl: deps.settings.testPage };
+  if (result.state === 'granted') return { ...result, redirectUrl: deps.settings.testPage };
   return result;
 }

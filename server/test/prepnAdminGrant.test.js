@@ -207,13 +207,15 @@ function memoryStore(row, lead = { email: 'payer@example.com', name: 'Asha Rao' 
   const store = {
     row,
     calls,
-    async claim(orderId) {
+    async claim(orderId, { email: preferred = '' } = {}) {
       calls.push('claim');
       if (orderId !== row.gateway_order_id) return { state: 'not_found' };
       const state = grantStateOf(row, Date.now());
-      if (state !== 'claimable') return { state };
-      Object.assign(row, { prepn_grant_status: 'pending', prepn_grant_claimed_at: new Date() });
-      return { state: 'claimed', payment: { ...row }, ...lead };
+      if (state !== 'claimable') return { state, email: row.prepn_email || '' };
+      const payment = { ...row };
+      const email = preferred || lead.email;
+      Object.assign(row, { prepn_grant_status: 'pending', prepn_grant_claimed_at: new Date(), prepn_email: email });
+      return { state: 'claimed', payment, ...lead, email };
     },
     async saveUser(_id, userId, created) {
       Object.assign(row, { prepn_user_id: userId, prepn_user_created: created });
@@ -245,9 +247,10 @@ test('a payment grants once; a redelivery does not submit grant-test again', asy
   const store = memoryStore(capturedRow());
   const deps = { store, settings: ENABLED, openAdmin: () => session(fake) };
 
-  assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'granted' });
-  assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'granted' });
-  assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'granted' });
+  const granted = { state: 'granted', email: 'payer@example.com' };
+  assert.deepEqual(await runPrepnGrant('order_ABC', deps), granted);
+  assert.deepEqual(await runPrepnGrant('order_ABC', deps), granted);
+  assert.deepEqual(await runPrepnGrant('order_ABC', deps, { email: 'someone.else@example.com' }), granted);
 
   assert.equal(fake.state.grants.length, 1);
   assert.equal(fake.state.users.length, 1);
@@ -271,7 +274,7 @@ test('a failure before grant-test releases the claim so the next try succeeds', 
   assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'failed', code: 'admin_login_failed' });
   assert.equal(store.row.prepn_grant_status, null);
   broken = false;
-  assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'granted' });
+  assert.deepEqual(await runPrepnGrant('order_ABC', deps), { state: 'granted', email: 'payer@example.com' });
   assert.equal(fake.state.grants.length, 1);
 });
 
@@ -294,6 +297,39 @@ test('a retry after the user was created but before email was saved reuses that 
   assert.equal(fake.state.users.length, 1);
   assert.equal(fake.state.users[0].email, 'payer@example.com');
   assert.deepEqual(fake.state.grants, ['77']);
+});
+
+test('the account email from the success page wins over the lead email', async () => {
+  const fake = fakeDjango();
+  const store = memoryStore(capturedRow());
+  const deps = { store, settings: ENABLED, openAdmin: () => session(fake) };
+  const result = await runPrepnGrant('order_ABC', deps, { email: ' New.Account@Example.com ' });
+  assert.deepEqual(result, { state: 'granted', email: 'new.account@example.com' });
+  assert.equal(fake.state.users.length, 1);
+  assert.equal(fake.state.users[0].email, 'new.account@example.com');
+  assert.equal(store.row.prepn_email, 'new.account@example.com');
+});
+
+test('a retry for a different email does not reuse the Prepn user saved for the first email', async () => {
+  const fake = fakeDjango();
+  const store = memoryStore(capturedRow());
+  let broken = true;
+  const deps = {
+    store,
+    settings: ENABLED,
+    openAdmin: () => {
+      const real = session(fake);
+      if (!broken) return real;
+      return { ...real, ensureProfile: async () => { throw new PrepnAdminError('profile_failed'); } };
+    },
+  };
+  assert.equal((await runPrepnGrant('order_ABC', deps)).state, 'failed');
+  const firstUser = store.row.prepn_user_id;
+  assert.ok(firstUser);
+  broken = false;
+  assert.deepEqual(await runPrepnGrant('order_ABC', deps, { email: 'new@example.com' }), { state: 'granted', email: 'new@example.com' });
+  assert.notEqual(store.row.prepn_user_id, firstUser);
+  assert.deepEqual(fake.state.grants, [store.row.prepn_user_id]);
 });
 
 test('a live claim reports in_progress; a stale pending claim is taken over', () => {
@@ -358,6 +394,71 @@ test('handoff prefills the granted email on Prepn, signed', async () => {
   assert.equal(url.searchParams.get('login_hint'), 'asha.rao@example.com');
   const ts = url.searchParams.get('sp_ts');
   assert.equal(url.searchParams.get('sp_sig'), signLoginHint('asha.rao@example.com', ts, 's3cret'));
+});
+
+test('handoff grants to and signs in the proven account email, not the lead email', async () => {
+  const opened = [];
+  const sessions = [];
+  const io = {
+    resolveLead: async () => ({ id: 'lead-1', email: 'form@example.com' }),
+    capturedForLead: async () => [{ status: 'captured', gateway_order_id: 'order_ABC' }],
+    open: async (orderId, email) => {
+      opened.push(email);
+      return { state: 'granted', redirectUrl: 'https://prepn.ai/tests', email: email || 'form@example.com' };
+    },
+    verifyProof: (proof) => (proof === 'good' ? 'account@example.com' : ''),
+    createSession: async (email) => {
+      sessions.push(email);
+      return { state: 'ok', sessionId: 'S'.repeat(40) };
+    },
+  };
+  const ok = await scholarshipHandoff({ token: 't', accountProof: 'good' }, io);
+  assert.equal(ok.status, 200);
+  assert.deepEqual(opened, ['account@example.com']);
+  assert.deepEqual(sessions, ['account@example.com']);
+
+  // No proof (older page): the lead email, as before.
+  await scholarshipHandoff({ token: 't' }, io);
+  assert.deepEqual(opened.at(-1), '');
+  assert.deepEqual(sessions.at(-1), 'form@example.com');
+
+  // A forged or expired proof is refused, never swapped for the lead email.
+  const before = opened.length;
+  assert.deepEqual(await scholarshipHandoff({ token: 't', accountProof: 'forged' }, io), { status: 401, body: { error: 'login_required' } });
+  assert.equal(opened.length, before);
+});
+
+test('an already granted payment signs in the email it was granted to', async () => {
+  const sessions = [];
+  const io = {
+    resolveLead: async () => ({ id: 'lead-1', email: 'form@example.com' }),
+    capturedForLead: async () => [{ status: 'captured', gateway_order_id: 'order_ABC' }],
+    open: async () => ({ state: 'granted', redirectUrl: 'https://prepn.ai/tests', email: 'first@example.com' }),
+    verifyProof: () => 'second@example.com',
+    createSession: async (email) => {
+      sessions.push(email);
+      return { state: 'ok', sessionId: 'S'.repeat(40) };
+    },
+  };
+  await scholarshipHandoff({ token: 't', accountProof: 'p' }, io);
+  assert.deepEqual(sessions, ['first@example.com']);
+});
+
+test('account proofs: round trip, tamper, expiry, wrong secret', async () => {
+  const { signAccountProof, verifyAccountProof, ACCOUNT_PROOF_TTL_MS } = await import('../src/customerAccounts/accountProof.js');
+  const secret = 'proof-secret';
+  const now = 1_800_000_000_000;
+  const proof = signAccountProof(' Asha@Example.com ', { secret, now });
+  assert.equal(verifyAccountProof(proof, { secret, now }), 'asha@example.com');
+  assert.equal(verifyAccountProof(proof, { secret, now: now + ACCOUNT_PROOF_TTL_MS + 1 }), '');
+  assert.equal(verifyAccountProof(proof, { secret: 'other', now }), '');
+  const [payload, sig] = proof.split('.');
+  const forged = Buffer.from(JSON.stringify({ email: 'victim@example.com', exp: now + 60000 })).toString('base64url');
+  assert.equal(verifyAccountProof(`${forged}.${sig}`, { secret, now }), '');
+  assert.equal(verifyAccountProof(`${payload}.`, { secret, now }), '');
+  assert.equal(verifyAccountProof('garbage', { secret, now }), '');
+  assert.equal(signAccountProof('asha@example.com', { secret: '', now }), '');
+  assert.equal(verifyAccountProof(proof, { secret: '', now }), '');
 });
 
 test('an order id from another lead is not used', () => {

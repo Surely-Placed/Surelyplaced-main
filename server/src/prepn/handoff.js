@@ -1,6 +1,7 @@
 import { table } from '../db.js';
 import { resolveScholarshipLead } from '../services/razorpayPayments.js';
 import { config } from '../config.js';
+import { verifyAccountProof } from '../customerAccounts/accountProof.js';
 import { openPrepnTest } from './grant.js';
 import { withLoginHint } from './loginHint.js';
 import { createPrepnSession, withSessionId } from './session.js';
@@ -21,7 +22,8 @@ export function pickCapturedPayment(payments, orderId) {
 const productionIo = {
   resolveLead: (token) => resolveScholarshipLead({ token }),
   capturedForLead: (leadId) => table('razorpay_payments').where({ lead_id: leadId, status: 'captured' }),
-  open: (gatewayOrderId) => openPrepnTest(gatewayOrderId),
+  open: (gatewayOrderId, email) => openPrepnTest(gatewayOrderId, { email }),
+  verifyProof: (proof) => verifyAccountProof(proof),
   hintSecret: config.prepn?.handoffSecret || '',
   createSession: (email) => createPrepnSession(email),
   log: (message) => console.error(message),
@@ -50,22 +52,32 @@ export async function prepnLoginUrl(pageUrl, email, io) {
 
 /**
  * Success page → Prepn. The signed scholarship token picks the lead, and the lead's captured
- * payment is granted once. Returns { status, body } for the route.
+ * payment is granted once. The account proof from signup/login picks the email: the test is
+ * granted to it and Prepn signs it in. With no proof, the lead's (Dubai form) email is used.
+ * A proof that does not verify (forged or expired) is refused, never silently swapped for the
+ * lead email. Returns { status, body } for the route.
  */
 export async function scholarshipHandoff(body = {}, io = productionIo) {
   const token = typeof body.token === 'string' ? body.token.trim() : '';
   const orderId = typeof body.orderId === 'string' ? body.orderId.trim().slice(0, 64) : '';
+  const proof = typeof body.accountProof === 'string' ? body.accountProof.trim() : '';
   if (!token) throw httpError(401, 'invalid_token');
+
+  const accountEmail = proof ? (io.verifyProof?.(proof) || '') : '';
+  if (proof && !accountEmail) return { status: 401, body: { error: 'login_required' } };
 
   const lead = await io.resolveLead(token);
   const payment = pickCapturedPayment(await io.capturedForLead(lead.id), orderId);
   if (!payment) return { status: 409, body: { error: 'payment_pending' } };
 
-  const result = await io.open(payment.gateway_order_id);
+  const result = await io.open(payment.gateway_order_id, accountEmail);
   switch (result.state) {
-    case 'granted':
-      // The grant went to the lead's email: sign that Prepn user in, or prefill their email.
-      return { status: 200, body: { redirectUrl: await prepnLoginUrl(result.redirectUrl, lead?.email, io) } };
+    case 'granted': {
+      // Sign in the Prepn user that holds the test: the email it was granted to. A payment granted
+      // before prepn_email existed has none recorded, and was granted to the lead email.
+      const grantedEmail = result.email || lead?.email;
+      return { status: 200, body: { redirectUrl: await prepnLoginUrl(result.redirectUrl, grantedEmail, io) } };
+    }
     case 'disabled':
       return { status: 200, body: { redirectUrl: null, skipped: true } };
     case 'not_found':
