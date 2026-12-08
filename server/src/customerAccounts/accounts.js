@@ -125,6 +125,7 @@ export async function signupCustomerAccount(body, deps = defaultCustomerAccountD
     if (isUniqueViolation(error)) throw httpError(409, 'account_exists');
     throw error;
   }
+  return { email: value.email };
 }
 
 export async function loginCustomerAccount(body, deps = defaultCustomerAccountDeps) {
@@ -137,6 +138,7 @@ export async function loginCustomerAccount(body, deps = defaultCustomerAccountDe
   if (!parsed || !account || !matches) throw httpError(401, 'invalid_credentials');
 
   await deps.touchLogin(account.id);
+  return { email: normalizeEmail(account.email) };
 }
 
 /** Applicant fields for the payment-success form. Null when the token does not resolve. Never includes a customer id. */

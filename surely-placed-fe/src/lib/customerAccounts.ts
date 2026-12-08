@@ -21,7 +21,8 @@ export type SignupInput = {
 };
 
 export type AccountCallResult =
-  | { ok: true; message: string }
+  // accountProof: short-lived server proof of the account email, sent on to the Prepn handoff. "" when absent.
+  | { ok: true; message: string; accountProof: string }
   | { ok: false; reason: "account_exists" | "invalid_credentials" | "generic" };
 
 const FALLBACK_MESSAGE = "Working ! Will provide dashboard later";
@@ -71,7 +72,8 @@ async function readJson(response: Response): Promise<unknown> {
 
 function resultFromResponse(response: Response, body: unknown, okStatus: number): AccountCallResult {
   if (response.status === okStatus) {
-    return { ok: true, message: readMessage(body) || FALLBACK_MESSAGE };
+    const proof = body && typeof body === "object" ? (body as { accountProof?: unknown }).accountProof : "";
+    return { ok: true, message: readMessage(body) || FALLBACK_MESSAGE, accountProof: typeof proof === "string" ? proof : "" };
   }
   const error = readError(body);
   if (response.status === 409 && error === "account_exists") return { ok: false, reason: "account_exists" };
