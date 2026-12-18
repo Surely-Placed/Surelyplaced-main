@@ -2,10 +2,19 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { scholarshipHandoff } from '../prepn/handoff.js';
 import { createScholarshipAccount, getScholarshipApplicant } from '../scholarship/accounts.js';
+import { sendCorrectedPaymentLink } from '../scholarship/paymentLink.js';
 
 const handoffLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 12,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'rate_limited' },
+});
+
+const paymentLinkLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'rate_limited' },
@@ -35,6 +44,18 @@ router.post('/create-account', async (req, res, next) => {
     await createScholarshipAccount(req.body || {});
     return res.status(201).json({ ok: true });
   } catch (error) {
+    return sendKnownError(error, res, next);
+  }
+});
+
+// Corrected ad email. Sends the payment link only. Capture still creates the account path,
+// and the success page still grants the Prepn test.
+router.post('/payment-link', paymentLinkLimiter, async (req, res, next) => {
+  try {
+    const result = await sendCorrectedPaymentLink(req.body || {});
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.statusCode === 409) return res.status(409).json({ error: 'already_paid' });
     return sendKnownError(error, res, next);
   }
 });
