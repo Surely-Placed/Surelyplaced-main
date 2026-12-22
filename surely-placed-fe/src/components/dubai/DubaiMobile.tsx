@@ -104,7 +104,10 @@ export function DubaiMobile({ app }: { app: Application }) {
             </p>
             <HeroFacts compact />
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <span style={heroChip}>Moves 21 Jan 2027 · {cohortSize} seats</span>
+              <span style={{ ...heroChip, color: "#4A5675", opacity: 0.75 }}>
+                Batch 1 · Closed · <s>Moves 21 Jan 2027</s>
+              </span>
+              <span style={heroChip}>Batch 2 · Moves 21 Feb 2027 · {cohortSize} seats</span>
               <span style={heroChip}>
                 <span className="pulse" style={{ width: 7, height: 7, borderRadius: "50%", background: "#D93F3F" }} />
                 <span suppressHydrationWarning>{app.countdownShort}</span>
@@ -199,7 +202,7 @@ export function DubaiMobile({ app }: { app: Application }) {
                   }}
                 >
                   <Checkbox
-                    label={`I understand the programme fee: ${fee.upfront} + GST upfront (less any scholarship) and ${fee.success} + GST only after I’m placed.`}
+                    label={`I understand the programme fee: ${fee.upfront} + GST upfront (less any scholarship) and ${fee.success} only after I’m placed.`}
                     checked={f.feeAck}
                     onChange={app.onFeeAck}
                   />
@@ -241,7 +244,7 @@ export function DubaiMobile({ app }: { app: Application }) {
               "We message you on WhatsApp within 24 hours.",
               "You get your eligibility test link (₹6,000, via prepn.ai).",
               "You receive your score and your scholarship, in writing.",
-              `You reserve one of the ${cohortSize} seats and move to Dubai on 21 January 2027.`,
+              `You reserve one of the ${cohortSize} seats and move to Dubai on 21 February 2027.`,
             ].map((s, i) => (
               <li key={s} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <span style={{ ...center, flex: "none", width: 28, height: 28, borderRadius: "50%", background: "#0E1B3D", color: "#FFFFFF", font: "600 13px var(--font-body)" }}>{i + 1}</span>
