@@ -45,18 +45,10 @@ export function Investment({ compact = false }: { compact?: boolean }) {
         <article className="db-inv-card db-inv-card-dark">
           <span className="db-inv-step">02 · Only after you’re placed</span>
           <p className="db-inv-amt">
-            {fee.success}
-            <span> + GST</span>
+            20%
+            <span> of first year annual compensation</span>
           </p>
           <span className="db-inv-sub">Success fee, paid from your Dubai salary</span>
-          <div className="db-inv-bars" aria-hidden="true">
-            {Array.from({ length: fee.instalments }, (_, i) => (
-              <span key={i} style={{ animationDelay: `${i * 70}ms` }}>
-                <i />
-                ₹2.5L
-              </span>
-            ))}
-          </div>
           <span className="db-inv-note">
             Up to {fee.instalments} instalments of {fee.instalment}. <b>₹0 due before your offer.</b>
           </span>
@@ -115,7 +107,7 @@ export function Investment({ compact = false }: { compact?: boolean }) {
             </span>
             <span className="db-inv-no">
               <b>Not placed?</b>
-              Get up to 100% of your upfront fee back, and never pay the {fee.successShort}. T&amp;C apply.
+              Get up to 100% of your upfront fee back. T&amp;C apply.
             </span>
           </li>
         </ol>
@@ -130,7 +122,7 @@ export function Investment({ compact = false }: { compact?: boolean }) {
         </span>
         <p>
           <b>Before you apply:</b> the programme needs an upfront investment of {fee.upfrontShort} + GST (less your scholarship) and a move to Dubai on 21
-          January 2027. There’s no minimum experience requirement. Only {cohortSize} seats are offered, in order of test results.
+          February 2027. There’s no minimum experience requirement. Only {cohortSize} seats are offered, in order of test results.
         </p>
       </div>
 
@@ -180,7 +172,7 @@ export function HeroFacts({ compact = false }: { compact?: boolean }) {
  */
 export function RiskOnUs({ compact = false }: { compact?: boolean }) {
   const zeros = [
-    { big: "₹0", label: "success fee until you’re placed", body: `The ${fee.successShort} starts only after you sign an offer.` },
+    { big: "₹0", label: "success fee until you’re placed", body: "The amount 20% of your salary starts only after you sign an offer." },
     { big: "₹0", label: "living costs in Dubai", body: "Your flight, work visa, stay and food are covered." },
     { big: "Up to 100%", label: "of your upfront fee back", body: "If you’re not placed within 3 months. T&C apply." },
     { big: "Up to 100%", label: "scholarship", body: "Set by your test score, in writing, before you pay anything." },
@@ -228,7 +220,7 @@ export function RiskOnUs({ compact = false }: { compact?: boolean }) {
         <div role="row" className="db-risk-row">
           <span role="rowheader">Surely Placed</span>
           <span role="cell">Earns its success fee, and only then.</span>
-          <span role="cell">Never earns the {fee.successShort} success fee.</span>
+          <span role="cell">Never earns the success fee.</span>
         </div>
       </div>
 

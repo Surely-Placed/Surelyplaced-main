@@ -14,7 +14,7 @@ export const selectionSteps = [
   { title: "Get your results and scholarship.", note: "Up to 100% off the upfront fee." },
   { title: "Reserve your seat.", note: "₹7,00,000 + GST, less your scholarship." },
   { title: "Mentor session.", note: "Find your best-fit role." },
-  { title: "Move to Dubai.", note: "21 January 2027." },
+  { title: "Move to Dubai.", note: "21 February 2027." },
 ];
 
 /** Super 20: one cohort of 20 in one house in Dubai. */
@@ -25,8 +25,7 @@ export const fee = {
   test: "₹6,000",
   upfront: "₹7,00,000",
   upfrontShort: "₹7 lakh",
-  success: "₹20,00,000",
-  successShort: "₹20 lakh",
+  success: "20% of your first year annual compensation",
   instalments: 8,
   instalment: "₹2,50,000",
 };
@@ -46,7 +45,7 @@ export const included = [
 export const faqs: { q: string; a: string }[] = [
   {
     q: "How much does the programme cost?",
-    a: "₹7,00,000 + GST upfront when you reserve your seat, and a ₹20,00,000 + GST success fee only after you are placed. The success fee can be paid from your Dubai salary in up to 8 instalments of ₹2,50,000. Nothing is due before your offer. The eligibility test is ₹6,000, via prepn.ai.",
+    a: "₹7,00,000 + GST upfront when you reserve your seat, and a success fee of 20% of your first year annual compensation only after you are placed. The success fee can be paid from your Dubai salary in up to 8 instalments of ₹2,50,000. Nothing is due before your offer. The eligibility test is ₹6,000, via prepn.ai.",
   },
   {
     q: "How does the scholarship work?",

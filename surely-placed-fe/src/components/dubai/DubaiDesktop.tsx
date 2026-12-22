@@ -329,15 +329,13 @@ export function DubaiDesktop({ app }: { app: Application }) {
             </p>
 
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginTop: 18 }}>
-              <div className="float" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", textAlign: "left" }}>
-                <Badge tone="blue">Batch 1</Badge>
-                <span style={{ font: "600 16px var(--font-body)", color: "#0E1B3D" }}>Moves 21 Jan 2027 · {cohortSize} seats</span>
+              <div className="float" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", textAlign: "left", opacity: 0.7 }}>
+                <Badge tone="neutral">Batch 1 · Closed</Badge>
+                <span style={{ font: "600 16px var(--font-body)", color: "#4A5675", textDecoration: "line-through" }}>Moves 21 Jan 2027 · {cohortSize} seats</span>
               </div>
-              <div className="float" style={{ ...card, display: "flex", alignItems: "center", gap: 10, padding: "14px 20px", animationDelay: "-3s" }}>
-                <span className="pulse" style={{ width: 8, height: 8, borderRadius: "50%", background: "#D93F3F" }} />
-                <span suppressHydrationWarning style={{ font: "600 16px var(--font-body)", color: "#0E1B3D", fontVariantNumeric: "tabular-nums" }}>
-                  {app.countdown}
-                </span>
+              <div className="float" style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", textAlign: "left", animationDelay: "-1.5s" }}>
+                <Badge tone="blue">Batch 2</Badge>
+                <span style={{ font: "600 16px var(--font-body)", color: "#0E1B3D" }}>Moves 21 Feb 2027 · {cohortSize} seats</span>
               </div>
             </div>
           </div>
@@ -900,7 +898,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
                       }}
                     >
                       <Checkbox
-                        label={`I understand the programme fee: ${fee.upfront} + GST upfront (less any scholarship) and ${fee.success} + GST only after I’m placed.`}
+                        label={`I understand the programme fee: ${fee.upfront} + GST upfront (less any scholarship) and ${fee.success} only after I’m placed.`}
                         checked={f.feeAck}
                         onChange={app.onFeeAck}
                       />
@@ -977,7 +975,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
                     "We message you on WhatsApp within 24 hours.",
                     "You get your eligibility test link (₹6,000, via prepn.ai).",
                     "You receive your score and your scholarship, in writing.",
-                    `You reserve one of the ${cohortSize} seats and move to Dubai on 21 January 2027.`,
+                    `You reserve one of the ${cohortSize} seats and move to Dubai on 21 February 2027.`,
                   ].map((s, i) => (
                     <li key={s} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
                       <span
@@ -1006,7 +1004,7 @@ export function DubaiDesktop({ app }: { app: Application }) {
                   </span>
                   <span style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 15 }}>
                     <span style={{ color: "#D6DDEB" }}>After you’re placed</span>
-                    <b style={{ fontWeight: 600 }}>{fee.success} + GST</b>
+                    <b style={{ fontWeight: 600, textAlign: "right" }}>{fee.success}</b>
                   </span>
                   <span style={{ height: 1, background: "rgba(255,255,255,.14)" }} />
                   <span style={{ fontSize: 14, lineHeight: 1.5, color: "#9FE3DC" }}>
